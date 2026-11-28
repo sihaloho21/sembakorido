@@ -7665,6 +7665,22 @@ function closeQRISModal() {
 }
 
 // ============ DEEP LINK HANDLER ============
+function scrollToProductGridFallback() {
+    const target = document.getElementById('product-grid') || document.getElementById('katalog');
+    if (!target) return;
+
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+    });
+    target.focus?.({ preventScroll: true });
+
+    if (window.history?.replaceState && target.id === 'product-grid') {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#product-grid`);
+    }
+}
+
 /**
  * Handles deep linking to a product modal via URL hash.
  * e.g., #produk-paket-hemat
@@ -7698,6 +7714,7 @@ async function handleDeepLink() {
                 }, 500); // 500ms delay
             } else {
                 console.warn('[DeepLink] Product with slug not found:', productSlug);
+                scrollToProductGridFallback();
             }
         }
     }

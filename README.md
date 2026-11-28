@@ -69,7 +69,8 @@ Dependency project dikelola dengan npm. Perintah utama yang tersedia adalah seba
 | --- | --- |
 | `npm test` | Menjalankan lint dasar dan pemeriksaan konsistensi Tailwind. |
 | `npm run build:tailwind` | Membuat `assets/css/tailwind.min.css`, lalu menjalankan pelaporan ukuran CSS dan pemeriksaan browser. |
-| `npm run build:bundle` | Membuat build Tailwind, membundle JavaScript halaman utama dan akun, serta menghasilkan bundle minified. |
+| `npm run build:homepage:min` | Membuat ulang versi minified `script.js` dan `promo-banner-carousel.js`. |
+| `npm run build:bundle` | Memperbarui JavaScript minified homepage, membuat build Tailwind, membundle JavaScript halaman utama dan akun, serta menghasilkan bundle minified. |
 | `npm run build:sitemap` | Membuat atau memperbarui sitemap website. |
 | `npm run test:paylater` | Menguji logika PayLater. |
 | `npm run test:paylater:integration` | Menjalankan pengujian integrasi PayLater dengan backend GAS. |
@@ -82,7 +83,7 @@ Untuk pemeriksaan standar sebelum membuat commit, jalankan:
 npm test
 ```
 
-Untuk memperbarui asset CSS dan bundle JavaScript setelah mengubah source frontend, jalankan:
+Untuk memperbarui bundle JavaScript dan asset CSS hasil build setelah mengubah source frontend, jalankan:
 
 ```bash
 npm run build:bundle

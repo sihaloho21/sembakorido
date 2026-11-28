@@ -90,8 +90,9 @@
 }
 
 .promo-banner-link:focus-visible {
-    outline: 3px solid rgba(255, 255, 255, .85);
+    outline: 3px solid var(--p0-amber-500);
     outline-offset: -6px;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .9);
 }
 
 #category-filter-dock {
@@ -414,6 +415,73 @@
 @media (prefers-reduced-motion: reduce) {
     .promo-cta-button,
     #product-grid > .product-card-shell {
+        transition: none;
+    }
+}
+
+.promo-carousel-nav:focus-visible,
+.promo-carousel-dot:focus-visible {
+    outline: 3px solid var(--p0-amber-500);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.promo-carousel-nav {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
+.promo-carousel-dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.promo-carousel-dot::before {
+    display: block;
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: #94a3b8;
+    content: '';
+    transition: width .2s ease, background-color .2s ease, border-radius .2s ease;
+}
+
+.promo-carousel-dot:hover {
+    background: rgba(22, 101, 52, .08);
+    transform: scale(1.04);
+}
+
+.promo-carousel-dot.active {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.promo-carousel-dot.active::before {
+    width: 1.35rem;
+    border-radius: 999px;
+    background: var(--p0-green-700);
+}
+
+#product-grid {
+    scroll-margin-top: 6.5rem;
+}
+
+#product-grid:focus-visible {
+    outline: 3px solid var(--p0-green-700);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .promo-carousel-dot,
+    .promo-carousel-dot::before {
         transition: none;
     }
 }

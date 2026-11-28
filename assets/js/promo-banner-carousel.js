@@ -4,8 +4,17 @@
  * Mendukung manajemen konten terpusat dengan status dan tanggal
  */
 
-var escapeHtml = (window.FrontendSanitize && window.FrontendSanitize.escapeHtml) || ((value) => String(value || ''));
-var sanitizeUrl = (window.FrontendSanitize && window.FrontendSanitize.sanitizeUrl) || ((url) => String(url || ''));
+var escapeHtml = (window.FrontendSanitize && window.FrontendSanitize.escapeHtml) || ((value) => String(value || '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}[character])));
+var sanitizeUrl = (window.FrontendSanitize && window.FrontendSanitize.sanitizeUrl) || ((url, fallback = '') => {
+    const value = String(url || '').trim();
+    return /^(https?:\/\/|\/(?!\/)|\.\/|\.\.\/|#)/i.test(value) ? value : fallback;
+});
 var ensureImageFallbackHandler = (window.FrontendSanitize && window.FrontendSanitize.ensureImageFallbackHandler) || (() => {});
 const CRITICAL_PROMO_SOURCE_TOKEN = '89e4f2107469771.5fa81a797ee6a';
 const CRITICAL_PROMO_LOCAL_ASSET = 'assets/img/promo-critical.webp';
@@ -126,7 +135,7 @@ class PromotionalBannerCarousel {
         container.innerHTML = `
             <div class="promo-banner-wrapper">
                 ${showNavigation ? `
-                <button class="promo-carousel-nav promo-carousel-prev" id="promo-carousel-prev" aria-label="Previous">
+                <button type="button" class="promo-carousel-nav promo-carousel-prev" id="promo-carousel-prev" aria-label="Banner sebelumnya" aria-controls="promo-carousel-track">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                     </svg>
@@ -134,13 +143,13 @@ class PromotionalBannerCarousel {
                 ` : ''}
                 
                 <div class="promo-carousel-track-container">
-                    <div class="promo-carousel-track" id="promo-carousel-track">
+                    <div class="promo-carousel-track" id="promo-carousel-track" aria-live="off">
                         ${this.banners.map((banner, index) => this.renderBannerSlide(banner, index)).join('')}
                     </div>
                 </div>
                 
                 ${showNavigation ? `
-                <button class="promo-carousel-nav promo-carousel-next" id="promo-carousel-next" aria-label="Next">
+                <button type="button" class="promo-carousel-nav promo-carousel-next" id="promo-carousel-next" aria-label="Banner berikutnya" aria-controls="promo-carousel-track">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
@@ -151,9 +160,9 @@ class PromotionalBannerCarousel {
 
 
             ${showNavigation ? `
-            <div class="promo-carousel-dots" id="promo-carousel-dots">
+            <div class="promo-carousel-dots" id="promo-carousel-dots" role="group" aria-label="Pilih banner promosi">
                 ${this.banners.map((_, index) => `
-                    <button class="promo-carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="Go to slide ${index + 1}"></button>
+                    <button type="button" class="promo-carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-controls="promo-carousel-track" aria-current="${index === 0 ? 'true' : 'false'}" aria-label="Tampilkan banner ${index + 1}"></button>
                 `).join('')}
             </div>
             ` : ''}
@@ -186,7 +195,7 @@ class PromotionalBannerCarousel {
         }
         
         return `
-            <div class="promo-carousel-slide" data-index="${index}">
+            <div class="promo-carousel-slide" data-index="${index}" role="group" aria-roledescription="slide" aria-label="Slide ${index + 1} dari ${this.banners.length}: ${safeTitle || 'Banner promosi'}" aria-hidden="${index !== 0}" ${index !== 0 ? 'inert' : ''}>
                 <div class="promo-banner-card">
                     ${hasLink ? `<a href="${safeLink}" class="promo-banner-link">` : ''}
                         <div class="promo-banner-image-container lazy-image-wrapper">
@@ -198,7 +207,7 @@ class PromotionalBannerCarousel {
                             <span class="promo-banner-eyebrow">PROMO PILIHAN</span>
                             ${banner.title ? `<h3 class="promo-banner-title">${safeTitle}</h3>` : ''}
                             ${banner.subtitle ? `<p class="promo-banner-subtitle">${safeSubtitle}</p>` : ''}
-                            ${banner.cta_text && hasLink ? `<button class="promo-cta-button">${safeCtaText}</button>` : ''}
+                            ${banner.cta_text && hasLink ? `<span class="promo-cta-button">${safeCtaText}</span>` : ''}
                         </div>
                         ` : ''}
                     ${hasLink ? `</a>` : ''}
@@ -230,7 +239,7 @@ class PromotionalBannerCarousel {
 
         dots.forEach(dot => {
             dot.addEventListener('click', (e) => {
-                const index = parseInt(e.target.dataset.index);
+                const index = Number.parseInt(e.currentTarget.dataset.index, 10);
                 this.goToSlide(index);
                 this.stopAutoRotate();
                 this.enableAutoRotate();
@@ -246,6 +255,7 @@ class PromotionalBannerCarousel {
 
             track.addEventListener('touchstart', (e) => {
                 startX = e.touches[0].clientX;
+                currentX = startX;
                 isDragging = true;
                 this.stopAutoRotate();
             });
@@ -270,6 +280,11 @@ class PromotionalBannerCarousel {
                 
                 this.enableAutoRotate();
             });
+
+            track.addEventListener('touchcancel', () => {
+                isDragging = false;
+                this.enableAutoRotate();
+            });
         }
 
         // Pause on hover (desktop only)
@@ -288,6 +303,7 @@ class PromotionalBannerCarousel {
     updateCarousel() {
         const track = document.getElementById('promo-carousel-track');
         const dots = document.querySelectorAll('.promo-carousel-dot');
+        const slides = track ? track.querySelectorAll('.promo-carousel-slide') : [];
         const prevBtn = document.getElementById('promo-carousel-prev');
         const nextBtn = document.getElementById('promo-carousel-next');
 
@@ -299,7 +315,15 @@ class PromotionalBannerCarousel {
 
         // Update dots
         dots.forEach((dot, index) => {
-            dot.classList.toggle('active', index === this.currentIndex);
+            const isActive = index === this.currentIndex;
+            dot.classList.toggle('active', isActive);
+            dot.setAttribute('aria-current', String(isActive));
+        });
+
+        slides.forEach((slide, index) => {
+            const isActive = index === this.currentIndex;
+            slide.setAttribute('aria-hidden', String(!isActive));
+            slide.inert = !isActive;
         });
 
         // Update navigation buttons state
@@ -342,7 +366,7 @@ class PromotionalBannerCarousel {
     }
 
     goToSlide(index) {
-        if (this.isTransitioning || index === this.currentIndex) return;
+        if (!Number.isInteger(index) || index < 0 || index >= this.banners.length || this.isTransitioning || index === this.currentIndex) return;
         
         this.currentIndex = index;
         this.isTransitioning = true;
