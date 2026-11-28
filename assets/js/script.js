@@ -2128,6 +2128,7 @@ function initCategoryCarouselScroll() {
     // Update arrow visibility on scroll
     updateCategoryArrowsVisibility();
     container.addEventListener('scroll', updateCategoryArrowsVisibility);
+    window.addEventListener('resize', updateCategoryArrowsVisibility, { passive: true });
 }
 
 /**

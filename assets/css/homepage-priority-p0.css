@@ -106,6 +106,16 @@
     border-radius: inherit;
 }
 
+.category-scroll-button {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .category-scroll-button {
+        display: flex;
+    }
+}
+
 #category-filter-rail-wrap.has-overflow::after {
     width: 4rem;
     background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .98) 72%);
@@ -123,7 +133,15 @@
 }
 
 #category-filters .filter-btn.active {
+    background: #047857;
+    border-color: #047857;
     box-shadow: 0 8px 16px rgba(16, 185, 129, .2);
+    color: #fff;
+}
+
+#category-filters .filter-btn.active .filter-btn__check {
+    background: rgba(0, 0, 0, .18);
+    color: #fff;
 }
 
 .category-sheet__panel {
