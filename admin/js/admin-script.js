@@ -1011,7 +1011,7 @@ async function fetchCreditAccounts() {
 }
 
 async function runPaylaterLimitSync() {
-    if (!window.confirm('Proses sinkron kenaikan limit dari order final sekarang?')) return;
+    if (!(await AdminDialog.ask('Proses sinkron kenaikan limit dari order final sekarang?'))) return;
     try {
         const result = await GASActions.processPaylaterLimitFromOrders({ actor: 'admin' });
         if (result && result.success) {
@@ -1142,7 +1142,7 @@ async function installPaylaterDueSchedulerFromUI() {
 }
 
 async function removePaylaterDueSchedulerFromUI() {
-    if (!window.confirm('Hapus scheduler notifikasi jatuh tempo PayLater?')) return;
+    if (!(await AdminDialog.ask('Hapus scheduler notifikasi jatuh tempo PayLater?'))) return;
     try {
         const result = await GASActions.removePaylaterDueNotificationScheduler();
         if (result && result.success) {
@@ -1158,7 +1158,7 @@ async function removePaylaterDueSchedulerFromUI() {
 }
 
 async function runPaylaterDueNotificationsNow() {
-    if (!window.confirm('Jalankan notifikasi jatuh tempo/overdue PayLater sekarang?')) return;
+    if (!(await AdminDialog.ask('Jalankan notifikasi jatuh tempo/overdue PayLater sekarang?'))) return;
     try {
         const result = await GASActions.runPaylaterDueNotifications({ actor: 'admin' });
         if (result && result.success) {
@@ -1344,7 +1344,7 @@ async function installPaylaterSchedulerFromUI() {
 }
 
 async function removePaylaterSchedulerFromUI() {
-    if (!window.confirm('Hapus scheduler otomatis PayLater?')) return;
+    if (!(await AdminDialog.ask('Hapus scheduler otomatis PayLater?'))) return;
     try {
         const result = await GASActions.removePaylaterLimitScheduler();
         if (result && result.success) {
@@ -1405,9 +1405,9 @@ async function setCreditAccountStatus(phone, status) {
     };
 
     if (normalizedStatus === 'active') {
-        const verified = window.confirm('Aktifkan akun ini hanya jika semua tagihan sudah lunas dan verifikasi sudah selesai. Lanjutkan?');
+        const verified = (await AdminDialog.ask('Aktifkan akun ini hanya jika semua tagihan sudah lunas dan verifikasi sudah selesai. Lanjutkan?'));
         if (!verified) return;
-        const verificationNote = window.prompt('Isi catatan verifikasi (minimal 8 karakter):', 'Verifikasi pelunasan manual admin');
+        const verificationNote = (await AdminDialog.input('Isi catatan verifikasi (minimal 8 karakter):', 'Verifikasi pelunasan manual admin'));
         if (verificationNote === null) return;
         if (String(verificationNote || '').trim().length < 8) {
             showAdminToast('Catatan verifikasi minimal 8 karakter.', 'error');
@@ -1688,7 +1688,7 @@ async function payCreditInvoice(invoiceId, amount) {
 }
 
 async function applyCreditPenaltyAllOverdue() {
-    if (!window.confirm('Terapkan penalty untuk semua invoice overdue saat ini?')) return;
+    if (!(await AdminDialog.ask('Terapkan penalty untuk semua invoice overdue saat ini?'))) return;
     try {
         const result = await GASActions.applyCreditInvoicePenalty({
             apply_all_overdue: true,
@@ -2397,7 +2397,7 @@ function openEditSupplier(id) {
 }
 
 async function handleDeleteSupplier(id) {
-    if (!confirm('Hapus supplier ini?')) return;
+    if (!(await AdminDialog.ask('Hapus supplier ini?'))) return;
     try {
         const result = await GASActions.delete(SUPPLIERS_SHEET, id);
         if (result.deleted > 0) {
@@ -2517,7 +2517,7 @@ function openEditMonthlyCost(id) {
 }
 
 async function handleDeleteMonthlyCost(id) {
-    if (!confirm('Hapus biaya ini?')) return;
+    if (!(await AdminDialog.ask('Hapus biaya ini?'))) return;
     try {
         const result = await GASActions.delete(MONTHLY_COST_SHEET, id);
         if (result.deleted > 0) {
@@ -3385,7 +3385,7 @@ async function submitNotificationForm() {
 }
 
 async function handleDeleteNotification(id) {
-    if (!window.confirm('Hapus notifikasi publik ini?')) return;
+    if (!(await AdminDialog.ask('Hapus notifikasi publik ini?'))) return;
     try {
         const result = await GASActions.delete(NOTIFICATIONS_SHEET, id);
         if (result && (result.success || result.deleted > 0)) {
@@ -3597,10 +3597,10 @@ function renderCategoryTable() {
     document.getElementById('category-count').innerText = `(${allCategories.length})`;
 }
 
-function openEditCategory(id, nama, deskripsi) {
-    const newNama = prompt('Nama Kategori:', nama);
+async function openEditCategory(id, nama, deskripsi) {
+    const newNama = (await AdminDialog.input('Nama Kategori:', nama));
     if (newNama === null) return;
-    const newDeskripsi = prompt('Deskripsi:', deskripsi);
+    const newDeskripsi = (await AdminDialog.input('Deskripsi:', deskripsi));
     if (newDeskripsi === null) return;
     handleEditCategory(id, newNama, newDeskripsi);
 }
@@ -3619,7 +3619,7 @@ async function handleEditCategory(id, nama, deskripsi) {
 }
 
 async function handleDeleteCategory(id) {
-    if (!confirm('Apakah Anda yakin ingin menghapus kategori ini?')) return;
+    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus kategori ini?'))) return;
     try {
         const result = await GASActions.delete(CATEGORIES_SHEET, id);
         if (result.deleted > 0) {
@@ -3930,7 +3930,7 @@ async function saveBulkEditedProducts() {
         return;
     }
 
-    if (!confirm(`Simpan perubahan untuk ${collected.updates.length} produk?`)) {
+    if (!(await AdminDialog.ask(`Simpan perubahan untuk ${collected.updates.length} produk?`))) {
         return;
     }
 
@@ -4317,7 +4317,7 @@ async function applyBulkProductUpdate() {
         clear_harga_coret: 'Hapus Harga Coret'
     };
 
-    if (!confirm(`Update ${selectedIds.length} produk untuk field ${fieldLabel[fieldEl.value] || 'terpilih'}?`)) {
+    if (!(await AdminDialog.ask(`Update ${selectedIds.length} produk untuk field ${fieldLabel[fieldEl.value] || 'terpilih'}?`))) {
         return;
     }
 
@@ -4379,7 +4379,7 @@ async function handleBulkDeleteProducts() {
         return;
     }
 
-    if (!confirm(`Hapus ${selectedIds.length} produk terpilih? Tindakan ini tidak bisa dibatalkan.`)) {
+    if (!(await AdminDialog.ask(`Hapus ${selectedIds.length} produk terpilih? Tindakan ini tidak bisa dibatalkan.`))) {
         return;
     }
 
@@ -4449,12 +4449,12 @@ async function handleBulkCreateProducts() {
 
     if (parsed.errors.length > 0) {
         const previewErrors = parsed.errors.slice(0, 5).join(' | ');
-        const continueWithValid = confirm(`Ada ${parsed.errors.length} baris tidak valid. Lanjutkan dengan ${parsed.rows.length} baris valid?\n\n${previewErrors}`);
+        const continueWithValid = (await AdminDialog.ask(`Ada ${parsed.errors.length} baris tidak valid. Lanjutkan dengan ${parsed.rows.length} baris valid?\n\n${previewErrors}`));
         if (!continueWithValid) {
             setProductBulkStatus('warning', `Dibatalkan. Perbaiki ${parsed.errors.length} baris tidak valid.`);
             return;
         }
-    } else if (!confirm(`Tambah ${parsed.rows.length} produk baru secara bulk?`)) {
+    } else if (!(await AdminDialog.ask(`Tambah ${parsed.rows.length} produk baru secara bulk?`))) {
         return;
     }
 
@@ -4783,7 +4783,7 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
 });
 
 async function handleDelete(id) {
-    if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) return;
+    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus produk ini?'))) return;
     try {
         const result = await GASActions.delete(PRODUCTS_SHEET, id);
         if (result.deleted > 0) {
@@ -4858,7 +4858,7 @@ function renderPurchaseTable() {
 }
 
 async function handleDeletePurchase(id) {
-    if (!confirm('Hapus data pembelian ini?')) return;
+    if (!(await AdminDialog.ask('Hapus data pembelian ini?'))) return;
     try {
         const result = await GASActions.delete(PURCHASES_SHEET, id);
         if (result.deleted > 0) {
@@ -5124,7 +5124,7 @@ function closeTukarPoinModal() {
 }
 
 async function handleDeleteTukarPoin(id) {
-    if (!confirm('Apakah Anda yakin ingin menghapus produk tukar poin ini?')) return;
+    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus produk tukar poin ini?'))) return;
     
     try {
         const result = await GASActions.delete(TUKAR_POIN_SHEET, id);
@@ -5253,7 +5253,7 @@ async function fetchUserPoints() {
 }
 
 async function editUserPoints(phone, currentPoints) {
-    const newPoints = prompt(`Masukkan saldo poin baru untuk ${phone}:`, currentPoints);
+    const newPoints = (await AdminDialog.input(`Masukkan saldo poin baru untuk ${phone}:`, currentPoints));
     if (newPoints === null || newPoints === "") return;
     
     try {
@@ -5876,8 +5876,8 @@ document.getElementById('reward-override-form').addEventListener('submit', (e) =
     showAdminToast('Override poin disimpan!', 'success');
 });
 
-function deleteRewardOverride(name) {
-    if (!confirm(`Hapus override untuk ${name}?`)) return;
+async function deleteRewardOverride(name) {
+    if (!(await AdminDialog.ask(`Hapus override untuk ${name}?`))) return;
     const config = CONFIG.getRewardConfig();
     delete config.manualOverrides[name];
     CONFIG.setRewardConfig(config);
@@ -5953,7 +5953,7 @@ function bindAdminActions() {
             if (preview && /^https?:\/\//i.test(url)) preview.src = url;
         }
     });
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', async (e) => {
         const trigger = e.target.closest('[data-action]');
         if (!trigger) return;
         const action = trigger.dataset.action;
@@ -6352,7 +6352,7 @@ function bindAdminActions() {
                 showAdminToast('Sisa tagihan tidak tersedia.', 'warning');
                 return;
             }
-            const input = window.prompt(`Masukkan nominal pembayaran (maks Rp ${maxAmount.toLocaleString('id-ID')}):`, String(maxAmount));
+            const input = (await AdminDialog.input(`Masukkan nominal pembayaran (maks Rp ${maxAmount.toLocaleString('id-ID')}):`, String(maxAmount)));
             if (input === null) return;
             const amount = parseCurrencyValue(input);
             if (amount <= 0) {
@@ -6809,13 +6809,13 @@ function updateCacheCount() {
 /**
  * Clear API cache
  */
-function clearApiCache() {
+async function clearApiCache() {
     if (typeof ApiService === 'undefined') {
         alert('ApiService tidak tersedia.');
         return;
     }
     
-    if (!confirm('Hapus semua cache API? Data akan di-fetch ulang dari server.')) {
+    if (!(await AdminDialog.ask('Hapus semua cache API? Data akan di-fetch ulang dari server.'))) {
         return;
     }
     

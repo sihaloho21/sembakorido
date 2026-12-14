@@ -222,7 +222,7 @@ function bindBannerActions() {
  * Delete banner
  */
 async function deleteBanner(bannerId) {
-    if (!confirm('Apakah Anda yakin ingin menghapus banner ini?')) {
+    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus banner ini?'))) {
         return;
     }
 
