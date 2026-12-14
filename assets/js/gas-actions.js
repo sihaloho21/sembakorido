@@ -209,6 +209,35 @@ const GASActions = {
         });
     },
 
+    /**
+     * Create or update one master category.
+     * Backend rejects generic CRUD on sheet `categories`; category writes
+     * must use category_tree_save with a single category in `data`.
+     * `parent_id` must always be sent ('' for root): the backend does not
+     * preserve it when omitted and would move the category to root.
+     * @param {object} data - {id, nama, parent_id, deskripsi, is_active}
+     * @returns {Promise<object>} Response JSON
+     */
+    async saveCategory(data) {
+        return this.post({
+            action: 'category_tree_save',
+            data: { ...(data || {}) }
+        });
+    },
+
+    /**
+     * Delete one master category via category_tree_delete.
+     * The backend reads the id from the top level of the body.
+     * @param {string} id - Category ID to delete
+     * @returns {Promise<object>} Response JSON
+     */
+    async deleteCategory(id) {
+        return this.post({
+            action: 'category_tree_delete',
+            id: id
+        });
+    },
+
     // ===========================
     // Catalog Promo POP Governance
     // ===========================
