@@ -3606,29 +3606,45 @@ async function openEditCategory(id, nama, deskripsi) {
 }
 
 async function handleEditCategory(id, nama, deskripsi) {
+    // Backend mewajibkan category_tree_save untuk sheet categories dan tidak
+    // mempertahankan parent_id bila dihilangkan, jadi kirim nilai saat ini.
+    const current = (allCategories || []).find(c => String(c.id) === String(id)) || {};
+    const payload = {
+        id: id,
+        nama: nama,
+        deskripsi: deskripsi,
+        parent_id: current.parent_id !== undefined && current.parent_id !== null ? String(current.parent_id) : ''
+    };
+    if (current.is_active !== undefined && current.is_active !== null && current.is_active !== '') {
+        payload.is_active = current.is_active;
+    }
     try {
-        const result = await GASActions.update(CATEGORIES_SHEET, id, { nama, deskripsi });
-        if (result.affected > 0) {
+        const result = await GASActions.saveCategory(payload);
+        if (result && result.success) {
             showAdminToast('Kategori berhasil diperbarui!', 'success');
             fetchCategories();
+        } else {
+            showAdminToast((result && (result.message || result.error)) || 'Gagal memperbarui kategori.', 'error');
         }
     } catch (error) {
         console.error(error);
-        showAdminToast('Gagal memperbarui kategori.', 'error');
+        showAdminToast((error && error.message) || 'Gagal memperbarui kategori.', 'error');
     }
 }
 
 async function handleDeleteCategory(id) {
     if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus kategori ini?'))) return;
     try {
-        const result = await GASActions.delete(CATEGORIES_SHEET, id);
-        if (result.deleted > 0) {
+        const result = await GASActions.deleteCategory(id);
+        if (result && result.success) {
             showAdminToast('Kategori berhasil dihapus!', 'success');
             fetchCategories();
+        } else {
+            showAdminToast((result && (result.message || result.error)) || 'Gagal menghapus kategori.', 'error');
         }
     } catch (error) {
         console.error(error);
-        showAdminToast('Gagal menghapus kategori.', 'error');
+        showAdminToast((error && error.message) || 'Gagal menghapus kategori.', 'error');
     }
 }
 
@@ -4925,15 +4941,23 @@ document.getElementById('category-form').addEventListener('submit', async (e) =>
     submitBtn.innerHTML = 'Menyimpan...';
 
     try {
-        const result = await GASActions.create(CATEGORIES_SHEET, { id: Date.now().toString(), nama, deskripsi });
-        if (result.created > 0) {
+        const result = await GASActions.saveCategory({
+            id: Date.now().toString(),
+            nama: nama,
+            deskripsi: deskripsi,
+            parent_id: '',
+            is_active: true
+        });
+        if (result && result.success) {
             showAdminToast('Kategori berhasil ditambahkan!', 'success');
             e.target.reset();
             fetchCategories();
+        } else {
+            showAdminToast((result && (result.message || result.error)) || 'Gagal menambahkan kategori.', 'error');
         }
     } catch (error) {
         console.error(error);
-        showAdminToast('Terjadi kesalahan saat menyimpan data.', 'error');
+        showAdminToast((error && error.message) || 'Terjadi kesalahan saat menyimpan data.', 'error');
     } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
