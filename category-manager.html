@@ -99,6 +99,7 @@
 
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api-service.js"></script>
+    <script src="admin/js/admin-dialog.js?v=20261214"></script>
     <script>
         let allProducts = [];
         let allCategories = [];
@@ -298,7 +299,7 @@
                 return;
             }
 
-            if (!confirm(`Save ${Object.keys(productChanges).length} changes?`)) {
+            if (!(await AdminDialog.ask(`Save ${Object.keys(productChanges).length} changes?`))) {
                 return;
             }
 

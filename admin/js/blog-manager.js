@@ -481,7 +481,7 @@ function initRichEditor() {
     if (!toolbar || !editor) return;
 
     toolbar.querySelectorAll('[data-cmd]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
             e.preventDefault();
             const cmd = btn.dataset.cmd;
             editor.focus();
@@ -493,12 +493,23 @@ function initRichEditor() {
                 document.execCommand('formatBlock', false, 'p');
             } else if (cmd === 'blockquote') {
                 document.execCommand('formatBlock', false, 'blockquote');
-            } else if (cmd === 'createLink') {
-                const url = prompt('Masukkan URL link:');
-                if (url) document.execCommand('createLink', false, url);
-            } else if (cmd === 'insertImage') {
-                const url = prompt('Masukkan URL gambar:');
-                if (url) document.execCommand('insertImage', false, url);
+            } else if (cmd === 'createLink' || cmd === 'insertImage') {
+                // Simpan seleksi editor karena fokus berpindah ke dialog.
+                const selection = window.getSelection();
+                const savedRange = selection && selection.rangeCount > 0
+                    ? selection.getRangeAt(0).cloneRange()
+                    : null;
+                const url = (await AdminDialog.input(
+                    cmd === 'createLink' ? 'Masukkan URL link:' : 'Masukkan URL gambar:'
+                ));
+                if (url) {
+                    editor.focus();
+                    if (savedRange && selection) {
+                        selection.removeAllRanges();
+                        selection.addRange(savedRange);
+                    }
+                    document.execCommand(cmd, false, url);
+                }
             } else {
                 document.execCommand(cmd, false, null);
             }
