@@ -7,6 +7,7 @@
 /admin /admin/index.html 308
 /netlify/* /404.html 301
 /server.js /404.html 301
+/assets/catalogs/* /404.html 301
 /tests/* /404.html 301
 /scripts/* /404.html 301
 /docs/* /404.html 301
