@@ -24,16 +24,16 @@
         </div>
         <form id="login-form" class="space-y-6">
             <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2" for="admin-token">ADMIN_TOKEN</label>
+                <label class="block text-sm font-bold text-gray-700 mb-2" for="admin-token">Token Admin</label>
                 <input
                     type="password"
                     id="admin-token"
                     required
                     autocomplete="off"
                     class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition font-mono text-sm"
-                    placeholder="Masukkan ADMIN_TOKEN dari GAS"
+                    placeholder="Masukkan token admin"
                 >
-            </div>
+            <button type="button" id="toggle-token-visibility" class="mt-2 text-sm font-bold text-green-700" aria-label="Tampilkan atau sembunyikan token">Tampilkan token</button></div>
             <div>
                 <label class="block text-sm font-bold text-gray-700 mb-2" for="admin-role">Role Admin</label>
                 <select id="admin-role" class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition">
@@ -55,5 +55,6 @@
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/sanitize.min.js"></script>
     <script src="js/login-script.js"></script>
+    <script>document.getElementById("toggle-token-visibility").addEventListener("click",function(){var i=document.getElementById("admin-token");i.type=i.type==="password"?"text":"password";this.textContent=i.type==="password"?"Tampilkan token":"Sembunyikan token";});</script>
 </body>
 </html>
