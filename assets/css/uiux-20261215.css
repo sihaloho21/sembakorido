@@ -35,7 +35,6 @@ button,a,input,select,textarea{min-height:44px}
 .product-card-stock{font-size:.75rem;font-weight:700;color:#166534}
 .product-card-unit{font-size:.75rem;color:#4b5563}
 .product-card-cart-add-button{width:44px!important;height:44px!important;border-radius:999px!important;padding:0!important}
-.p2-quick-view-trigger{min-width:44px;min-height:44px}
 .filter-btn{min-height:44px}
 .uiux-search-chips{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.75rem 0 0}
 .uiux-search-chips button{background:var(--ui-green-soft);border:1px solid #bbf7d0;color:#14532d;border-radius:999px;padding:.45rem .95rem;font-size:.85rem;font-weight:700}
@@ -71,7 +70,6 @@ body:has(#main-header){padding-top:var(--header-height)}
 #main-header .header-top-strip .flex{flex-wrap:nowrap}
 .header-brand-image{height:60px!important;max-width:170px}
 body.is-searching #category-showcase,body.is-searching #p2-personalized-sections,body.is-searching #promo-banner-carousel-container{display:none!important}
-.p2-quick-view-trigger{z-index:30!important;position:absolute}
 .product-card-cart-slot{z-index:20}
 .detail-modal-cta-secondary{background:#14532d!important;color:#fff!important;border:2px solid #14532d!important;font-weight:800}
 .pin-toggle{background:transparent;border:0;color:#15803d;font-weight:700;font-size:.82rem;padding:.35rem 0;cursor:pointer}
@@ -79,9 +77,7 @@ body.is-searching #category-showcase,body.is-searching #p2-personalized-sections
 @media (max-width:768px){.header-brand-image{height:46px!important}:root{--header-height:104px}}
 
 /* Kartu produk: ikon mata kanan atas, tombol keranjang kanan bawah — tidak tumpang tindih */
-.p2-quick-view-trigger{top:.5rem;right:.5rem;width:44px;height:44px}
 .product-card-cart-slot--overlay{top:auto;bottom:.5rem;right:.5rem}
-@media (max-width:420px){.product-card-cart-slot--overlay{bottom:.35rem;right:.35rem}.p2-quick-view-trigger{top:.35rem;right:.35rem}}
 /* Kartu produk Desain B1 final (pilihan RIDO 2026-12-15: foto penuh, badge poin ★ menyatu kiri-atas, tab mata hijau tua kanan-atas) */
 .product-card--desain-b{border-radius:18px!important;box-shadow:0 8px 20px rgba(15,64,35,.12)!important;border:1px solid #eef2f0;display:flex;flex-direction:column;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease}
 .product-card--desain-b:hover{box-shadow:0 14px 30px rgba(15,64,35,.16)!important;transform:translateY(-3px)}
@@ -91,8 +87,6 @@ body.is-searching #category-showcase,body.is-searching #p2-personalized-sections
 .product-card--desain-b .product-card-points-badge svg{width:.8rem;height:.8rem}
 .product-card--desain-b .product-card-grosir-badge{display:flex;align-items:center;gap:.25rem;background:#16a34a;color:#fff;font-size:.65rem;font-weight:700;line-height:1;padding:.34rem .65rem .34rem .55rem;border-radius:0 0 12px 0;margin-top:2px}
 .product-card--desain-b .product-card-grosir-badge svg{width:.75rem;height:.75rem}
-.product-card--desain-b .p2-quick-view-trigger{top:0;right:0;width:44px;height:44px;background:#14532d;color:#fff;border:0;border-radius:0 0 0 14px;box-shadow:none;display:grid;place-items:center}
-.product-card--desain-b .p2-quick-view-trigger:hover{background:#166534;transform:none}
 .product-card--desain-b .product-card-info{display:flex;flex:1 1 auto;flex-direction:column;min-width:0}
 .product-card--desain-b .product-card-name{font-weight:600;overflow-wrap:anywhere}
 .product-card--desain-b .product-card-footer{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem}
