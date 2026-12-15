@@ -7,6 +7,37 @@
     <title>Category Manager - Paket Sembako</title>
     <link rel="stylesheet" href="assets/css/tailwind-fallback.css">
     <link rel="stylesheet" href="assets/css/tailwind.min.css">
+    <script>
+        // Gerbang akses: halaman ini hanya untuk admin yang sudah login.
+        // Kunci storage sama dengan GASActions.getAdminToken()
+        // (assets/js/gas-actions.js); tanpa token, alihkan ke login admin
+        // sebelum data produk dimuat/ditampilkan.
+        (function () {
+            var storageKeys = [
+                'sembako_admin_api_token',
+                'sembako_admin_write_token',
+                'sembako_admin_token',
+                'admin_token',
+                'api_token',
+                'sembako_api_token',
+                'gos_admin_token',
+                'gos_api_token'
+            ];
+            var hasToken = storageKeys.some(function (key) {
+                try {
+                    return Boolean(
+                        String(sessionStorage.getItem(key) || '').trim() ||
+                        String(localStorage.getItem(key) || '').trim()
+                    );
+                } catch (e) {
+                    return false;
+                }
+            });
+            if (!hasToken) {
+                window.location.replace('admin/login.html');
+            }
+        })();
+    </script>
 </head>
 <body class="bg-gray-50">
     <div class="container mx-auto px-4 py-8 max-w-6xl">
