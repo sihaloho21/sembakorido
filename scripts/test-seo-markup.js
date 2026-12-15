@@ -12,7 +12,8 @@ const fail = (message) => {
   throw new Error(`[SEO-02] ${message}`);
 };
 
-if (productPages.length === 0) fail("no generated product pages found");
+// Audit P0/P1 2026-12-15: halaman /produk/* lama dihapus + redirect katalog.
+if (productPages.length !== 0) fail("stale generated product pages must be removed");
 
 // Batch 3: halaman produk statis dari CSV lama, harga/stok berisiko basi.
 // Kebijakan aman: noindex + canonical katalog, tanpa Product JSON-LD.
@@ -36,4 +37,4 @@ if (!homepage.includes('"@type": "Organization"') || !homepage.includes('https:/
   fail("homepage Organization schema or absolute logo is missing");
 }
 
-console.log(`SEO-02 markup passed (${productPages.length} product pages checked, noindex policy)`);
+console.log("SEO-02 markup passed (stale product pages removed, homepage schema ok)");

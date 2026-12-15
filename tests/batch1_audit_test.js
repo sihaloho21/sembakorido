@@ -28,27 +28,20 @@ for (const page of ["notifikasi.html", "transaksi.html"]) {
     `${page} canonical`);
   expect(html.trimEnd().endsWith("</html>"), `${page} nothing after </html>`);
 }
-expect(read("promo_katalog.html").includes(
-  '<link rel="canonical" href="https://paketsembako.com/promo_katalog.html">'),
-  "promo_katalog canonical");
+expect(!fs.existsSync(path.join(root, "promo_katalog.html")), "promo_katalog yatim dihapus");
 
 // Cover blog tidak memakai src kosong (request ke URL halaman sendiri).
 const blogDetail = read("blog-detail.html");
 expect(!blogDetail.includes('id="article-cover" src=""'), "article-cover no empty src");
 
 // Halaman admin/demo tidak terindeks mesin pencari.
-for (const page of ["admin-produk.html", "admin/katalog-manager.html",
-                    "product-card-structured-tailwind.html"]) {
+for (const page of ["admin-produk.html", "admin/katalog-manager.html"]) {
   expect(read(page).includes('<meta name="robots" content="noindex, nofollow"'),
     `${page} noindex`);
 }
 
-// Referensi mati di halaman demo product card sudah diganti aset/rute nyata.
-const demo = read("product-card-structured-tailwind.html");
-expect(!demo.includes("/detail-produk.html"), "demo no dead detail-produk link");
-expect(!demo.includes("beras-ramos-5kg.webp"), "demo no missing image");
-expect(fs.existsSync(path.join(root, "assets/img/product-placeholder.svg")),
-  "placeholder asset exists");
+expect(!fs.existsSync(path.join(root, "product-card-structured-tailwind.html")), "demo yatim dihapus");
+expect(fs.existsSync(path.join(root, "assets/img/product-placeholder.svg")), "placeholder asset exists");
 
 // target=_blank selalu noopener di halaman yang diperbaiki.
 for (const page of ["admin-produk.html", "admin/katalog-manager.html"]) {
@@ -68,8 +61,7 @@ expect(read("admin-produk.html").includes('id="filter-status" onchange="applyFil
   "admin-produk filter label");
 expect(read("admin/blog-manager.html").includes('id="posts-status-filter" class="form-input w-auto" aria-label='),
   "blog-manager filter label");
-expect(read("admin_katalog.html").includes('onclick="clearPDF()" class="text-red-600 hover:text-red-800" aria-label='),
-  "clearPDF aria-label");
+expect(!fs.existsSync(path.join(root, "admin_katalog.html")), "admin_katalog yatim dihapus");
 
 // Input angka admin tidak menerima nilai negatif.
 for (const id of ["form-harga", "form-harga-coret", "form-stok", "form-tukar-poin"]) {

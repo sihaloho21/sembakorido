@@ -12,7 +12,6 @@ const today = new Date().toISOString().slice(0, 10);
 
 const pages = [
   { loc: `${domain}/`, changefreq: "weekly", priority: "1.0" },
-  { loc: `${domain}/promo_katalog.html`, changefreq: "monthly", priority: "0.7" },
   { loc: `${domain}/blog.html`, changefreq: "weekly", priority: "0.7" },
   { loc: `${domain}/blog/cara-menyusun-paket-sembako-bulanan/`, changefreq: "monthly", priority: "0.6" },
   { loc: `${domain}/blog/tips-cek-stok-dapur/`, changefreq: "monthly", priority: "0.6" },

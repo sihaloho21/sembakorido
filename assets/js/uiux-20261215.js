@@ -1,19 +1,23 @@
 /* UI/UX batch 2026-12-15: pendamping tampilan, tidak mengubah data/harga. */
 (function () {
   'use strict';
-  var rp = function (n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); };
+  var rp = function (n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   function injectChrome() {
     if (document.getElementById('main-header') || document.querySelector('.uiux-topnav')) return;
     if (/\/admin\//.test(location.pathname)) return;
+    var hasHeader = document.querySelector('header, .site-header, .header, .pk-header');
+    var hasFooter = document.querySelector('footer, .site-footer');
+    if (hasHeader && hasFooter) return;
     var nav = document.createElement('div');
     nav.className = 'uiux-topnav';
     nav.innerHTML = '<div class="uiux-topnav-inner"><a class="uiux-brand" href="/">Paket Sembako</a>' +
       '<a href="/#katalog">Katalog</a><a href="/cara-belanja.html">Cara Belanja</a>' +
       '<a href="/blog.html">Blog</a><a href="/faq.html">FAQ</a><a href="/akun.html">Akun</a>' +
       '<a href="https://wa.me/628993370200" target="_blank" rel="noopener noreferrer">WhatsApp 0899-3370-200</a></div>';
-    document.body.insertBefore(nav, document.body.firstChild);
+    if (!hasHeader) document.body.insertBefore(nav, document.body.firstChild);
+    if (hasFooter) return;
     var foot = document.createElement('footer');
     foot.className = 'uiux-footer';
     foot.innerHTML = '<p>&copy; 2026 Paket Sembako. Semua hak dilindungi.</p>' +
@@ -22,18 +26,7 @@
     document.body.appendChild(foot);
   }
 
-  function fixBlog() {
-    var total = document.getElementById('hero-total');
-    if (!total) return;
-    var staticCards = document.querySelectorAll('.pk-card').length;
-    if (staticCards > 0) {
-      total.textContent = String(staticCards);
-      var empty = document.getElementById('empty-state');
-      if (empty) empty.classList.add('hidden');
-      var gridTitle = document.getElementById('all-articles-title');
-      if (gridTitle) gridTitle.style.display = 'none';
-    }
-  }
+  function fixBlog() { /* hitungan blog dihitung blog.html (statis+dinamis) */ }
 
   function isLoggedIn() {
     try {
@@ -98,11 +91,56 @@
     });
   }
 
+
+  function syncHeaderOffset() {
+    var header = document.getElementById('main-header');
+    if (!header) return;
+    var h = Math.ceil(header.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--header-height', h + 'px');
+  }
+  function wireSearchClear() {
+    [['search-input', 'search-clear'], ['search-input-header', 'search-clear-header']].forEach(function (pair) {
+      var input = document.getElementById(pair[0]);
+      var btn = document.getElementById(pair[1]);
+      if (!input || !btn || btn.dataset.wired) return;
+      btn.dataset.wired = '1';
+      var sync = function () { btn.hidden = !input.value; };
+      input.addEventListener('input', sync); sync();
+      btn.addEventListener('click', function () {
+        input.value = '';
+        ['search-input', 'search-input-header'].forEach(function (id) {
+          var other = document.getElementById(id);
+          if (other && other !== input) other.value = '';
+        });
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        sync(); input.focus();
+      });
+    });
+  }
+  function wirePinToggles() {
+    document.querySelectorAll('input[type="password"][id*="pin" i]').forEach(function (input) {
+      if (input.dataset.pinToggle) return;
+      input.dataset.pinToggle = '1';
+      input.setAttribute('inputmode', 'numeric');
+      if (!input.getAttribute('autocomplete')) input.setAttribute('autocomplete', /new|register|confirm/i.test(input.id) ? 'new-password' : 'current-password');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'pin-toggle'; btn.textContent = 'Tampilkan PIN';
+      btn.setAttribute('aria-label', 'Tampilkan atau sembunyikan PIN');
+      btn.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Sembunyikan PIN' : 'Tampilkan PIN';
+      });
+      input.insertAdjacentElement('afterend', btn);
+    });
+  }
   function run() {
-    injectChrome(); fixBlog(); guardCredit(); clearExampleAddress();
+    injectChrome(); fixBlog(); guardCredit(); clearExampleAddress(); syncHeaderOffset(); wireSearchClear(); wirePinToggles();
     renderSummaryLines(); ctaReason(); markNegatives();
   }
   document.addEventListener('DOMContentLoaded', run);
+  window.addEventListener('resize', syncHeaderOffset);
+  window.addEventListener('load', syncHeaderOffset);
   document.addEventListener('click', function (e) {
     var chip = e.target.closest && e.target.closest('[data-uiux-search]');
     if (chip) {

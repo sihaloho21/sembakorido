@@ -6,7 +6,7 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'u
 const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 const gas = read('docs/gas_v63_blog_support.gs');
 const schemaDeployment = read('docs/deploy_promo_flyers_schema.gs');
-const publicCatalog = read('promo_katalog.html');
+const publicCatalog = ''; // promo_katalog.html dihapus (audit 2026-12-15)
 const sheetWhitelist = (gas.match(/const SHEET_WHITELIST = \[([\s\S]*?)\];/) || [])[1] || '';
 const flyerSchema = (gas.match(/promo_flyers: \[([\s\S]*?)\n  \],/) || [])[1] || '';
 const publicNormalizer = (gas.match(/function normalizePromoFlyerForPublic\(row\) \{([\s\S]*?)\n\}/) || [])[1] || '';
@@ -38,7 +38,7 @@ const checks = [
   ['shared admin-user authentication schema remains available', /promo_admin_users: \[[\s\S]*?token_hash/.test(gas) && /'promo_admin_users'/.test(sheetWhitelist)],
   ['schema deployment helper is public-only and retains visual config', /visual_config_json/.test(schemaDeployment) && !/brochure_name|paper_size|orientation|template_id|store_address|banner_url/.test(schemaDeployment)],
   ['obsolete governance migration is removed from active source', !exists('docs/migrate_catalog_promo_pop_governance.gs')],
-  ['public promo catalog continues requesting and rendering POP campaigns', /async function fetchPublicPromoFlyers[\s\S]*?public_promo_flyers/.test(publicCatalog) && /function normalizePromoFlyer\(/.test(publicCatalog)]
+  ['public promo catalog page removed (audit P0/P1)', !exists('promo_katalog.html')]
 ];
 
 const failed = checks.filter(([, ok]) => !ok);

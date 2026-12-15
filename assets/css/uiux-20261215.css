@@ -63,3 +63,17 @@ button:disabled,[aria-disabled="true"]{opacity:.45!important;cursor:not-allowed!
 .uiux-negative{color:#dc2626!important}
 @media (max-width:768px){.uiux-hero{padding:1.4rem 1.1rem;border-radius:1.1rem}.header-brand-image{height:42px!important}.uiux-package-grid{grid-template-columns:1fr}.product-card-cart-add-button{padding:0 .7rem!important;font-size:.75rem}}
 @media (max-width:400px){.uiux-hero-actions .uiux-btn{flex:1}.uiux-trust span,.uiux-trust a{font-size:.8rem}}
+
+/* P0/P1 audit 2026-12-15 */
+:root{--header-height:116px}
+body:has(#main-header){padding-top:var(--header-height)}
+#main-header .header-top-strip>div{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+#main-header .header-top-strip .flex{flex-wrap:nowrap}
+.header-brand-image{height:60px!important;max-width:170px}
+body.is-searching #category-showcase,body.is-searching #p2-personalized-sections,body.is-searching #promo-banner-carousel-container{display:none!important}
+.p2-quick-view-trigger{z-index:30!important;position:absolute}
+.product-card-cart-slot{z-index:20}
+.detail-modal-cta-secondary{background:#14532d!important;color:#fff!important;border:2px solid #14532d!important;font-weight:800}
+.pin-toggle{background:transparent;border:0;color:#15803d;font-weight:700;font-size:.82rem;padding:.35rem 0;cursor:pointer}
+.uiux-search-clear{z-index:5}
+@media (max-width:768px){.header-brand-image{height:46px!important}:root{--header-height:104px}}
