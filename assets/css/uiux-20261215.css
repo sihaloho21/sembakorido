@@ -65,6 +65,12 @@ button:disabled,[aria-disabled="true"]{opacity:.45!important;cursor:not-allowed!
 body:has(#main-header){padding-top:var(--header-height)}
 #main-header .header-top-strip>div{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
 #main-header .header-top-strip .flex{flex-wrap:nowrap}
+/* Utility bar: strip desktop hanya 2rem, jadi tautan/tombol di dalamnya
+   tidak boleh ikut min-height global 44px (terpotong overflow:hidden dan
+   tidak sejajar). Samakan tinggi strip, teks satu baris di tengah. */
+#main-header .header-top-strip>div{align-items:center}
+#main-header .header-top-strip .flex{align-items:center;height:100%}
+#main-header .header-top-strip button,#main-header .header-top-strip a{min-height:0;height:100%;display:inline-flex;align-items:center;line-height:1;padding-top:0;padding-bottom:0;white-space:nowrap}
 .header-brand-image{height:60px!important;max-width:170px}
 body.is-searching #category-showcase,body.is-searching #p2-personalized-sections,body.is-searching #promo-banner-carousel-container{display:none!important}
 .product-card-cart-slot{z-index:20}
