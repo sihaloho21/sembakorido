@@ -11,7 +11,7 @@
     <title>Admin Dashboard – Paket Sembako</title>
     <link rel="stylesheet" href="../assets/css/tailwind-fallback.css">
     <link rel="stylesheet" href="../assets/css/tailwind.min.css?v=20261105a">
-    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="css/admin-style.css?v=20261215e">
     <link rel="stylesheet" href="css/admin-mobile.min.css">
     <link rel="stylesheet" href="css/hamburger.min.css">
 </head>
@@ -134,7 +134,7 @@
                     <span class="text-xs font-bold text-gray-600">Toko buka</span>
                     <label class="relative inline-flex items-center cursor-pointer" title="ON = toko buka, OFF = toko tutup (settings store_closed)">
                         <input type="checkbox" id="store-closed-toggle" class="sr-only peer" data-action="toggle-store-status" aria-label="Toko buka: ON berarti toko buka, OFF berarti toko tutup">
-                        <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-600"></div>
+                        <div class="store-switch w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-600"></div>
                     </label>
                 </div>
                 <span class="text-sm text-gray-500 hide-mobile">Logged in as: <span class="font-bold text-gray-700">admin</span></span>
@@ -149,11 +149,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <p class="text-sm text-gray-500 font-medium">Total Produk</p>
-                        <h3 id="stat-total-produk" class="text-3xl font-bold text-gray-800 mt-1">0</h3>
+                        <h3 id="stat-total-produk" class="text-3xl font-bold text-gray-800 mt-1">…</h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <p class="text-sm text-gray-500 font-medium">Total Pesanan</p>
-                        <h3 id="stat-total-pesanan" class="text-3xl font-bold text-gray-800 mt-1">0</h3>
+                        <h3 id="stat-total-pesanan" class="text-3xl font-bold text-gray-800 mt-1">…</h3>
                     </div>
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <p class="text-sm text-gray-500 font-medium">Stok Menipis</p>
@@ -2107,7 +2107,7 @@
     <script src="js/api-helper.js"></script>
     <script src="../assets/js/sanitize.min.js"></script>
     <script src="js/admin-dialog.js?v=20261214"></script>
-    <script src="js/admin-script.js?v=20261215-batch4"></script>
+    <script src="js/admin-script.js?v=20261215e"></script>
     <script src="js/tiered-pricing.min.js"></script>
     <script src="js/banner-management.min.js?v=20261214"></script>
     

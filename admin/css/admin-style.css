@@ -40,3 +40,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helv
 .animate-fade-out {
     animation: fade-out 0.5s ease forwards;
 }
+
+/* Temuan uji e2e 2026-12-15: switch toko eksplisit (tidak bergantung
+   peer-checked Tailwind), sidebar, tabel showcase. */
+.store-switch { position: relative; flex: none; transition: background-color .2s ease; }
+#store-closed-toggle:checked + .store-switch { background-color: #16a34a !important; }
+#store-closed-toggle:checked + .store-switch::after { transform: translateX(100%); border-color: #fff; }
+#store-closed-toggle:not(:checked) + .store-switch { background-color: #d1d5db !important; }
+#store-closed-toggle:focus-visible + .store-switch { outline: 3px solid rgba(34,197,94,.45); outline-offset: 2px; }
+aside .sidebar-item { white-space: nowrap; }
+aside .sidebar-item svg { flex: none; }
+aside h1 { white-space: nowrap; }
+#section-pengaturan .overflow-x-auto { max-width: 100%; }
+#section-pengaturan table { min-width: 0; }
+@media (max-width: 1100px) {
+  #section-pengaturan table { min-width: 760px; }
+  main { padding: 1.25rem; }
+}
+aside { flex: none; }
+aside img { max-width: 2.5rem; object-fit: contain; }
