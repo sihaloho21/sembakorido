@@ -77,3 +77,8 @@ body.is-searching #category-showcase,body.is-searching #p2-personalized-sections
 .pin-toggle{background:transparent;border:0;color:#15803d;font-weight:700;font-size:.82rem;padding:.35rem 0;cursor:pointer}
 .uiux-search-clear{z-index:5}
 @media (max-width:768px){.header-brand-image{height:46px!important}:root{--header-height:104px}}
+
+/* Kartu produk: ikon mata kanan atas, tombol keranjang kanan bawah — tidak tumpang tindih */
+.p2-quick-view-trigger{top:.5rem;right:.5rem;width:44px;height:44px}
+.product-card-cart-slot--overlay{top:auto;bottom:.5rem;right:.5rem}
+@media (max-width:420px){.product-card-cart-slot--overlay{bottom:.35rem;right:.35rem}.p2-quick-view-trigger{top:.35rem;right:.35rem}}

@@ -196,10 +196,10 @@
 
 /* Shared product-card cart overlay: used by both the home grid and category showcase. */
 .product-card-cart-slot--overlay {
+  bottom: .5rem;
   max-width: calc(100% - 1rem);
   position: absolute;
   right: .5rem;
-  top: .5rem;
   z-index: 20;
 }
 
@@ -229,9 +229,9 @@
 
 @media (max-width: 420px) {
   .product-card-cart-slot--overlay {
+    bottom: .25rem;
     max-width: calc(100% - .5rem);
     right: .25rem;
-    top: .25rem;
   }
 
   .product-card-cart-slot--overlay .product-card-cart-stepper {
