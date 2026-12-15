@@ -53,13 +53,14 @@ assert.match(script, /TOTAL PERKIRAAN/, 'pesan WA memuat total sementara');
 assert.match(script, /wa\.me\/628993370200\?text=/, 'CTA WA ke nomor benar dengan pesan terisi');
 
 // --- Kejelasan dummy [CONTOH] ---
-for (const [name, text] of [['index', index], ['script', script], ['cara-belanja', caraBelanja]]) {
+for (const [name, text] of [['index', index], ['script', script]]) {
     assert.match(text, /\[CONTOH\][^\n<]*belum final/i, `${name} menandai dummy belum final`);
 }
 assert.match(index, /Gratis ongkir radius 500 meter Kota Serang untuk belanja minimal Rp50\.000/,
     'notice ongkir keputusan toko di checkout');
 assert.match(index, /COD, transfer, QRIS, e-wallet — detail dikonfirmasi via WhatsApp/,
     'metode pembayaran keputusan toko di checkout');
+assert.match(caraBelanja, /Gratis ongkir radius 500 meter Kota Serang untuk belanja minimal Rp50\.000/, 'cara-belanja ongkir final');
 assert.doesNotMatch(caraBelanja, /1–2 hari kerja|BCA, BRI|Bayar tunai saat barang tiba/,
     'cara-belanja tidak menjanjikan estimasi/metode belum final');
 assert.doesNotMatch(admin, /info@sembako\.com|value=\"08123456789\"|area Jakarta/,
