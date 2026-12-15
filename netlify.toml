@@ -9,10 +9,13 @@ plugins = []
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# Mirrors server.js, which answers /admin with a 308 to /admin/.
+# /admin and /admin/ land on the dashboard. Target must be the file, not
+# "/admin/": Netlify normalises trailing slashes when matching redirects,
+# so from="/admin" to="/admin/" also matches /admin/ itself and loops
+# (ERR_TOO_MANY_REDIRECTS, found 15 Dec 2026).
 [[redirects]]
   from = "/admin"
-  to = "/admin/"
+  to = "/admin/index.html"
   status = 308
   force = true
 

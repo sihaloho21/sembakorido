@@ -33,6 +33,15 @@ for (const gone of ['netlify/functions/products.mjs', 'assets/js/public-catalog-
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 assert.ok(!server.includes('/api/products'), 'proxy server.js harus sudah dihapus');
 
+// /admin must land on the dashboard file. Netlify normalises trailing
+// slashes when matching redirects, so to="/admin/" loops on /admin/ itself.
+assert.match(
+    toml,
+    /\[\[redirects\]\]\s*\n\s*from = "\/admin"\s*\n\s*to = "\/admin\/index\.html"\s*\n\s*status = 308\s*\n\s*force = true/,
+    'redirect /admin harus ke /admin/index.html'
+);
+assert.ok(!toml.includes('to = "/admin/"'), 'redirect ke /admin/ menyebabkan loop, jangan dipakai');
+
 // 404 page exists and is not indexable.
 const notFound = fs.readFileSync(path.join(root, '404.html'), 'utf8');
 assert.ok(notFound.includes('noindex'), '404.html harus noindex');
