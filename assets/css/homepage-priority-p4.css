@@ -26,44 +26,6 @@ body {
 #katalog {
   overflow-x: clip;
 }
-#homepage-category-filter-section,
-#category-filter-dock,
-#category-filter-rail-wrap {
-  max-width: 100%;
-  min-width: 0;
-}
-#category-filters {
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: 3.25rem;
-  scrollbar-width: none;
-}
-/* Chips keep their full label: no shrink, no ellipsis, no max-width cap.
-   A chip at the rail edge is a scroll cue, and snap + scroll-padding above
-   lets it settle fully inside the rail. */
-#category-filters .filter-btn {
-  flex: 0 0 auto;
-  max-width: none;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: nowrap;
-}
-#category-filters .filter-btn > span {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: nowrap;
-}
-/* Narrower, softer edge fade so it cannot swallow a chip label. */
-#category-filter-rail-wrap.has-overflow::after {
-  width: 1.75rem;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .92));
-}
-/* Scroll arrows stay inside the dock instead of hanging 20px outside it. */
-.category-scroll-button--left { left: .35rem; }
-.category-scroll-button--right { right: .35rem; }
 
 /* Banner: stronger scrim behind white hero text on busy photos. */
 .promo-banner-caption {
@@ -103,9 +65,6 @@ footer.bg-slate-900 {
   .promo-banner-title { font-size: 1.2rem; }
   .promo-banner-subtitle { font-size: .875rem; }
 
-  #category-filters {
-    scroll-padding-inline: 1rem;
-  }
   /* Extra bottom room: reward button top edge sits ~8.95rem above the
      viewport bottom (5.95rem offset + 3rem button); margin + padding
      below lift the last footer line clear of it and the bottom nav. */

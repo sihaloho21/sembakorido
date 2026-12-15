@@ -981,58 +981,37 @@ function renderCategoryFilterSheet(categories) {
         .join('');
 }
 
-function renderCategoryFilters() {
-    const container = document.getElementById('category-filters');
-    if (!container || !allProducts || allProducts.length === 0) return;
+function syncKlikCategoryCards() {
+    document.querySelectorAll('[data-klik-category]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-klik-category') === currentCategory;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+}
 
-    console.log('Rendering category filters...');
+function renderCategoryFilters() {
+    if (!allProducts || allProducts.length === 0) return;
 
     const categories = getDisplayCategories();
-    console.log('Categories found:', categories);
-
     if (currentCategory !== 'Semua' && categories.indexOf(currentCategory) === -1) {
         currentCategory = 'Semua';
     }
 
-    const isMobile = window.matchMedia ? window.matchMedia('(max-width: 767px)').matches : window.innerWidth < 768;
-    let railCategories = !isMobile || categories.length <= 4 ? [...categories] : categories.slice(0, 3);
-
-    // Keep a selected category visible in the mobile rail after choosing it from the sheet.
-    if (isMobile && currentCategory !== 'Semua' && !railCategories.includes(currentCategory)) {
-        railCategories = [...railCategories.slice(0, 2), currentCategory];
-    }
-
-    container.innerHTML = ['Semua', ...railCategories]
-        .map(category => getCategoryFilterButtonMarkup(category))
-        .join('');
-
     renderCategoryFilterSheet(categories);
-    console.log('Category filters rendered:', categories.length, 'categories');
     renderHeaderCategoryMenu();
-
-    // Add desktop scroll functionality.
-    initCategoryCarouselScroll();
+    syncKlikCategoryCards();
 }
 
 let categoryFilterSheetLastFocus = null;
 
 function openCategoryFilterSheet() {
     const sheet = document.getElementById('category-sheet');
-    if (!sheet || window.innerWidth >= 768) return;
+    if (!sheet) return;
 
     categoryFilterSheetLastFocus = document.activeElement;
     sheet.classList.remove('hidden');
     sheet.setAttribute('aria-hidden', 'false');
     document.body.classList.add('category-filter-sheet-open');
-    // Kartu Kategori Belanja mobile ala Klik Indomaret
-    document.addEventListener('click', (event) => {
-        const katBtn = event.target.closest('[data-klik-category]');
-        if (!katBtn) return;
-        const category = katBtn.getAttribute('data-klik-category');
-        if (!category) return;
-        setCategory(category);
-        document.getElementById('katalog-produk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
 
     document.querySelectorAll('[data-action="open-category-sheet"]').forEach((trigger) => {
         trigger.setAttribute('aria-expanded', 'true');
@@ -2116,126 +2095,6 @@ function syncHeaderCategoryMenuState() {
     updateHeaderCategoryLabel(currentCategory);
 }
 
-/**
- * Initialize carousel scroll functionality for desktop
- * Adds mouse wheel horizontal scroll and drag-to-scroll
- */
-function initCategoryCarouselScroll() {
-    const container = document.getElementById('category-filters');
-    if (!container) return;
-    
-    if (container.dataset.carouselInitialized === 'true') {
-        updateCategoryArrowsVisibility();
-        return;
-    }
-    container.dataset.carouselInitialized = 'true';
-
-    // Mouse wheel horizontal scroll
-    container.addEventListener('wheel', (e) => {
-        if (e.deltaY !== 0) {
-            e.preventDefault();
-            container.scrollLeft += e.deltaY;
-        }
-    }, { passive: false });
-    
-    // Drag to scroll
-    let isDown = false;
-    let startX;
-    let scrollLeft;
-    
-    container.addEventListener('mousedown', (e) => {
-        // Only enable drag on container, not on buttons
-        if (e.target.classList.contains('filter-btn')) return;
-        
-        isDown = true;
-        container.style.cursor = 'grabbing';
-        startX = e.pageX - container.offsetLeft;
-        scrollLeft = container.scrollLeft;
-    });
-    
-    container.addEventListener('mouseleave', () => {
-        isDown = false;
-        container.style.cursor = 'grab';
-    });
-    
-    container.addEventListener('mouseup', () => {
-        isDown = false;
-        container.style.cursor = 'grab';
-    });
-    
-    container.addEventListener('mousemove', (e) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - container.offsetLeft;
-        const walk = (x - startX) * 2; // Scroll speed multiplier
-        container.scrollLeft = scrollLeft - walk;
-    });
-    
-    // Set initial cursor
-    container.style.cursor = 'grab';
-    
-    // Update arrow visibility on scroll
-    updateCategoryArrowsVisibility();
-    container.addEventListener('scroll', updateCategoryArrowsVisibility);
-}
-
-/**
- * Scroll category carousel left or right
- * @param {string} direction - 'left' or 'right'
- */
-function scrollCategoryCarousel(direction) {
-    const container = document.getElementById('category-filters');
-    if (!container) return;
-    
-    const scrollAmount = 300; // Pixels to scroll
-    
-    if (direction === 'left') {
-        container.scrollLeft -= scrollAmount;
-    } else if (direction === 'right') {
-        container.scrollLeft += scrollAmount;
-    }
-}
-
-/**
- * Update arrow button visibility based on scroll position
- * Hide left arrow at start, hide right arrow at end
- */
-function updateCategoryArrowsVisibility() {
-    const container = document.getElementById('category-filters');
-    const leftArrow = document.getElementById('category-scroll-left');
-    const rightArrow = document.getElementById('category-scroll-right');
-    const railWrap = document.getElementById('category-filter-rail-wrap');
-    
-    if (!container) return;
-    
-    const isAtStart = container.scrollLeft <= 10;
-    const isAtEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 10;
-    const hasOverflow = container.scrollWidth > container.clientWidth + 10;
-
-    railWrap?.classList.toggle('has-overflow', hasOverflow);
-    railWrap?.classList.toggle('at-end', isAtEnd);
-
-    if (!leftArrow || !rightArrow) return;
-    
-    // Show/hide arrow buttons on desktop.
-    if (isAtStart || !hasOverflow) {
-        leftArrow.classList.add('opacity-0', 'pointer-events-none');
-    } else {
-        leftArrow.classList.remove('opacity-0', 'pointer-events-none');
-    }
-    
-    if (isAtEnd || !hasOverflow) {
-        rightArrow.classList.add('opacity-0', 'pointer-events-none');
-    } else {
-        rightArrow.classList.remove('opacity-0', 'pointer-events-none');
-    }
-}
-
-/**
- * Finds a product in the allProducts array by its slug.
- * @param {string} slug - The URL-friendly slug of the product
- * @returns {Object|null} The product object if found, null otherwise
- */
 function findProductBySlug(slug) {
     if (!slug || !allProducts || allProducts.length === 0) {
         return null;
@@ -2842,27 +2701,13 @@ function setCategory(cat) {
     if (!cat) return;
     currentCategory = cat;
 
-    const rail = document.getElementById('category-filters');
-    const activeRailButton = rail
-        ? Array.from(rail.querySelectorAll('[data-action="set-category"]')).find(btn => btn.getAttribute('data-category') === cat)
-        : null;
-    const isMobile = window.matchMedia ? window.matchMedia('(max-width: 767px)').matches : window.innerWidth < 768;
-
-    // Re-render only when a sheet-only category needs to be promoted into the mobile rail.
-    if (isMobile && cat !== 'Semua' && !activeRailButton) {
-        renderCategoryFilters();
-    }
-
     document.querySelectorAll('[data-action="set-category"]').forEach(btn => {
         const isActive = btn.getAttribute('data-category') === cat;
         btn.classList.toggle('active', isActive);
-        btn.classList.toggle('category-sheet__button', btn.closest('#category-sheet') !== null);
         btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        if (isActive && btn.closest('#category-filters')) {
-            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        }
     });
 
+    syncKlikCategoryCards();
     syncHeaderCategoryMenuState();
     closeHeaderCategoryMenu();
     closeCategoryFilterSheet();
@@ -5915,16 +5760,13 @@ document.addEventListener('DOMContentLoaded', () => {
         showDetail(product);
     });
 
-    // Category filters delegation
-    const categoryFilters = document.getElementById('category-filters');
-    if (categoryFilters) {
-        categoryFilters.addEventListener('click', (event) => {
-            const actionEl = event.target.closest('[data-action="set-category"]');
-            if (!actionEl) return;
-            const category = actionEl.getAttribute('data-category');
-            if (category) setCategory(category);
-        });
-    }
+    // Kartu Kategori Belanja (semua tampilan): filter katalog + gulir ke katalog
+    document.addEventListener('click', (event) => {
+        const katBtn = event.target.closest('[data-klik-category]');
+        if (!katBtn) return;
+        const category = katBtn.getAttribute('data-klik-category');
+        if (category) setCategory(category);
+    });
 
     document.querySelectorAll('[data-action="open-category-sheet"]').forEach((trigger) => {
         trigger.addEventListener('click', (event) => {
