@@ -124,3 +124,33 @@ footer.bg-slate-900 {
     text-align: center;
   }
 }
+
+/* Temuan uji e2e 2026-12-15 (visual). */
+/* Panah carousel tidak menimpa judul: caption diberi ruang kiri/kanan. */
+@media (min-width: 768px) {
+  .promo-banner-caption { padding-left: 4.75rem; padding-right: 4.75rem; }
+}
+/* CTA banner kontras: hijau lebih gelap + bayangan teks. */
+.promo-cta-button {
+  background: #065f46;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+}
+/* Nama produk panjang: blok dua baris penuh, tidak terpotong baris harga. */
+#product-grid .p-2 h4 {
+  line-height: 1.35;
+  min-height: calc(1.35em * 2);
+  margin-bottom: .35rem;
+}
+/* Judul ringkasan tidak tertutup footer sticky dialog order. */
+.order-dialog__body { padding-bottom: 2.5rem; scroll-padding-bottom: 2.5rem; }
+.order-form-section--summary { scroll-margin-bottom: 2.5rem; }
+/* Tombol submit belum valid tampak nonaktif, tetap bisa diklik untuk error. */
+.order-dialog__submit.is-unavailable,
+.order-dialog__submit[aria-disabled="true"] {
+  opacity: .55;
+  filter: saturate(.45);
+}
+/* Tombol reward tidak menimpa isi footer. */
+footer.bg-slate-900 { padding-bottom: 7.5rem; }

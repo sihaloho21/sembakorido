@@ -13,7 +13,7 @@
     "test:image-performance": "node scripts/test-image-performance.js",
     "broadcast:enqueue": "node scripts/run-broadcast-promo-job.js enqueue",
     "broadcast:send": "node scripts/run-broadcast-promo-job.js send",
-    "test": "node scripts/lint-basic.js && node scripts/check-tailwind-up-to-date.js && node scripts/check-tailwind-not-manual.js && node tests/category_showcase_config_test.js && node tests/category_view_all_test.js && node tests/product_card_cart_overlay_test.js && node tests/product_detail_disclosure_test.js && node tests/homepage_maintenance_mode_test.js && node scripts/test-seo-markup.js && node scripts/test-security-headers.js && node scripts/test-image-performance.js && npm run test:gas:promo-public-backend && node tests/admin_dialog_test.js && node tests/category_crud_test.js && node tests/trust_surface_test.js && node tests/ci_bundle_test.js && node tests/mobile_seo_test.js && node tests/source_block_test.js && node tests/batch1_audit_test.js && node tests/batch2_checkout_test.js && node tests/batch3_katalog_test.js && node tests/batch4_gas_backend_test.js && node tests/batch5_performa_test.js",
+    "test": "node scripts/lint-basic.js && node scripts/check-tailwind-up-to-date.js && node scripts/check-tailwind-not-manual.js && node tests/category_showcase_config_test.js && node tests/category_view_all_test.js && node tests/product_card_cart_overlay_test.js && node tests/product_detail_disclosure_test.js && node tests/homepage_maintenance_mode_test.js && node scripts/test-seo-markup.js && node scripts/test-security-headers.js && node scripts/test-image-performance.js && npm run test:gas:promo-public-backend && node tests/admin_dialog_test.js && node tests/category_crud_test.js && node tests/trust_surface_test.js && node tests/ci_bundle_test.js && node tests/mobile_seo_test.js && node tests/source_block_test.js && node tests/batch1_audit_test.js && node tests/batch2_checkout_test.js && node tests/batch3_katalog_test.js && node tests/batch4_gas_backend_test.js && node tests/batch5_performa_test.js && node tests/e2e_findings_test.js",
     "test:sensitive-files": "node scripts/check-sensitive-files.js",
     "build:akun:min": "terser assets/js/akun.js --compress passes=3 --mangle --format comments=false --output assets/js/akun.min.js",
     "build:bundle": "npm run build:tailwind && node scripts/bundle-index.js && npm run build:akun:min && node scripts/bundle-akun.js && esbuild assets/js/index.bundle.js --minify --outfile=assets/js/index.bundle.min.js && esbuild assets/js/akun.bundle.js --minify --outfile=assets/js/akun.bundle.min.js",
@@ -29,7 +29,8 @@
     "test:batch2-checkout": "node tests/batch2_checkout_test.js",
     "test:batch3-katalog": "node tests/batch3_katalog_test.js",
     "test:batch4-gas": "node tests/batch4_gas_backend_test.js",
-    "test:batch5-performa": "node tests/batch5_performa_test.js"
+    "test:batch5-performa": "node tests/batch5_performa_test.js",
+    "test:e2e-findings": "node tests/e2e_findings_test.js"
   },
   "devDependencies": {
     "cssnano": "^7.1.2",

@@ -255,26 +255,19 @@ async function toggleStoreStatus() {
 
 async function updateDashboardStats() {
     try {
-        const [prodRes, orderRes, purchaseRes, costRes, referralRes, userPointsRes, ledgerRes, settingsRes, creditInvoiceRes] = await Promise.all([
-            fetch(buildAdminGetUrl(PRODUCTS_SHEET)),
-            fetch(buildAdminGetUrl(ORDERS_SHEET)),
-            fetch(buildAdminGetUrl(PURCHASES_SHEET)),
-            fetch(buildAdminGetUrl(MONTHLY_COST_SHEET)),
-            fetch(buildAdminGetUrl('referrals')),
-            fetch(buildAdminGetUrl('user_points')),
-            fetch(buildAdminGetUrl('point_transactions')),
-            fetch(buildAdminGetUrl('settings')),
-            fetch(buildAdminGetUrl(CREDIT_INVOICES_SHEET))
-        ]);
-        const prods = await prodRes.json();
-        const orders = await orderRes.json();
-        const purchases = purchaseRes.ok ? await purchaseRes.json() : [];
-        const costs = costRes.ok ? await costRes.json() : [];
-        const referrals = referralRes.ok ? await referralRes.json() : [];
-        const userPoints = userPointsRes.ok ? await userPointsRes.json() : [];
-        const ledgerRows = ledgerRes.ok ? await ledgerRes.json() : [];
-        const settingsRows = settingsRes.ok ? await settingsRes.json() : [];
-        const creditInvoices = creditInvoiceRes.ok ? await creditInvoiceRes.json() : [];
+        // allSettled: satu endpoint gagal/lambat tidak boleh membuat seluruh
+        // statistik dashboard tertahan di angka awal.
+        const sheets = [PRODUCTS_SHEET, ORDERS_SHEET, PURCHASES_SHEET, MONTHLY_COST_SHEET,
+            'referrals', 'user_points', 'point_transactions', 'settings', CREDIT_INVOICES_SHEET];
+        const settled = await Promise.allSettled(sheets.map(async (sheet) => {
+            const res = await fetch(buildAdminGetUrl(sheet));
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }));
+        const rowsOf = (i) => settled[i].status === 'fulfilled' ? settled[i].value : [];
+        const [prods, orders, purchases, costs, referrals, userPoints, ledgerRows, settingsRows, creditInvoices] =
+            sheets.map((_, i) => rowsOf(i));
         allProducts = Array.isArray(prods) ? prods : [];
         allPurchases = Array.isArray(purchases) ? purchases : [];
         allMonthlyCosts = Array.isArray(costs) ? costs : [];

@@ -402,6 +402,7 @@ function syncProductGridCartControls() {
             const count = control.querySelector('.product-card-cart-count');
             if (count) {
                 count.textContent = String(nextState.quantity);
+                control.setAttribute('aria-label', `${nextState.quantity} item di keranjang`);
                 updateIncrementAvailability();
                 slot.setAttribute('data-cart-qty', String(nextState.quantity));
 
@@ -3427,9 +3428,9 @@ function showSuccessNotification(orderId, waUrl, receiptData) {
             <div class="w-32 h-32 flex items-center justify-center mx-auto mb-4">
                 <img src="${safeImage}" alt="Success" class="w-full h-full object-contain" data-fallback-src="assets/images/success-shield.gif">
             </div>
-            <h3 class="text-2xl font-bold text-gray-800 mb-2">Pesanan Berhasil Dikirim!</h3>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Pesanan Tercatat!</h3>
             <p class="text-gray-600 mb-4">Order ID: <span class="font-mono font-semibold text-green-600">${escapeHtml(orderId)}</span></p>
-            <p class="text-sm text-gray-500 mb-6">Pesanan Anda telah tercatat dan akan segera diproses. Silakan lanjutkan ke WhatsApp untuk konfirmasi.</p>
+            <p class="text-sm text-gray-500 mb-6">Pesanan tercatat dengan status menunggu konfirmasi WhatsApp. Kirim pesan WhatsApp yang terbuka agar pesanan diproses; bila tab tidak terbuka, gunakan tombol di bawah.</p>
         </div>
         <a href="${waUrl}" target="_blank" class="block w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-lg flex items-center justify-center gap-3 mt-4">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.72.937 3.659 1.432 5.631 1.433h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -5217,14 +5218,9 @@ function openOrderModal() {
         showStoreClosedNotice(false);
         return;
     }
-    const user = getStoredLoggedInUser();
-    if (!user) {
-        showToast('Silakan Login atau Daftar terlebih dahulu untuk melanjutkan pemesanan.');
-        setTimeout(() => {
-            window.location.href = 'akun.html';
-        }, 1500);
-        return;
-    }
+    // Checkout tamu: login opsional, tidak menghalangi pemesanan.
+    const guestNotice = document.getElementById('guest-checkout-notice');
+    if (guestNotice) guestNotice.classList.toggle('hidden', Boolean(getStoredLoggedInUser()));
     if (Array.isArray(allProducts) && allProducts.length > 0) {
         syncCartWithStockLimits();
     }
@@ -5263,6 +5259,12 @@ function prefillCustomerInfo() {
     const phoneEl = document.getElementById('customer-phone');
     if (!nameEl || !phoneEl) return;
 
+    const addressElEarly = document.getElementById('customer-address');
+    if (addressElEarly && !addressElEarly.value.trim()) {
+        const savedAddress = getSelectedDeliveryAddress();
+        if (savedAddress && savedAddress.detail) addressElEarly.value = savedAddress.detail;
+    }
+
     const user = getStoredLoggedInUser();
     if (!user) return;
 
@@ -5274,6 +5276,11 @@ function prefillCustomerInfo() {
     }
     if (!phoneEl.value.trim() && savedPhone) {
         phoneEl.value = savedPhone;
+    }
+    const addressEl = document.getElementById('customer-address');
+    if (addressEl && !addressEl.value.trim()) {
+        const saved = getSelectedDeliveryAddress();
+        if (saved && saved.detail) addressEl.value = saved.detail;
     }
 }
 
@@ -5476,6 +5483,7 @@ function getPaymentMethodMeta(payMethod) {
 let orderValidationTouched = {
     name: false,
     phone: false,
+    address: false,
     payment: false
 };
 
@@ -5505,6 +5513,7 @@ function setOrderGroupErrorState(errorId, message) {
 function resetOrderValidationUI() {
     setOrderInputErrorState('customer-name', 'customer-name-error', '');
     setOrderInputErrorState('customer-phone', 'customer-phone-error', '');
+    setOrderInputErrorState('customer-address', 'customer-address-error', '');
     setOrderGroupErrorState('payment-method-error', '');
 }
 
@@ -5512,6 +5521,7 @@ function resetOrderValidationState() {
     orderValidationTouched = {
         name: false,
         phone: false,
+        address: false,
         payment: false
     };
     resetOrderValidationUI();
@@ -5575,18 +5585,29 @@ function getOrderPhoneValidationMessage(phone) {
     return '';
 }
 
+function getOrderAddressValidationMessage(address, shipMethod) {
+    if (shipMethod !== 'Antar Kerumah') return '';
+    const trimmed = String(address || '').trim();
+    if (!trimmed) return 'Alamat pengiriman wajib diisi.';
+    if (trimmed.length < 10) return 'Alamat pengiriman terlalu singkat; tulis jalan, nomor rumah, dan area.';
+    return '';
+}
+
 function getOrderFormValidationState() {
     const nameEl = document.getElementById('customer-name');
     const phoneEl = document.getElementById('customer-phone');
     const payMethod = getSelectedPayMethodValue();
+    const addressEl = document.getElementById('customer-address');
     const errors = {
         name: '',
         phone: '',
+        address: '',
         payment: ''
     };
 
     errors.name = getOrderNameValidationMessage(nameEl ? nameEl.value : '');
     errors.phone = getOrderPhoneValidationMessage(phoneEl ? phoneEl.value : '');
+    errors.address = getOrderAddressValidationMessage(addressEl ? addressEl.value : '', getSelectedShipMethodValue());
 
     if (!payMethod) {
         errors.payment = 'Pilih metode pembayaran terlebih dahulu.';
@@ -5598,7 +5619,7 @@ function getOrderFormValidationState() {
         }
     }
 
-    const order = ['name', 'phone', 'payment'];
+    const order = ['name', 'phone', 'address', 'payment'];
     const firstInvalidField = order.find((field) => Boolean(errors[field])) || '';
 
     return {
@@ -5624,6 +5645,11 @@ function applyOrderValidationState(validationState, options) {
         'customer-phone-error',
         shouldShow('phone') ? validationState.errors.phone : ''
     );
+    setOrderInputErrorState(
+        'customer-address',
+        'customer-address-error',
+        shouldShow('address') ? validationState.errors.address : ''
+    );
     setOrderGroupErrorState(
         'payment-method-error',
         shouldShow('payment') ? validationState.errors.payment : ''
@@ -5637,6 +5663,8 @@ function focusOrderField(fieldKey) {
         target = document.getElementById('customer-name');
     } else if (fieldKey === 'phone') {
         target = document.getElementById('customer-phone');
+    } else if (fieldKey === 'address') {
+        target = document.getElementById('customer-address');
     } else if (fieldKey === 'payment') {
         target = document.querySelector('input[name="pay-method"]:checked') || document.querySelector('input[name="pay-method"]');
     }
@@ -6123,7 +6151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const orderModal = document.getElementById('order-modal');
     if (orderModal) {
         const orderInputs = orderModal.querySelectorAll(
-            'input[name="pay-method"], #customer-name, #customer-phone'
+            'input[name="pay-method"], #customer-name, #customer-phone, #customer-address'
         );
         orderInputs.forEach((input) => {
             const eventName = input.type === 'radio' ? 'change' : 'input';
@@ -6132,6 +6160,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     markOrderFieldTouched('name');
                 } else if (input.id === 'customer-phone') {
                     markOrderFieldTouched('phone');
+                } else if (input.id === 'customer-address') {
+                    markOrderFieldTouched('address');
                 } else if (input.name === 'pay-method') {
                     markOrderFieldTouched('payment');
                 }
@@ -6954,7 +6984,9 @@ function updateOrderCTAState(options) {
     if (!sendButton.classList.contains('is-submitting')) {
         sendButton.disabled = false;
     }
-    sendButton.setAttribute('aria-disabled', String(!validationState.isValid || !hasOrderableItems || isClosed));
+    const ctaUnavailable = !validationState.isValid || !hasOrderableItems || isClosed;
+    sendButton.setAttribute('aria-disabled', String(ctaUnavailable));
+    sendButton.classList.toggle('is-unavailable', ctaUnavailable);
     return validationState;
 }
 
@@ -7058,6 +7090,7 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
     orderValidationTouched = {
         name: true,
         phone: true,
+        address: true,
         payment: true
     };
 
@@ -7083,19 +7116,16 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
     const phone = normalizePhone(document.getElementById('customer-phone').value);
     const payMethod = getSelectedPayMethodValue();
     const shipMethod = getSelectedShipMethodValue();
-    const deliveryAddress = shipMethod === 'Antar Kerumah' ? getSelectedDeliveryAddress() : null;
+    const addressValue = (document.getElementById('customer-address')?.value || '').trim();
+    const deliveryAddress = shipMethod === 'Antar Kerumah'
+        ? { label: 'Alamat pengiriman', recipient: name, detail: addressValue, note: '' }
+        : null;
 
-    if (shipMethod === 'Antar Kerumah' && !skipDeliveryAddressConfirmation) {
-        if (!deliveryAddress || !deliveryAddress.detail) {
-            showToast('Silakan lengkapi alamat pengiriman terlebih dahulu.');
-            closeOrderModal();
-            openCartModal();
-            window.setTimeout(() => openLocationPickerModal(), 0);
-            return;
-        }
-        openDeliveryAddressConfirmation(deliveryAddress);
-        return;
-    }
+    // Pesanan HANYA dibuat pada klik ini. Tab WhatsApp dibuka kosong lebih
+    // dulu (dalam gestur klik agar tidak diblokir popup), lalu diarahkan ke
+    // wa.me hanya setelah pesanan berhasil tercatat. Bila gagal, tab ditutup,
+    // keranjang utuh, dan pelanggan bisa mencoba lagi.
+    const waWindow = window.open('', '_blank');
 
     setOrderSubmitLoading(true);
 
@@ -7137,6 +7167,7 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         validationState = updateOrderCTAState({ forceShowAllErrors: true });
         if (!validationState.isValid || !paylaterState || !paylaterState.simulation) {
             focusOrderField(validationState.firstInvalidField || 'payment');
+            if (waWindow && !waWindow.closed) waWindow.close();
             setOrderSubmitLoading(false);
             updateOrderCTAState();
             return;
@@ -7172,7 +7203,7 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         customerName: name,
         customerPhone: normalizePhone(phone),
         paymentMethod: paymentMeta.label,
-        status: isPaylater ? 'Pending PayLater' : 'Pending',
+        status: isPaylater ? 'Pending PayLater' : 'Menunggu Konfirmasi WhatsApp',
         shippingMethod: shipMeta.label,
         items: receiptItems,
         subtotal: subtotal,
@@ -7210,7 +7241,7 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         produk: itemsForSheet.slice(0, -3), // Remove trailing ' | '
         qty: totalQty,
         total: total,
-        status: isPaylater ? 'Pending PayLater' : 'Pending',
+        status: isPaylater ? 'Pending PayLater' : 'Menunggu Konfirmasi WhatsApp',
         tanggal: orderDateText,
         phone: normalizePhone(phone),
         poin: pointsEarned,
@@ -7223,19 +7254,24 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
     try {
         await logOrderToGAS(orderData);
         console.log('✅ Order logged to spreadsheet successfully');
-        
-        // Clear cart after successful order logging
+
+        if (waWindow && !waWindow.closed) {
+            waWindow.location.href = waUrl;
+        }
+
+        // Keranjang dikosongkan hanya setelah pesanan tercatat.
         cart = [];
         saveCart();
         updateCartUI();
         closeOrderModal();
-        
-        // Show success notification with WhatsApp button
+
+        // Modal sukses menjadi cadangan bila tab WhatsApp terblokir.
         showSuccessNotification(orderId, waUrl, receiptData);
-        
+
     } catch (err) {
         console.error('❌ Error logging order:', err);
-        showToast(resolveOrderLoggingErrorMessage(err));
+        if (waWindow && !waWindow.closed) waWindow.close();
+        showToast(`${resolveOrderLoggingErrorMessage(err)} Pesanan belum dibuat dan keranjang Anda tetap utuh; silakan coba lagi.`);
     } finally {
         window.setTimeout(() => {
             setOrderSubmitLoading(false);
