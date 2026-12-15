@@ -59,4 +59,8 @@ assert.match(css, /flex-basis:\s*1\.875rem;\s*height:\s*1\.875rem;\s*width:\s*1\
 assert.match(css, /min-width:\s*min\(5\.75rem,\s*100%\)/, 'stepper minimum width should be reduced to 92px');
 assert.doesNotMatch(css, /product-card-reward-badge/, 'unused reward badge CSS should be removed after restoring the original overlay');
 
+assert.doesNotMatch(script, /\+ Keranjang/, 'add button shows only the plus icon, no text label');
+assert.match(script, /data-action="add-to-cart"[\s\S]*?aria-label="Tambah ke Keranjang" title="Tambah ke keranjang"/, 'plus-only button keeps accessible label');
+assert.match(uiuxCss, /\.product-card-cart-add-button\{width:44px!important;height:44px!important/, 'plus button is a 44px circle');
+
 console.log('product card cart overlay tests: PASS');

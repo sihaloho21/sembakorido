@@ -373,8 +373,8 @@ function renderProductCardCartControl(product) {
     }
 
     return `
-        <button type="button" data-action="add-to-cart" data-product-id="${productId}" data-cart-state="idle" ${isDisabled ? 'disabled' : ''} class="product-card-cart-control product-card-cart-add-button flex h-11 items-center justify-center rounded-full bg-green-600 text-white shadow-md hover:bg-green-700 transition active:scale-95 disabled:bg-gray-300 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-700" aria-label="Tambah ke Keranjang" title="Tambah ke keranjang"><span aria-hidden="true">+ Keranjang</span>
-            <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+        <button type="button" data-action="add-to-cart" data-product-id="${productId}" data-cart-state="idle" ${isDisabled ? 'disabled' : ''} class="product-card-cart-control product-card-cart-add-button flex h-11 w-11 items-center justify-center rounded-full bg-green-600 text-white shadow-md hover:bg-green-700 transition active:scale-95 disabled:bg-gray-300 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-700" aria-label="Tambah ke Keranjang" title="Tambah ke keranjang">
+            <svg class="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
         </button>
     `;
 }
