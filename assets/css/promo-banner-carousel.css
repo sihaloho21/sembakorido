@@ -61,9 +61,19 @@
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .promo-banner-image-container {
-        padding-top: 50%; /* adjusted aspect ratio for mobile */
+        /* 16:9 stage matching the critical banner asset; contain below
+           means baked-in banner text is never cropped on phones. */
+        padding-top: 56.25%;
+        background: linear-gradient(135deg, #14532d, #0f2e1d);
+    }
+    .promo-banner-image {
+        object-fit: contain;
+        object-position: center;
+    }
+    .promo-banner-link:hover .promo-banner-image {
+        transform: none;
     }
 }
 
@@ -89,14 +99,18 @@
     left: 0;
     right: 0;
     padding: 2rem;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 70%, transparent 100%);
+    background: linear-gradient(to top, rgba(6, 24, 16, 0.9) 0%, rgba(6, 24, 16, 0.58) 55%, rgba(6, 24, 16, 0.16) 100%);
     color: white;
     z-index: 2;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .promo-banner-caption {
-        padding: 1.5rem 1rem;
+        /* Below the image on a solid dark panel: white text keeps full
+           contrast and title/CTA cannot be clipped by a short banner. */
+        position: static;
+        padding: 1rem 1.1rem 1.15rem;
+        background: linear-gradient(135deg, #14532d, #0f2e1d);
     }
 }
 

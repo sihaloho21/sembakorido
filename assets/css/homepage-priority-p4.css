@@ -11,3 +11,116 @@ footer { content-visibility:auto; contain-intrinsic-size:1px 520px; }
 @media (prefers-reduced-motion: reduce) {
   .product-card-shell,.p2-mini-card,.p3-card-action { transition:none !important; }
 }
+
+/* Batch C — mobile overflow, banner safety, floating-button clearance.
+   Loaded last so these rules win over earlier homepage layers. */
+
+/* Page itself never scrolls sideways; rails scroll inside their own box.
+   overflow-x:clip (not hidden) keeps position:sticky/fixed behaviour intact.
+   Root cause at ~1125px: .category-showcase is width:100vw (includes the
+   classic scrollbar), so it is clipped by #katalog instead of widening page. */
+html,
+body {
+  overflow-x: clip;
+}
+#katalog {
+  overflow-x: clip;
+}
+#homepage-category-filter-section,
+#category-filter-dock,
+#category-filter-rail-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+#category-filters {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 3.25rem;
+  scrollbar-width: none;
+}
+/* Chips keep their full label: no shrink, no ellipsis, no max-width cap.
+   A chip at the rail edge is a scroll cue, and snap + scroll-padding above
+   lets it settle fully inside the rail. */
+#category-filters .filter-btn {
+  flex: 0 0 auto;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+#category-filters .filter-btn > span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+/* Narrower, softer edge fade so it cannot swallow a chip label. */
+#category-filter-rail-wrap.has-overflow::after {
+  width: 1.75rem;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .92));
+}
+/* Scroll arrows stay inside the dock instead of hanging 20px outside it. */
+.category-scroll-button--left { left: .35rem; }
+.category-scroll-button--right { right: .35rem; }
+
+/* Banner: stronger scrim behind white hero text on busy photos. */
+.promo-banner-caption {
+  background: linear-gradient(to top, rgba(6, 24, 16, .9) 0%, rgba(6, 24, 16, .58) 55%, rgba(6, 24, 16, .16) 100%);
+}
+.promo-banner-title,
+.promo-banner-subtitle {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .65), 0 2px 10px rgba(0, 0, 0, .45);
+}
+
+/* Footer clearance so the floating reward button (and mobile bottom nav)
+   never covers the last footer content when scrolled to the page end. */
+footer.bg-slate-900 {
+  padding-bottom: 5.25rem;
+}
+
+@media (max-width: 767px) {
+  /* Banner on phones: 16:9 stage matching the critical banner asset,
+     contain (never crop baked-in text), caption below the image on a
+     solid dark panel instead of overlaying a short cropped photo. */
+  .promo-banner-image-container {
+    padding-top: 56.25%;
+    background: linear-gradient(135deg, #14532d, #0f2e1d);
+  }
+  .promo-banner-image {
+    object-fit: contain;
+    object-position: center;
+  }
+  .promo-banner-link:hover .promo-banner-image {
+    transform: none;
+  }
+  .promo-banner-caption {
+    position: static;
+    padding: 1rem 1.1rem 1.15rem;
+    background: linear-gradient(135deg, #14532d, #0f2e1d);
+  }
+  .promo-banner-title { font-size: 1.2rem; }
+  .promo-banner-subtitle { font-size: .875rem; }
+
+  #category-filters {
+    scroll-padding-inline: 1rem;
+  }
+  /* Extra bottom room: reward button top edge sits ~8.95rem above the
+     viewport bottom (5.95rem offset + 3rem button); margin + padding
+     below lift the last footer line clear of it and the bottom nav. */
+  footer.bg-slate-900 {
+    margin-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+    padding-bottom: 3.5rem;
+  }
+  #katalog {
+    padding-bottom: 6rem;
+  }
+  .toast-container {
+    max-width: calc(100vw - 2rem);
+  }
+  .toast {
+    max-width: 100%;
+    text-align: center;
+  }
+}
