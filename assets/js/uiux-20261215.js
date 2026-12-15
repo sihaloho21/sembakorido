@@ -134,8 +134,25 @@
       input.insertAdjacentElement('afterend', btn);
     });
   }
+  var deliveryOptionsRequested = false;
+  function applyDeliveryOptions() {
+    // Teks statis keputusan toko adalah fallback. Bila backend kelak
+    // mengirim delivery_options lewat public_store_status, pakai itu.
+    // Sheet settings tidak dibaca publik (berisi data sensitif).
+    if (deliveryOptionsRequested || !document.querySelector('[data-delivery-options]')) return;
+    if (typeof CONFIG === 'undefined' || !CONFIG.getMainApiUrl) return;
+    deliveryOptionsRequested = true;
+    fetch(CONFIG.getMainApiUrl() + '?action=public_store_status&_t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (payload) {
+        var text = payload && typeof payload.delivery_options === 'string' ? payload.delivery_options.trim() : '';
+        if (!text) return;
+        document.querySelectorAll('[data-delivery-options]').forEach(function (el) { el.textContent = text; });
+      })
+      .catch(function () { /* fallback statis tetap tampil */ });
+  }
   function run() {
-    injectChrome(); fixBlog(); guardCredit(); clearExampleAddress(); syncHeaderOffset(); wireSearchClear(); wirePinToggles();
+    injectChrome(); fixBlog(); guardCredit(); clearExampleAddress(); syncHeaderOffset(); wireSearchClear(); wirePinToggles(); applyDeliveryOptions();
     renderSummaryLines(); ctaReason(); markNegatives();
   }
   document.addEventListener('DOMContentLoaded', run);

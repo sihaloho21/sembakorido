@@ -56,15 +56,17 @@ assert.match(script, /wa\.me\/628993370200\?text=/, 'CTA WA ke nomor benar denga
 for (const [name, text] of [['index', index], ['script', script], ['cara-belanja', caraBelanja]]) {
     assert.match(text, /\[CONTOH\][^\n<]*belum final/i, `${name} menandai dummy belum final`);
 }
-assert.match(index, /\[CONTOH\] Area antar, ongkir, dan metode pembayaran belum final — hubungi WhatsApp 0899-3370-200/,
-    'notice contoh checkout dengan nomor benar');
+assert.match(index, /Gratis ongkir radius 500 meter Kota Serang untuk belanja minimal Rp50\.000/,
+    'notice ongkir keputusan toko di checkout');
+assert.match(index, /COD, transfer, QRIS, e-wallet — detail dikonfirmasi via WhatsApp/,
+    'metode pembayaran keputusan toko di checkout');
 assert.doesNotMatch(caraBelanja, /1–2 hari kerja|BCA, BRI|Bayar tunai saat barang tiba/,
     'cara-belanja tidak menjanjikan estimasi/metode belum final');
 assert.doesNotMatch(admin, /info@sembako\.com|value=\"08123456789\"|area Jakarta/,
     'default admin tidak memuat kontak/area dummy salah');
 assert.match(admin, /online@paketsembako\.com/, 'email admin benar');
-assert.match(admin, /\[CONTOH\] Area antar, ongkir, dan metode pembayaran belum final/,
-    'opsi pengiriman admin berlabel contoh');
+assert.match(admin, /id="settings-delivery-options"[^>]*>Gratis ongkir radius 500 meter Kota Serang/,
+    'opsi pengiriman admin terhubung dan berisi keputusan toko');
 
 // --- Status toko: satu sumber kebenaran store_closed, publik menghormati tutup ---
 assert.match(adminScript, /upsertSetting\('store_closed'/, 'admin menulis settings store_closed');
