@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const script = fs.readFileSync('assets/js/script.js', 'utf8');
 const showcase = fs.readFileSync('assets/js/category-showcase.js', 'utf8');
 const css = fs.readFileSync('assets/css/category-showcase.css', 'utf8');
+const uiuxCss = fs.readFileSync('assets/css/uiux-20261215.css', 'utf8');
+const p0Css = fs.readFileSync('assets/css/homepage-priority-p0.css', 'utf8');
 const rendererStart = script.indexOf('function renderProducts(products) {');
 const rendererEnd = script.indexOf('\nfunction sortProductsByAvailability', rendererStart);
 assert.notEqual(rendererStart, -1, 'renderProducts should exist');
@@ -42,7 +44,12 @@ assert.match(showcase, /'show-detail', 'add-to-cart', 'update-product-card-qty'/
 
 assert.match(script, /<button type="button" data-action="add-to-cart"/, 'add control must be a semantic button');
 assert.match(script, /focus-visible:ring-2/, 'cart buttons must retain visible keyboard focus');
-assert.match(css, /\.product-card-cart-slot--overlay\s*\{[^}]*position:\s*absolute;[^}]*right:/s, 'overlay should be positioned at the image upper-right corner');
+assert.match(css, /\.product-card-cart-slot--overlay\s*\{[^}]*bottom:\s*\.5rem;[^}]*position:\s*absolute;[^}]*right:/s, 'cart overlay should sit at the image lower-right corner, away from the quick-view eye');
+assert.doesNotMatch(css, /\.product-card-cart-slot--overlay\s*\{[^}]*top:/s, 'cart overlay must not return to the top corner occupied by the eye');
+assert.match(p0Css, /#product-grid \.product-card-cart-slot--overlay\s*\{[^}]*bottom:[^}]*top:\s*auto;/s, 'catalog grid cart overlay stays bottom-right');
+assert.match(uiuxCss, /\.p2-quick-view-trigger\{top:\.5rem;right:\.5rem;width:44px;height:44px\}/, 'quick-view eye stays top-right with a 44px target');
+assert.match(uiuxCss, /\.product-card-cart-slot--overlay\{top:auto;bottom:\.5rem;right:\.5rem\}/, 'last-loaded guard keeps cart bottom-right');
+assert.match(renderer, /data-action="quick-view"[^>]*class="p2-quick-view-trigger"/, 'eye button keeps quick-view action');
 assert.match(css, /z-index:\s*20/, 'overlay should appear above image and non-interactive badges');
 assert.match(css, /@media\s*\(max-width:\s*420px\)/, 'stepper sizing should adapt for narrow phones');
 assert.match(css, /@media\s*\(max-width:\s*359px\)/, 'controls should fit the narrowest supported phone layout');

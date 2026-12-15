@@ -285,8 +285,9 @@
 }
 
 #product-grid .product-card-cart-slot--overlay {
+    bottom: .65rem;
     right: .65rem;
-    top: .65rem;
+    top: auto;
 }
 
 #product-grid .product-card-cart-slot--overlay .product-card-cart-add-button,
@@ -391,8 +392,9 @@
     }
 
     #product-grid .product-card-cart-slot--overlay {
+        bottom: .45rem;
         right: .45rem;
-        top: .45rem;
+        top: auto;
     }
 
     #product-grid .product-card-cart-slot--overlay .product-card-cart-add-button {
