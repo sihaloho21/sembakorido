@@ -98,7 +98,7 @@ body.is-searching #category-showcase,body.is-searching #p2-personalized-sections
 .product-card--desain-b .product-card-footer{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem}
 .product-card--desain-b .product-card-price-block{min-width:0}
 .product-card--desain-b .product-card-sale-price{color:#15803d;font-weight:800;white-space:nowrap}
-.product-card--desain-b .product-card-unit{font-size:.66rem;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-card--desain-b .product-card-unit{font-size:.66rem;color:#4b5563;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip}
 .product-card--desain-b .product-card-cart-slot{position:static;flex:0 0 auto}
 .product-card--desain-b .product-card-cart-add-button{background:#14532d!important;width:44px!important;height:44px!important;border-radius:999px!important;padding:0!important}
 .product-card--desain-b .product-card-cart-add-button:hover{background:#166534!important}

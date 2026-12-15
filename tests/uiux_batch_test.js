@@ -15,7 +15,7 @@ assert(blog.includes('id="hero-total">2<'), 'blog hitungan');
 assert(nf.includes('/#katalog') && nf.includes('WhatsApp'), '404 bermanfaat');
 assert(css.includes('.header-auth-button-primary') && css.includes('#15803d'), 'hijau primer');
 // C
-assert(script.includes('product-card-unit') && script.includes('unitPriceText') && !script.includes('+ Keranjang') && script.includes('aria-label="Tambah ke Keranjang"'), 'kartu katalog');
+assert(script.includes('product-card-unit') && !script.includes('+ Keranjang') && script.includes('aria-label="Tambah ke Keranjang"'), 'kartu katalog');
 assert(script.includes('poin rewards'), 'badge poin berlabel aksesibel');
 assert(index.includes('data-uiux-search="beras"'), 'chip pencarian populer');
 // D

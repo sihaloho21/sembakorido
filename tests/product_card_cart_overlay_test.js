@@ -30,7 +30,7 @@ assert.doesNotMatch(renderer, /\+\$\{rewardPoints\} poin</, 'B1: points badge sh
 assert.ok(titleStart > imageContentStart && priceRowStart > titleStart, 'product title should remain above the price');
 assert.doesNotMatch(renderer.slice(imageWrapperStart, imageContentStart), /rewardPointsBadge/, 'reward badge should not be duplicated in the image content');
 assert.doesNotMatch(renderer, /product-card-meta/, 'B1: no stock/category text under the title');
-assert.match(renderer, /product-card-unit">\$\{Number\(p\.stok\) > 0 \? 'Stok ' \+ Number\(p\.stok\)[\s\S]*?unitPriceText\(p\) \|\| 'per pcs'/, 'B1: stock joined with per-pcs line under price');
+assert.match(renderer, /product-card-unit">\$\{Number\(p\.stok\) > 0 \? 'Stok ' \+ Number\(p\.stok\)[\s\S]*?per pcs/, 'B1: stock joined with per-pcs line under price');
 assert.doesNotMatch(quickView, /p2-stock-indicator|stock\.text|stock\.detail|getP2StockLabel/, 'homepage quick view should not display stock availability status');
 assert.equal((renderer.match(/data-product-cart-slot/g) || []).length, 1, 'the shared renderer should emit one cart slot only');
 assert.match(renderer, /!isHiddenProd\s*&&\s*!hasVariations[\s\S]*?product-card-cart-slot/, 'only available simple products should render the cart slot');
@@ -71,3 +71,6 @@ assert.match(script, /data-action="add-to-cart"[\s\S]*?aria-label="Tambah ke Ker
 assert.match(uiuxCss, /\.product-card-cart-add-button\{width:44px!important;height:44px!important/, 'plus button is a 44px circle');
 
 console.log('product card cart overlay tests: PASS');
+
+assert(!script.includes('unitPriceText'), 'harga satuan Rp/L kg dihapus dari kartu');
+assert(!/Rp[^<]*\/(L|kg)/.test(renderer), 'tidak ada keterangan Rp/L atau Rp/kg di kartu');

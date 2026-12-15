@@ -342,16 +342,6 @@ function getProductCardCartControlState(product) {
 }
 
 
-function unitPriceText(p) {
-    const name = String((p && p.nama) || '').toLowerCase().replace(',', '.');
-    const price = Number(p && p.harga);
-    if (!price) return '';
-    let m = name.match(/(\d+(?:\.\d+)?)\s*(l|liter)\b/);
-    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp' + Math.round(price / v).toLocaleString('id-ID') + '/L'; }
-    m = name.match(/(\d+(?:\.\d+)?)\s*kg\b/);
-    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp' + Math.round(price / v).toLocaleString('id-ID') + '/kg'; }
-    return '';
-}
 
 function renderProductCardCartControl(product) {
     const state = getProductCardCartControlState(product);
@@ -2457,7 +2447,7 @@ function renderProducts(products) {
                             <p class="product-card-sale-price text-[14px] font-bold leading-tight text-green-700 md:text-lg"><span class="price-currency">Rp</span><span class="price-amount">${p.harga.toLocaleString('id-ID')}</span></p>
                             ${hargaCoretHtml}
                         </div>
-                        <p class="product-card-unit">${Number(p.stok) > 0 ? 'Stok ' + Number(p.stok) : 'Stok habis'} &middot; ${unitPriceText(p) || 'per pcs'}${p.kategori ? ' &middot; ' + escapeHtml(normalizeCategoryLabel(p.kategori)) : ''}</p>
+                        <p class="product-card-unit">${Number(p.stok) > 0 ? 'Stok ' + Number(p.stok) : 'Stok habis'} &middot; per pcs${p.kategori ? ' &middot; ' + escapeHtml(normalizeCategoryLabel(p.kategori)) : ''}</p>
                         <!-- Bayar Gajian Section Hidden as requested -->
                         <div class="hidden bg-blue-50 p-2 md:p-3 rounded-lg mt-2">
                             <p class="text-[10px] text-blue-600 font-bold uppercase">Bayar Gajian</p>
