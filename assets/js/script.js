@@ -1024,6 +1024,16 @@ function openCategoryFilterSheet() {
     sheet.classList.remove('hidden');
     sheet.setAttribute('aria-hidden', 'false');
     document.body.classList.add('category-filter-sheet-open');
+    // Kartu Kategori Belanja mobile ala Klik Indomaret
+    document.addEventListener('click', (event) => {
+        const katBtn = event.target.closest('[data-klik-category]');
+        if (!katBtn) return;
+        const category = katBtn.getAttribute('data-klik-category');
+        if (!category) return;
+        setCategory(category);
+        document.getElementById('katalog-produk')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     document.querySelectorAll('[data-action="open-category-sheet"]').forEach((trigger) => {
         trigger.setAttribute('aria-expanded', 'true');
         trigger.classList.add('is-open');

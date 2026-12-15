@@ -1,0 +1,14 @@
+const fs=require('fs');const assert=require('assert');
+const html=fs.readFileSync('index.html','utf8');
+const css=fs.readFileSync('assets/css/uiux-20261215.css','utf8');
+const js=fs.readFileSync('assets/js/script.js','utf8');
+assert(html.includes('Layanan Paket Sembako')&&html.includes('Kategori Belanja'));
+for(const s of ['Poin Rewards','Produk Online','Bayar Gajian','Paket Sembako','Promo Terbaru','Transaksi Saya'])assert(html.includes(s),s);
+assert(!html.includes('Kupon Saya'),'kupon tidak ada fiturnya, jangan ditampilkan');
+for(const c of ['data-klik-category="Mie"','data-klik-category="Beras"','data-klik-category="Kebutuhan Dapur"'])assert(html.includes(c),c);
+assert(js.includes("closest('[data-klik-category]')")&&js.includes('setCategory(category)'));
+assert(css.includes('.klik-mobile{display:none}')&&css.includes('@media (max-width:768px)'));
+assert(css.includes('#promo-banner-carousel-container{order:1'));
+assert(html.includes('mobile-cart-count')&&html.includes('>Beranda</span>')&&html.includes('>Poin</span>'));
+assert(html.includes('id="main-header"'),'header tetap ada');
+console.log('mobile_klik_test OK');

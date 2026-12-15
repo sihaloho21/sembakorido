@@ -59,7 +59,7 @@
     <link rel="stylesheet" href="assets/css/homepage-priority-p2.min.css?v=20261215q">
     <link rel="stylesheet" href="assets/css/homepage-priority-p3.min.css?v=20261108a">
     <link rel="stylesheet" href="assets/css/homepage-priority-p4.min.css?v=20261215e">
-    <link rel="stylesheet" href="assets/css/uiux-20261215.min.css?v=20261215q">
+    <link rel="stylesheet" href="assets/css/uiux-20261215.min.css?v=20261215r">
 </head>
 <body class="bg-gray-50">
     <main id="homepage-maintenance-screen" class="homepage-maintenance-screen" hidden aria-hidden="true" aria-labelledby="homepage-maintenance-title">
@@ -345,6 +345,29 @@
                 </div>
             </div>
             
+
+            <!-- Mobile ala Klik Indomaret (khusus ≤768px, header tidak diubah) -->
+            <section class="klik-mobile klik-layanan" aria-labelledby="klik-layanan-title">
+                <div class="klik-sec-head"><h2 id="klik-layanan-title">Layanan Paket Sembako</h2><a href="akun.html">Lihat Semua</a></div>
+                <div class="klik-layanan-rail">
+                    <a class="klik-lay" href="akun.html#points-section"><span class="klik-ico klik-ico--poin" aria-hidden="true">★</span>Poin Rewards</a>
+                    <a class="klik-lay" href="#katalog-produk"><span class="klik-ico klik-ico--produk" aria-hidden="true">🛒</span>Produk Online</a>
+                    <a class="klik-lay" href="akun.html#paylater-section"><span class="klik-ico klik-ico--gajian" aria-hidden="true">💳</span>Bayar Gajian</a>
+                    <a class="klik-lay" href="#paket-contoh"><span class="klik-ico klik-ico--paket" aria-hidden="true">📦</span>Paket Sembako</a>
+                    <a class="klik-lay" href="blog.html"><span class="klik-ico klik-ico--promo" aria-hidden="true">📣</span>Promo Terbaru</a>
+                    <a class="klik-lay" href="transaksi.html"><span class="klik-ico klik-ico--transaksi" aria-hidden="true">🧾</span>Transaksi Saya</a>
+                </div>
+            </section>
+            <section class="klik-mobile klik-kategori" aria-labelledby="klik-kategori-title">
+                <div class="klik-sec-head"><h2 id="klik-kategori-title">Kategori Belanja</h2><button type="button" data-action="open-category-sheet">Lihat Semua</button></div>
+                <div class="klik-kategori-rail">
+                    <button type="button" class="klik-kat" data-klik-category="Mie"><span class="klik-kat-name">Mie Instan</span><span class="klik-kat-img klik-kat-img--mie" aria-hidden="true">🍜</span></button>
+                    <button type="button" class="klik-kat" data-klik-category="Beras"><span class="klik-kat-name">Beras</span><span class="klik-kat-img klik-kat-img--beras" aria-hidden="true">🍚</span></button>
+                    <button type="button" class="klik-kat" data-klik-category="Kebutuhan Dapur"><span class="klik-kat-name">Minyak &amp; Dapur</span><span class="klik-kat-img klik-kat-img--dapur" aria-hidden="true">🫙</span></button>
+                    <button type="button" class="klik-kat" data-klik-category="Susu, Olahan &amp; Telur"><span class="klik-kat-name">Susu &amp; Telur</span><span class="klik-kat-img klik-kat-img--susu" aria-hidden="true">🥛</span></button>
+                </div>
+            </section>
+
             <!-- Search & Filter UI -->
             <div id="homepage-category-filter-section" class="w-full mb-12">
                 <!-- Compact Category Dock -->
@@ -1752,11 +1775,11 @@
     <nav id="mobile-bottom-navigation" class="mobile-bottom-navigation md:hidden fixed bottom-0 left-0 right-0 z-50" aria-label="Navigasi utama">
         <div class="mobile-bottom-navigation__shell">
             <!-- Home -->
-            <a href="/" class="mobile-bottom-navigation__item mobile-bottom-navigation__item--active" title="Home" aria-label="Home" aria-current="page">
+            <a href="/" class="mobile-bottom-navigation__item mobile-bottom-navigation__item--active" title="Beranda" aria-label="Beranda" aria-current="page">
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
                 </svg>
-                <span class="text-xs mt-1 font-medium">Home</span>
+                <span class="text-xs mt-1 font-medium">Beranda</span>
             </a>
             
             <!-- Kategori -->
@@ -1775,11 +1798,11 @@
                 <span id="mobile-cart-count" class="absolute top-0 right-3 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden" role="status" aria-live="polite" aria-atomic="true" aria-label="Jumlah item di keranjang">0</span>
             </button>
             <!-- Transaksi -->
-            <a href="/transaksi.html" class="mobile-bottom-navigation__item mobile-bottom-navigation__transaction" title="Transaksi" aria-label="Transaksi">
+            <a href="/akun.html#points-section" class="mobile-bottom-navigation__item mobile-bottom-navigation__transaction" title="Poin" aria-label="Poin">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>
-                <span class="text-xs mt-1 font-medium">Transaksi</span>
+                <span class="text-xs mt-1 font-medium">Poin</span>
                 <span id="mobile-transaction-count" class="mobile-transaction-badge hidden" role="status" aria-live="polite" aria-atomic="true" aria-label="0 pesanan aktif">0</span>
             </a>
             
@@ -2018,7 +2041,7 @@
             </div>
         </div>
     </div>
-    <script src="assets/js/script.min.js?v=20261215q"></script>
+    <script src="assets/js/script.min.js?v=20261215r"></script>
     <script src="assets/js/transaction-badge.min.js?v=20261215d"></script>
     <script src="assets/js/uiux-20261215.min.js?v=20261215h" defer></script>
 
