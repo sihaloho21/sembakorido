@@ -200,8 +200,10 @@
     background: rgba(255, 255, 255, 0.95);
     border: none;
     border-radius: 50%;
-    width: 3rem;
-    height: 3rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    opacity: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -234,8 +236,8 @@
 
 @media (max-width: 768px) {
     .promo-carousel-nav {
-        width: 2.5rem;
-        height: 2.5rem;
+        width: 2.75rem;
+        height: 2.75rem;
     }
     
     .promo-carousel-prev {
@@ -256,8 +258,11 @@
 }
 
 .promo-carousel-dot {
-    width: 1.5rem;
-    height: 1.5rem;
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    min-height: 0;
+    flex: 0 0 auto;
     border-radius: 50%;
     background: #d1d5db;
     border: none;
@@ -266,15 +271,21 @@
     padding: 0;
 }
 
+.promo-carousel-dot::after {
+    content: '';
+    position: absolute;
+    inset: -0.65rem -0.35rem;
+}
+
 .promo-carousel-dot:hover {
     background: #9ca3af;
-    transform: scale(1.2);
 }
 
 .promo-carousel-dot.active {
     background: #059669;
-    width: 2.5rem;
-    border-radius: 0.75rem;
+    width: 1.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
 }
 
 @media (max-width: 768px) {
@@ -283,8 +294,8 @@
         height: 0.5rem;
     }
     .promo-carousel-dot.active {
-        width: 1.25rem;
-        border-radius: 0.25rem;
+        width: 1.5rem;
+        border-radius: 999px;
     }
     .promo-carousel-dots {
         gap: 0.35rem;
@@ -323,8 +334,10 @@
 }
 
 .promo-carousel-loading svg {
-    width: 3rem;
-    height: 3rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    opacity: 1;
     margin: 0 auto 1rem;
     animation: spin 1s linear infinite;
 }

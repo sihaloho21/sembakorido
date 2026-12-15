@@ -310,10 +310,11 @@ class PromotionalBannerCarousel {
             dot.classList.toggle('active', index === this.currentIndex);
         });
 
-        // Update navigation buttons state
+        // Panah selalu kontras penuh: carousel berputar (wrap), jadi
+        // tidak ada ujung yang perlu diredupkan.
         if (prevBtn && nextBtn) {
-            prevBtn.style.opacity = this.currentIndex === 0 ? '0.5' : '1';
-            nextBtn.style.opacity = this.currentIndex >= this.banners.length - 1 ? '0.5' : '1';
+            prevBtn.style.opacity = '1';
+            nextBtn.style.opacity = '1';
         }
     }
 

@@ -11,6 +11,14 @@ assert(css.includes('linear-gradient(120deg,#14532d,#16a34a)'),'gradasi hijau P1
 assert(css.includes('.promo-banner-card--p1 .promo-cta-button')&&css.includes('background:#facc15'),'CTA pill kuning');
 assert(css.includes('.promo-carousel-dot.active{background:#16a34a}'),'titik aktif hijau');
 assert(index.includes('Gratis Ongkir Radius 500 Meter')&&index.includes('promo-banner-card--p1'),'fallback statis P1');
-assert(index.includes('promo-banner-carousel.min.js?v=20261215s'),'versi banner di-bump');
+assert(index.includes('promo-banner-carousel.min.js?v=20261215t'),'versi banner di-bump');
+const promoCss=fs.readFileSync('assets/css/promo-banner-carousel.css','utf8');
+assert(css.includes('padding:1.4rem 4.75rem 1.5rem'),'caption desktop aman dari panah');
+assert(css.includes('padding:1.1rem 3.75rem 1.2rem'),'caption mobile aman dari panah');
+assert(css.includes('.promo-carousel-nav{width:44px;height:44px;min-height:44px;opacity:1!important'),'panah 44px kontras penuh');
+assert(css.includes('.promo-carousel-dot{width:8px;height:8px;min-height:0'),'titik kecil seragam lepas min-height tombol global');
+assert(css.includes('.promo-carousel-dot.active{width:24px;height:8px}'),'titik aktif pill wajar');
+assert(promoCss.includes('width: 0.5rem')&&promoCss.includes('.promo-carousel-dot::after'),'titik sumber 8px + area klik');
+assert(!js.includes("style.opacity = this.currentIndex"),'panah tidak diredupkan di ujung');
 assert(!/diskon hingga|50%/i.test(js.split('DEFAULT_P1_SLIDES')[1].split('];')[0]),'tanpa karangan diskon');
 console.log('banner_p1_test ok');
