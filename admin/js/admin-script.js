@@ -5476,6 +5476,14 @@ async function loadSettings() {
 
     const rows = await fetchSettingsRowsFromSheet();
     await loadCategoryShowcaseConfig(rows);
+    const contactEmailEl = document.getElementById('settings-contact-email');
+    const contactPhoneEl = document.getElementById('settings-contact-phone');
+    const deliveryOptionsEl = document.getElementById('settings-delivery-options');
+    const operatingHoursEl = document.getElementById('settings-operating-hours');
+    if (contactEmailEl) contactEmailEl.value = String(getLatestSettingValue(rows, 'contact_email', 'online@paketsembako.com') || '');
+    if (contactPhoneEl) contactPhoneEl.value = String(getLatestSettingValue(rows, 'contact_phone', '0899-3370-200') || '');
+    if (deliveryOptionsEl) deliveryOptionsEl.value = String(getLatestSettingValue(rows, 'delivery_options', 'Gratis ongkir radius 500 meter Kota Serang untuk belanja minimal Rp50.000. Di luar radius tersebut ongkir menyesuaikan — konfirmasi via WhatsApp 0899-3370-200 sebelum membayar.') || '');
+    if (operatingHoursEl) operatingHoursEl.value = String(getLatestSettingValue(rows, 'operating_hours', 'Senin - Jumat: 09:00 - 17:00, Sabtu: 09:00 - 14:00') || '');
     const homepageMaintenanceInput = document.getElementById('homepage-maintenance-enabled');
     if (homepageMaintenanceInput) homepageMaintenanceInput.checked = String(getLatestSettingValue(rows, 'homepage_maintenance_enabled', 'false')).toLowerCase() === 'true';
     const adminRoleEnforceEl = document.getElementById('admin-role-enforce');
@@ -5787,21 +5795,35 @@ async function saveSettings() {
         ['paylater_postmortem_default_rate_threshold', String(Math.max(0, Math.min(1, paylaterPostmortemDefaultRateThreshold)))],
         ['paylater_postmortem_alert_cooldown_hours', String(Math.max(1, paylaterPostmortemAlertCooldownHours))],
         ['paylater_postmortem_alert_email', String(paylaterPostmortemAlertEmail)],
-        ['paylater_postmortem_alert_webhook', String(paylaterPostmortemAlertWebhook)]
+        ['paylater_postmortem_alert_webhook', String(paylaterPostmortemAlertWebhook)],
+        ['contact_email', String(document.getElementById('settings-contact-email')?.value || '').trim()],
+        ['contact_phone', String(document.getElementById('settings-contact-phone')?.value || '').trim()],
+        ['delivery_options', String(document.getElementById('settings-delivery-options')?.value || '').trim()],
+        ['operating_hours', String(document.getElementById('settings-operating-hours')?.value || '').trim()]
     ];
 
+    let settingsSaved = false;
+    const assertSaveOk = (results) => {
+        const failed = (Array.isArray(results) ? results : []).find((r) => r && r.success === false);
+        if (failed) throw new Error(String(failed.message || failed.error || 'Backend menolak simpan pengaturan.'));
+    };
     try {
-        await Promise.all(settingEntries.map(([key, value]) => GASActions.upsertSetting(key, value)));
+        assertSaveOk(await Promise.all(settingEntries.map(([key, value]) => GASActions.upsertSetting(key, value))));
+        settingsSaved = true;
     } catch (settingError) {
         console.warn('upsert_setting not available, fallback to append create:', settingError);
         try {
-            await Promise.all(settingEntries.map(([key, value]) => GASActions.create('settings', { key, value })));
+            assertSaveOk(await Promise.all(settingEntries.map(([key, value]) => GASActions.create('settings', { key, value }))));
+            settingsSaved = true;
             showAdminToast('Fallback aktif: settings masih disimpan dengan metode append.', 'warning');
         } catch (fallbackErr) {
             console.warn('Fallback create settings failed:', fallbackErr);
-            showAdminToast('Pengaturan lokal tersimpan, tapi gagal simpan setting referral ke sheet.', 'warning');
+            showAdminToast('Gagal menyimpan pengaturan ke sheet. Perubahan belum tersimpan — coba lagi.', 'error');
+            alert('❌ Pengaturan GAGAL disimpan ke sheet.\n\nPerubahan belum tersimpan. Periksa koneksi lalu coba lagi.');
+            return;
         }
     }
+    if (!settingsSaved) return;
     
     // Trigger API config change event for all open tabs/windows
     window.dispatchEvent(new Event('api-config-changed'));
