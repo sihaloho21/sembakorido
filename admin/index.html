@@ -131,9 +131,10 @@
             <div class="flex items-center gap-4 mobile-stack">
                 <div class="flex items-center gap-2 hide-mobile">
                     <span id="store-status-label" class="text-xs font-bold px-2 py-1 rounded-full">Memuat...</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="store-closed-toggle" class="sr-only peer" data-action="toggle-store-status" aria-label="Status operasional toko">
-                        <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-red-600"></div>
+                    <span class="text-xs font-bold text-gray-600">Toko buka</span>
+                    <label class="relative inline-flex items-center cursor-pointer" title="ON = toko buka, OFF = toko tutup (settings store_closed)">
+                        <input type="checkbox" id="store-closed-toggle" class="sr-only peer" data-action="toggle-store-status" aria-label="Toko buka: ON berarti toko buka, OFF berarti toko tutup">
+                        <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-600"></div>
                     </label>
                 </div>
                 <span class="text-sm text-gray-500 hide-mobile">Logged in as: <span class="font-bold text-gray-700">admin</span></span>
@@ -1325,11 +1326,11 @@
                         <div class="grid grid-cols-1 gap-4">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Email Kontak</label>
-                                <input type="email" value="info@sembako.com" aria-label="Email kontak" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
+                                <input type="email" value="online@paketsembako.com" aria-label="Email kontak" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Nomor Telepon</label>
-                                <input type="text" value="08123456789" aria-label="Nomor telepon kontak" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
+                                <input type="text" value="0899-3370-200" aria-label="Nomor telepon kontak" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
                             </div>
                         </div>
                     </div>
@@ -1339,7 +1340,7 @@
                         <div class="space-y-4">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Opsi Pengiriman</label>
-                                <textarea rows="2" aria-label="Opsi pengiriman" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">Pengiriman tersedia untuk area Jakarta dan sekitarnya</textarea>
+                                <textarea rows="2" aria-label="Opsi pengiriman" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">[CONTOH] Area antar, ongkir, dan metode pembayaran belum final — hubungi WhatsApp 0899-3370-200</textarea>
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Jam Operasional</label>
@@ -2106,7 +2107,7 @@
     <script src="js/api-helper.js"></script>
     <script src="../assets/js/sanitize.min.js"></script>
     <script src="js/admin-dialog.js?v=20261214"></script>
-    <script src="js/admin-script.js?v=20261215"></script>
+    <script src="js/admin-script.js?v=20261215b"></script>
     <script src="js/tiered-pricing.min.js"></script>
     <script src="js/banner-management.min.js?v=20261214"></script>
     

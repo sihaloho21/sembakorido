@@ -2796,10 +2796,8 @@ function addToCart(p, event, qty = 1) {
         showToast('Produk sedang tidak tersedia saat ini.');
         return;
     }
-    if (storeClosed) {
-        showStoreWarning(() => {
-            proceedAddToCart(p, event, qty);
-        });
+    if (isStoreClosedNow()) {
+        showStoreClosedNotice();
         return;
     }
     proceedAddToCart(p, event, qty);
@@ -3561,6 +3559,10 @@ function updateCartUI() {
 function updateQty(index, delta) {
     const item = cart[index];
     if (!item) return;
+    if (delta > 0 && isStoreClosedNow()) {
+        showStoreClosedNotice(false);
+        return;
+    }
 
     const currentQty = parseInt(item.qty, 10) || 0;
     const maxStock = getLatestStockForCartItem(item);
@@ -5008,10 +5010,8 @@ function directOrder(p) {
         showToast('Produk sedang tidak tersedia saat ini.');
         return;
     }
-    if (storeClosed) {
-        showStoreWarning(() => {
-            proceedDirectOrder(p);
-        });
+    if (isStoreClosedNow()) {
+        showStoreClosedNotice();
         return;
     }
     proceedDirectOrder(p);
@@ -5069,8 +5069,30 @@ function directOrderFromModal() {
 }
 
 // ============ STORE CLOSED LOGIC ============
+// Satu sumber kebenaran: settings `store_closed` di backend (dibaca lewat
+// CONFIG.refreshStoreStatus -> localStorage). Switch admin ON = toko buka
+// menulis store_closed=false; publik membaca nilai yang sama di sini.
+function isStoreClosedNow() {
+    if (typeof CONFIG !== 'undefined' && typeof CONFIG.isStoreClosed === 'function') {
+        storeClosed = CONFIG.isStoreClosed();
+    }
+    return storeClosed === true;
+}
+
+function showStoreClosedNotice(showModal = true) {
+    checkStoreStatus();
+    showToast('Toko sedang tutup dan tidak menerima pesanan. Hubungi WhatsApp 0899-3370-200 untuk informasi.');
+    if (showModal) {
+        const modal = document.getElementById('store-warning-modal');
+        if (modal) modal.classList.remove('hidden');
+    }
+}
+
 function checkStoreStatus() {
     storeClosed = CONFIG.isStoreClosed();
+    document.querySelectorAll('[data-store-closed-notice]').forEach((notice) => {
+        notice.classList.toggle('hidden', !storeClosed);
+    });
     const banner = document.getElementById('store-closed-banner');
     const header = document.getElementById('main-header');
     
@@ -5095,17 +5117,10 @@ function closeStoreClosedModal() {
     document.getElementById('store-closed-modal').classList.add('hidden');
 }
 
-function showStoreWarning(onConfirm) {
-    const modal = document.getElementById('store-warning-modal');
-    const confirmBtn = document.getElementById('confirm-store-warning');
-    
-    modal.classList.remove('hidden');
-    
-    // Use a new function to avoid multiple event listeners
-    confirmBtn.onclick = () => {
-        modal.classList.add('hidden');
-        if (onConfirm) onConfirm();
-    };
+// Kompatibilitas pemanggil lama: saat toko tutup tidak ada jalur "lanjutkan
+// pesanan"; tampilkan pemberitahuan saja.
+function showStoreWarning() {
+    showStoreClosedNotice();
 }
 
 function closeStoreWarningModal() {
@@ -5113,6 +5128,10 @@ function closeStoreWarningModal() {
 }
 
 function openOrderModal() {
+    if (isStoreClosedNow()) {
+        showStoreClosedNotice(false);
+        return;
+    }
     const user = getStoredLoggedInUser();
     if (!user) {
         showToast('Silakan Login atau Daftar terlebih dahulu untuk melanjutkan pemesanan.');
@@ -5186,27 +5205,27 @@ const DEFAULT_PICKUP_ADDRESS = 'Jl. Nambo, Kaserangan, Kec. Ciruas, Kabupaten Se
 
 const SHIPPING_METHOD_META = {
     'Antar Nikomas': {
-        label: 'Diantar Nikomas',
-        areaLabel: 'Area PT Nikomas Gemilang',
+        label: 'Diantar Nikomas [CONTOH]',
+        areaLabel: '[CONTOH] Area antar belum final',
         fee: 0,
         showLocationField: false,
         showDeliveryUI: false,
         showPickupUI: false,
         includeLocationLink: false,
-        locationLabel: 'Area PT Nikomas Gemilang'
+        locationLabel: '[CONTOH] Area antar belum final'
     },
     'Antar Kerumah': {
-        label: 'Diantar Kerumah',
-        areaLabel: 'Area Serang & sekitarnya',
+        label: 'Diantar ke rumah [CONTOH]',
+        areaLabel: '[CONTOH] Area antar belum final',
         fee: 2000,
         showLocationField: true,
         showDeliveryUI: true,
         showPickupUI: false,
         includeLocationLink: true,
-        locationLabel: 'Area Serang & sekitarnya'
+        locationLabel: '[CONTOH] Area antar belum final'
     },
     'Ambil Ditempat': {
-        label: 'Ambil di Tempat',
+        label: 'Ambil di toko [CONTOH]',
         areaLabel: DEFAULT_PICKUP_ADDRESS,
         fee: 0,
         showLocationField: true,
@@ -5219,19 +5238,19 @@ const SHIPPING_METHOD_META = {
 
 const PAYMENT_METHOD_META = {
     'Cash / Transfer': {
-        label: 'Tunai/COD',
+        label: 'Tunai/COD [CONTOH]',
         sheetCode: 'cash'
     },
     'QRIS': {
-        label: 'QRIS',
+        label: 'QRIS [CONTOH]',
         sheetCode: 'qris'
     },
     'Bayar Gajian': {
-        label: 'Bayar Gajian',
+        label: 'Bayar Gajian [CONTOH]',
         sheetCode: 'gajian'
     },
     'PayLater': {
-        label: 'PayLater',
+        label: 'PayLater [CONTOH]',
         sheetCode: 'paylater'
     }
 };
@@ -5241,7 +5260,8 @@ function formatOrderCurrency(amount) {
 }
 
 function formatShippingFeeText(amount) {
-    return Number(amount || 0) > 0 ? formatOrderCurrency(amount) : 'Gratis';
+    // Ongkir belum final: selalu tampil sebagai contoh, tidak pernah "Gratis".
+    return `${formatOrderCurrency(Number(amount || 0))} [CONTOH]`;
 }
 
 function getSelectedShipMethodValue() {
@@ -5449,14 +5469,14 @@ function getOrderPhoneValidationMessage(phone) {
     const rawPhone = String(phone || '').trim();
     if (!rawPhone) return 'Nomor WhatsApp wajib diisi.';
 
-    const cleanPhone = normalizePhone(rawPhone).replace(/[^0-9]/g, '');
-    if (cleanPhone.length < 10) {
-        return 'Masukkan nomor WhatsApp yang valid.';
+    const cleanPhone = normalizePhoneNumber(rawPhone);
+    if (!cleanPhone) {
+        return 'Masukkan nomor WhatsApp Indonesia yang valid (08xxxxxxxxxx, 10-13 digit).';
     }
 
     const invalidPatterns = [
         /^(\d)\1{9,}$/,
-        /^08(\d)\1{8,}$/,
+        /^08(\d)\1{7,}$/,
         /^(\d{2})\1{4,}$/,
         /^(\d{3})\1{3,}$/
     ];
@@ -5546,7 +5566,13 @@ function getOrderItemsForPayMethod(payMethod) {
     const isGajian = selectedPayMethod === 'Bayar Gajian';
 
     return cart
-        .filter((item) => !isCartItemUnavailable(item))
+        .filter((item) => {
+            if (isCartItemUnavailable(item)) return false;
+            if ((parseInt(item.qty, 10) || 0) < 1) return false;
+            const stockSource = item.selectedVariation || item;
+            const knownStock = parseInt(stockSource && stockSource.stok, 10);
+            return !(Number.isFinite(knownStock) && knownStock <= 0);
+        })
         .map((item) => {
         const basePrice = isGajian ? item.hargaGajian : item.harga;
         const effectivePrice = calculateTieredPrice(basePrice, item.qty, item.grosir);
@@ -5700,18 +5726,11 @@ function toggleOrderDetailModal() {
 }
 
 function startNotificationLoop() {
+    // Dilarang menampilkan notifikasi pembelian palsu (nama/produk acak
+    // pembelian acak). Hanya notifikasi nyata dari backend yang boleh
+    // tampil; loop contoh lama dinonaktifkan.
     if (homepageNotificationTimer) window.clearInterval(homepageNotificationTimer);
-    const names = ['Siti', 'Budi', 'Ani', 'Joko', 'Rina', 'Agus', 'Dewi', 'Eko'];
-    const products = allProducts.length > 0 ? allProducts.map(p => p.nama) : ['Paket Sembako'];
-    
-    homepageNotificationTimer = window.setInterval(() => {
-        if (document.hidden) return;
-        if (Math.random() > 0.7) {
-            const name = names[Math.floor(Math.random() * names.length)];
-            const product = products[Math.floor(Math.random() * products.length)];
-            showNotification(`${name} baru saja membeli ${product}`);
-        }
-    }, 15000);
+    homepageNotificationTimer = null;
 }
 
 function showNotification(text) {
@@ -6364,7 +6383,7 @@ function syncPaylaterAvailability() {
         cardLabel.title = isLoggedIn ? 'PayLater' : 'Login akun dulu untuk mengaktifkan PayLater';
     }
 
-    paylaterSubtitle.textContent = isLoggedIn ? 'Bayar bertahap' : 'Login dulu untuk aktifkan';
+    paylaterSubtitle.textContent = isLoggedIn ? '[CONTOH] Bayar bertahap' : '[CONTOH] Login dulu untuk aktifkan';
 
     if (!isLoggedIn && paylaterInput.checked) {
         paylaterInput.checked = false;
@@ -6761,33 +6780,22 @@ function renderPaymentSummary(snapshot, paymentMethod) {
     if (qtyEl) qtyEl.textContent = `( ${totalQty} Produk )`;
     if (subtotalEl) subtotalEl.textContent = formatOrderCurrency(subtotal);
 
-    // Biaya Kemasan - Gratis
+    // Biaya kemasan & ongkir belum final: tampil berlabel [CONTOH], dan
+    // total memakai snapshot yang sama dengan ringkasan/WA (subtotal+ongkir
+    // contoh), tanpa aturan gratis ongkir yang belum diputuskan.
     if (packagingEl) {
-        packagingEl.textContent = 'Gratis!';
-        packagingEl.className = 'text-sm font-bold text-green-600';
+        packagingEl.textContent = '[CONTOH] Belum final';
+        packagingEl.className = 'text-sm font-bold text-gray-800';
     }
-
-    // Ongkos Kirim - Gratis jika total >= 100.000, else 5.000
     if (shippingEl) {
-        if (total >= 100000) {
-            shippingEl.textContent = 'Gratis!';
-            shippingEl.className = 'text-sm font-bold text-green-600';
-        } else {
-            shippingEl.textContent = formatOrderCurrency(shippingFee > 0 ? shippingFee : 5000);
-            shippingEl.className = 'text-sm font-bold text-gray-800';
-        }
+        shippingEl.textContent = formatShippingFeeText(shippingFee);
+        shippingEl.className = 'text-sm font-bold text-gray-800';
     }
-
-    // Poin Reward
     if (pointsEl) {
         pointsEl.textContent = `+${totalPoints.toFixed(1)} Poin`;
         pointsEl.className = 'text-sm font-bold text-amber-600';
     }
-
-    // Total Pembayaran
-    const effectiveShipping = total >= 100000 ? 0 : (shippingFee > 0 ? shippingFee : 5000);
-    const effectiveTotal = subtotal + effectiveShipping;
-    if (totalEl) totalEl.textContent = formatOrderCurrency(effectiveTotal);
+    if (totalEl) totalEl.textContent = formatOrderCurrency(total);
 
     animatePaymentSummary(paymentMethod);
 }
@@ -6845,8 +6853,14 @@ function updateOrderCTAState(options) {
 
     if (!sendButton) return validationState;
 
-    sendButton.disabled = !validationState.isValid || !hasOrderableItems;
-    sendButton.setAttribute('aria-disabled', String(!validationState.isValid || !hasOrderableItems));
+    // Tombol tidak di-disable hanya karena form belum valid: klik harus bisa
+    // menampilkan pesan error dan memfokuskan field salah pertama. Disable
+    // hanya saat pengiriman sedang berjalan (setOrderSubmitLoading).
+    const isClosed = isStoreClosedNow();
+    if (!sendButton.classList.contains('is-submitting')) {
+        sendButton.disabled = false;
+    }
+    sendButton.setAttribute('aria-disabled', String(!validationState.isValid || !hasOrderableItems || isClosed));
     return validationState;
 }
 
@@ -6941,6 +6955,12 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         return;
     }
     
+    if (isStoreClosedNow()) {
+        showStoreClosedNotice(false);
+        updateOrderCTAState();
+        return;
+    }
+
     orderValidationTouched = {
         name: true,
         phone: true,
@@ -7077,8 +7097,10 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         `*Metode Pembayaran:* ${paymentMeta.label}\n` +
         `*Metode Pengiriman:* ${shipMeta.label}\n` +
         `${deliveryAddress && deliveryAddress.detail ? `*Alamat Pengiriman:* ${deliveryAddress.label}, ${deliveryAddress.recipient}\n${deliveryAddress.detail}${deliveryAddress.note ? `\nCatatan: ${deliveryAddress.note}` : ''}\n` : ''}\n` +
-        `*Ongkir:* ${shippingFeeText}\n` +
-        `*TOTAL BAYAR: ${formatOrderCurrency(total)}*\n` +
+        `*Subtotal:* ${formatOrderCurrency(subtotal)}\n` +
+        `*Ongkir:* ${shippingFeeText} (belum final)\n` +
+        `*TOTAL SEMENTARA: ${formatOrderCurrency(total)}*\n` +
+        `Catatan: area antar, ongkir, dan metode pembayaran [CONTOH] belum final; mohon konfirmasi sebelum membayar.\n` +
         `${paylaterDetailText}` +
         `*Estimasi Poin:* +${pointsEarned} Poin\n\n` +
         `Mohon segera diproses ya, terima kasih!`;

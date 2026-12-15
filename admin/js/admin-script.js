@@ -220,7 +220,9 @@ async function loadStoreStatus() {
     const label = document.getElementById('store-status-label');
     
     if (toggle && label) {
-        toggle.checked = isClosed;
+        // Switch ON = toko BUKA. Sumber kebenaran tetap settings
+        // `store_closed` (true = tutup), jadi checked adalah kebalikannya.
+        toggle.checked = !isClosed;
         if (isClosed) {
             label.innerText = 'TOKO TUTUP';
             label.className = 'text-sm font-bold px-3 py-1 rounded-full bg-red-100 text-red-700';
@@ -234,7 +236,7 @@ async function loadStoreStatus() {
 async function toggleStoreStatus() {
     const toggle = document.getElementById('store-closed-toggle');
     if (!toggle || toggle.disabled) return;
-    const isClosed = toggle.checked;
+    const isClosed = !toggle.checked;
     toggle.disabled = true;
     try {
         const result = await GASActions.upsertSetting('store_closed', isClosed ? 'true' : 'false');
@@ -243,7 +245,7 @@ async function toggleStoreStatus() {
         await loadStoreStatus();
         showAdminToast(isClosed ? 'Toko sekarang TUTUP' : 'Toko sekarang BUKA', isClosed ? 'warning' : 'success');
     } catch (error) {
-        toggle.checked = !isClosed;
+        toggle.checked = isClosed;
         await loadStoreStatus();
         showAdminToast(`Gagal mengubah status toko: ${error.message || error}`, 'error');
     } finally {
