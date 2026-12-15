@@ -9,7 +9,14 @@ const pages = [
   { loc: `${domain}/akun.html`, changefreq: "monthly", priority: "0.6" },
   { loc: `${domain}/transaksi.html`, changefreq: "daily", priority: "0.8" },
   { loc: `${domain}/notifikasi.html`, changefreq: "daily", priority: "0.7" },
-  { loc: `${domain}/promo_katalog.html`, changefreq: "monthly", priority: "0.7" }
+  { loc: `${domain}/promo_katalog.html`, changefreq: "monthly", priority: "0.7" },
+  { loc: `${domain}/blog.html`, changefreq: "weekly", priority: "0.7" },
+  { loc: `${domain}/cara-belanja.html`, changefreq: "monthly", priority: "0.6" },
+  { loc: `${domain}/faq.html`, changefreq: "monthly", priority: "0.6" },
+  { loc: `${domain}/privacy.html`, changefreq: "yearly", priority: "0.3" },
+  { loc: `${domain}/terms.html`, changefreq: "yearly", priority: "0.3" },
+  { loc: `${domain}/disclaimer.html`, changefreq: "yearly", priority: "0.3" },
+  { loc: `${domain}/returns.html`, changefreq: "yearly", priority: "0.3" }
 ];
 
 const buildUrlset = (entries) => {

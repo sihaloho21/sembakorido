@@ -554,7 +554,7 @@
                                     <p class="detail-modal-section-title">Qty</p>
                                     <div class="detail-modal-qty-stepper">
                                         <button type="button" data-action="update-modal-qty" data-qty="-1" aria-label="Kurangi jumlah">-</button>
-                                        <input type="number" id="modal-qty" value="1" min="1" readonly>
+                                        <input type="number" id="modal-qty" value="1" min="1" readonly aria-label="Jumlah produk">
                                         <button type="button" data-action="update-modal-qty" data-qty="1" aria-label="Tambah jumlah">+</button>
                                     </div>
                                 </div>
@@ -656,7 +656,7 @@
                         <p class="detail-modal-mobile-label">Qty</p>
                         <div class="detail-modal-mobile-stepper">
                             <button type="button" data-action="update-modal-qty-sticky" data-qty="-1" aria-label="Kurangi jumlah">-</button>
-                            <input type="number" id="modal-qty-sticky" value="1" min="1" readonly>
+                            <input type="number" id="modal-qty-sticky" value="1" min="1" readonly aria-label="Jumlah produk">
                             <button type="button" data-action="update-modal-qty-sticky" data-qty="1" aria-label="Tambah jumlah">+</button>
                         </div>
                     </div>
@@ -794,11 +794,11 @@
                     </div>
 
                     <!-- Hidden fields for compatibility with existing JS -->
-                    <textarea id="cart-delivery-address" class="hidden"></textarea>
+                    <textarea id="cart-delivery-address" class="hidden" tabindex="-1" aria-label="Alamat pengiriman" aria-hidden="true"></textarea>
                     <div class="hidden">
-                        <button type="button" id="cart-edit-name-btn" data-action="cart-edit-name"></button>
-                        <button type="button" id="cart-use-my-location-btn" data-action="cart-use-my-location"></button>
-                        <button type="button" id="cart-share-location-btn" data-action="cart-share-location"></button>
+                        <button type="button" id="cart-edit-name-btn" data-action="cart-edit-name" tabindex="-1" aria-label="Ubah nama penerima"></button>
+                        <button type="button" id="cart-use-my-location-btn" data-action="cart-use-my-location" tabindex="-1" aria-label="Gunakan lokasi saya"></button>
+                        <button type="button" id="cart-share-location-btn" data-action="cart-share-location" tabindex="-1" aria-label="Bagikan lokasi"></button>
                         <p id="cart-location-status"></p>
                     </div>
                 </section>
@@ -856,8 +856,8 @@
             <div class="order-dialog__body">
                 <!-- Data pelanggan tetap tersedia untuk alur WhatsApp, tanpa ditampilkan di modal. -->
                 <div class="hidden" aria-hidden="true">
-                    <input type="text" id="customer-name">
-                    <input type="tel" id="customer-phone">
+                    <input type="text" id="customer-name" tabindex="-1" aria-label="Nama pelanggan" autocomplete="name">
+                    <input type="tel" id="customer-phone" tabindex="-1" aria-label="Nomor WhatsApp pelanggan" autocomplete="tel">
                 </div>
 
                 <!-- Metode penerimaan dipilih pada Modal Cart dan disimpan untuk checkout. -->
@@ -1726,7 +1726,7 @@
                 </svg>
                 <h4 class="text-xl font-bold">Kategori</h4>
             </div>
-            <button data-action="close-category" class="p-2 hover:bg-white/20 rounded-lg transition" aria-label="Tutup">
+            <button type="button" data-action="close-category" class="p-2 hover:bg-white/20 rounded-lg transition" aria-label="Tutup menu kategori">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -2046,6 +2046,7 @@
             });
             bindAll('[data-action="logo-click"]', () => handleLogoClick());
             bindAll('[data-action="open-cart"]', () => openCartModal());
+            bindAll('[data-action="close-category"]', () => closeCategorySidebar());
             bindAll('[data-action="open-reward"]', () => openRewardModal());
             bindAll('[data-action="close-reward"]', () => closeRewardModal());
             bindAll('[data-action="close-cart"]', () => closeCartModal());
