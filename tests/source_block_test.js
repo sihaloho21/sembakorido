@@ -23,13 +23,15 @@ for (const p of blocked) {
     assert.match(toml, rule, `netlify.toml harus force-404 ${p}`);
 }
 
-// The catalog proxy rewrite must stay intact and unblocked.
-assert.match(
-    toml,
-    /\[\[redirects\]\]\s*\n\s*from = "\/api\/products"\s*\n\s*to = "\/\.netlify\/functions\/products"\s*\n\s*status = 200\s*\n\s*force = true/,
-    'rewrite /api/products ke function harus tetap ada'
-);
-assert.ok(!toml.includes('from = "/.netlify/*"'), 'endpoint function tidak boleh diblokir');
+// /api/products retired 15 Dec 2026: no rewrite/function may remain, and
+// the retired client/proxy files must stay deleted.
+assert.ok(!toml.includes('from = "/api/products"'), 'rewrite /api/products harus sudah dihapus');
+assert.ok(!toml.includes('/.netlify/functions/'), 'tidak boleh ada function endpoint tersisa');
+for (const gone of ['netlify/functions/products.mjs', 'assets/js/public-catalog-api.js', 'tests/netlify_proxy_test.js']) {
+    assert.ok(!fs.existsSync(path.join(root, gone)), `${gone} harus sudah dihapus`);
+}
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+assert.ok(!server.includes('/api/products'), 'proxy server.js harus sudah dihapus');
 
 // 404 page exists and is not indexable.
 const notFound = fs.readFileSync(path.join(root, '404.html'), 'utf8');

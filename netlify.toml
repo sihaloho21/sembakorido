@@ -2,21 +2,12 @@ plugins = []
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy-Report-Only = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://script.google.com https://script.googleusercontent.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; img-src 'self' data: https://ik.imagekit.io https://i.ibb.co.com https://placehold.co https://via.placeholder.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://paket-sembako-online-943127658752.asia-southeast1.run.app https://nominatim.openstreetmap.org; frame-src 'self'; form-action 'self' https://wa.me"
+    Content-Security-Policy-Report-Only = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://script.google.com https://script.googleusercontent.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; img-src 'self' data: https://ik.imagekit.io https://i.ibb.co.com https://placehold.co https://via.placeholder.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org; frame-src 'self'; form-action 'self' https://wa.me"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self), payment=(), clipboard-read=(self), clipboard-write=(self), fullscreen=(self)"
     Strict-Transport-Security = "max-age=31536000"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
-
-# Same-origin catalog proxy, mirroring server.js on Railway:
-# /api/products is rewritten (200, URL unchanged, query string preserved)
-# to the Netlify Function that calls the feature API server-to-server.
-[[redirects]]
-  from = "/api/products"
-  to = "/.netlify/functions/products"
-  status = 200
-  force = true
 
 # Mirrors server.js, which answers /admin with a 308 to /admin/.
 [[redirects]]
@@ -27,8 +18,8 @@ plugins = []
 
 # Publish root is the repo root, so non-public source/internal paths would
 # otherwise be downloadable. Force-404 them; the site never links to these.
-# Note: /netlify/* is the source tree only; the function endpoint
-# /.netlify/functions/products (via the /api/products rewrite) is unaffected.
+# /api/products was retired 15 Dec 2026 (no frontend consumer, upstream
+# Cloud Run dead); it now falls through to the plain 404 page.
 
 [[redirects]]
   from = "/netlify/*"
