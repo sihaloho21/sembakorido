@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Structured Product Card</title>
 
   <!-- Tailwind CDN untuk prototype. Pada production, gunakan Tailwind build project existing. -->
@@ -58,7 +59,7 @@
             </span>
 
             <img
-              src="/assets/images/beras-ramos-5kg.webp"
+              src="/assets/img/product-placeholder.svg"
               alt="Beras Ramos 5 kg"
               width="480"
               height="480"
@@ -75,7 +76,7 @@
           <!-- Information + action zone -->
           <div class="flex flex-1 flex-col p-3 sm:p-4">
             <a
-              href="/detail-produk.html?id=beras-ramos-5kg"
+              href="/#produk-beras-ramos-5kg"
               class="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               aria-label="Lihat detail Beras Ramos 5 kg"
             >
@@ -159,7 +160,7 @@ Catatan:
       : isLimitedStock
         ? 'bg-amber-500'
         : 'bg-brand-500';
-    const safeUrl = `/detail-produk.html?id=${encodeURIComponent(productId)}`;
+    const safeUrl = `/#produk-${encodeURIComponent(productId)}`;
 
     return `
       <article class="group relative flex min-h-[390px] flex-col overflow-hidden rounded-xl border border-slate-100 bg-white shadow-card transition duration-200 motion-reduce:transition-none hover:shadow-card-hover focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2 sm:min-h-[430px]" data-product-card data-product-id="${escapeHtml(productId)}">

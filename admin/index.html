@@ -412,21 +412,21 @@
                     <form id="bundle-form" class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Nama Paket</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-name">Nama Paket</label>
                                 <input type="text" id="bundle-name" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Kategori</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-category">Kategori</label>
                                 <select id="bundle-category" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                                     <option value="">-- Pilih Kategori --</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Gambar Paket (URL)</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-image">Gambar Paket (URL)</label>
                                 <input type="text" id="bundle-image" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100" placeholder="https://...">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Stok Paket</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-stock">Stok Paket</label>
                                 <input type="number" id="bundle-stock" min="0" step="1" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                         </div>
@@ -441,13 +441,13 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Total Harga Item</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-total">Total Harga Item</label>
                                 <input type="text" id="bundle-total" readonly class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50">
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Diskon (%)</label>
                                 <div class="flex items-center gap-2">
-                                    <input type="number" id="bundle-discount" min="0" max="100" step="0.1" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
+                                    <input type="number" id="bundle-discount" min="0" max="100" step="0.1" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100" aria-label="Diskon paket dalam persen">
                                     <button type="button" data-action="apply-bundle-recommendation" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-xs font-bold">
                                         Rekomendasi
                                     </button>
@@ -455,13 +455,13 @@
                                 <p class="text-xs text-gray-500 mt-1">Rekomendasi otomatis berdasarkan jumlah item.</p>
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Harga Paket (Final)</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-final">Harga Paket (Final)</label>
                                 <input type="text" id="bundle-final" readonly class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">Deskripsi Paket</label>
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-description">Deskripsi Paket</label>
                             <textarea id="bundle-description" rows="3" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100" placeholder="Deskripsi paket otomatis akan dibuat, bisa kamu edit."></textarea>
                         </div>
 
@@ -487,26 +487,26 @@
                     <form id="purchase-form" class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Produk</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-purchase-product">Produk</label>
                                 <select id="form-purchase-product" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                                     <option value="">-- Pilih Produk --</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Supplier</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-purchase-supplier">Supplier</label>
                                 <input type="text" id="form-purchase-supplier" list="supplier-list" placeholder="Contoh: Supplier A" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                                 <datalist id="supplier-list"></datalist>
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Jumlah (Qty)</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-purchase-qty">Jumlah (Qty)</label>
                                 <input type="number" id="form-purchase-qty" min="1" step="1" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Harga Modal / Item</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-purchase-cost">Harga Modal / Item</label>
                                 <input type="number" id="form-purchase-cost" min="0" step="1" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Tanggal</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-purchase-date">Tanggal</label>
                                 <input type="date" id="form-purchase-date" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                         </div>
@@ -557,19 +557,19 @@
                         <input type="hidden" id="form-supplier-id">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Nama Supplier</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-supplier-name">Nama Supplier</label>
                                 <input type="text" id="form-supplier-name" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Kontak</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-supplier-phone">Kontak</label>
                                 <input type="text" id="form-supplier-phone" placeholder="08xxxxxxxxxx" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Alamat</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-supplier-address">Alamat</label>
                                 <input type="text" id="form-supplier-address" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Catatan</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-supplier-notes">Catatan</label>
                                 <input type="text" id="form-supplier-notes" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                         </div>
@@ -621,22 +621,22 @@
                         <input type="hidden" id="form-cost-id">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Nama Biaya</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-cost-name">Nama Biaya</label>
                                 <input type="text" id="form-cost-name" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Nominal / Bulan</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-cost-amount">Nominal / Bulan</label>
                                 <input type="number" id="form-cost-amount" min="0" step="1" required class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Status</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-cost-active">Status</label>
                                 <select id="form-cost-active" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                                     <option value="Ya">Aktif</option>
                                     <option value="Tidak">Nonaktif</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Catatan</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-cost-notes">Catatan</label>
                                 <input type="text" id="form-cost-notes" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                         </div>
@@ -682,11 +682,11 @@
                     <form id="category-form" class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Nama Kategori</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-category-nama">Nama Kategori</label>
                                 <input type="text" id="form-category-nama" required placeholder="Contoh: Paket Hemat" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Deskripsi</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="form-category-deskripsi">Deskripsi</label>
                                 <input type="text" id="form-category-deskripsi" placeholder="Contoh: Paket sembako dengan harga terjangkau" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100">
                             </div>
                         </div>
@@ -803,11 +803,11 @@
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">Cari Notifikasi</label>
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="notification-search">Cari Notifikasi</label>
                             <input id="notification-search" type="text" placeholder="Cari judul atau ringkasan" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">Status</label>
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="notification-filter-status">Status</label>
                             <select id="notification-filter-status" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500">
                                 <option value="all">Semua</option>
                                 <option value="published">Published</option>
@@ -859,11 +859,11 @@
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">Cari Nomor</label>
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-search">Cari Nomor</label>
                             <input id="referral-search" type="text" placeholder="08xxxxxxxxxx" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">Status</label>
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-filter-status">Status</label>
                             <select id="referral-filter-status" class="w-full p-3 border border-gray-300 rounded-xl outline-none focus:border-green-500">
                                 <option value="all">Semua</option>
                                 <option value="pending">Pending</option>
@@ -1108,7 +1108,7 @@
                         </div>
                         <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 flex flex-col md:flex-row md:items-center gap-3">
                             <div class="flex items-center gap-2">
-                                <label class="text-xs font-bold text-emerald-700">Post-mortem</label>
+                                <label class="text-xs font-bold text-emerald-700" for="paylater-postmortem-window-days">Post-mortem</label>
                                 <input type="number" id="paylater-postmortem-window-days" min="7" max="60" step="1" value="14" class="w-24 p-2 border border-emerald-200 rounded-lg text-sm outline-none focus:ring-1 focus:ring-emerald-500 bg-white" placeholder="14">
                                 <span class="text-xs text-emerald-700">hari</span>
                             </div>
@@ -1250,7 +1250,7 @@
                     <h3 class="text-lg font-bold text-gray-800">Audit Trail Credit Ledger</h3>
                     <div class="flex gap-2 mobile-actions">
                         <input type="text" id="credit-ledger-search" placeholder="Cari Phone / Invoice / Type..." class="p-2 border rounded-lg text-sm outline-none focus:ring-1 focus:ring-green-500">
-                        <select id="credit-ledger-page-size" class="p-2 border rounded-lg text-sm outline-none focus:ring-1 focus:ring-green-500">
+                        <select id="credit-ledger-page-size" class="p-2 border rounded-lg text-sm outline-none focus:ring-1 focus:ring-green-500" aria-label="Jumlah baris ledger per halaman">
                             <option value="25">25 / halaman</option>
                             <option value="50" selected>50 / halaman</option>
                             <option value="100">100 / halaman</option>
@@ -1325,11 +1325,11 @@
                         <div class="grid grid-cols-1 gap-4">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Email Kontak</label>
-                                <input type="email" value="info@sembako.com" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
+                                <input type="email" value="info@sembako.com" aria-label="Email kontak" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Nomor Telepon</label>
-                                <input type="text" value="08123456789" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
+                                <input type="text" value="08123456789" aria-label="Nomor telepon kontak" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
                             </div>
                         </div>
                     </div>
@@ -1339,11 +1339,11 @@
                         <div class="space-y-4">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Opsi Pengiriman</label>
-                                <textarea rows="2" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">Pengiriman tersedia untuk area Jakarta dan sekitarnya</textarea>
+                                <textarea rows="2" aria-label="Opsi pengiriman" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">Pengiriman tersedia untuk area Jakarta dan sekitarnya</textarea>
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Jam Operasional</label>
-                                <textarea rows="2" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">Senin - Jumat: 09:00 - 17:00, Sabtu: 09:00 - 14:00</textarea>
+                                <textarea rows="2" aria-label="Jam operasional" class="w-full p-3 border rounded-xl outline-none focus:border-green-500">Senin - Jumat: 09:00 - 17:00, Sabtu: 09:00 - 14:00</textarea>
                             </div>
                         </div>
                     </div>
@@ -1354,7 +1354,7 @@
                         <h4 class="font-bold text-gray-800 mb-4">Konfigurasi Bayar Gajian</h4>
                         <div class="bg-green-50 p-6 rounded-2xl border border-green-100 space-y-4">
                             <div>
-                                <label class="block text-sm font-bold text-gray-700 mb-2">Tanggal Gajian (Hari dalam Bulan)</label>
+                                <label class="block text-sm font-bold text-gray-700 mb-2" for="gajian-target-day">Tanggal Gajian (Hari dalam Bulan)</label>
                                 <input type="number" id="gajian-target-day" min="1" max="31" class="w-full p-3 border border-green-200 rounded-xl outline-none focus:border-green-500 bg-white">
                                 <p class="text-xs text-green-600 mt-1">Tentukan tanggal gajian (1-31)</p>
                             </div>
@@ -1379,7 +1379,7 @@
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Markup Default (jika > 29 hari)</label>
                                 <div class="flex items-center gap-2">
-                                    <input type="number" id="gajian-default-markup" min="0" max="100" step="1" class="w-full p-3 border border-green-200 rounded-xl outline-none focus:border-green-500 bg-white">
+                                    <input type="number" id="gajian-default-markup" min="0" max="100" step="1" class="w-full p-3 border border-green-200 rounded-xl outline-none focus:border-green-500 bg-white" aria-label="Markup default dalam persen">
                                     <span class="text-gray-600 font-bold">%</span>
                                 </div>
                                 <p class="text-xs text-green-600 mt-1">Persentase yang digunakan jika sisa hari melebihi 29 hari</p>
@@ -1392,14 +1392,14 @@
                         <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">PayLater Aktif</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-enabled">PayLater Aktif</label>
                                     <select id="paylater-enabled" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                         <option value="true">Aktif</option>
                                         <option value="false">Nonaktif</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Mode Pilot</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-pilot-enabled">Mode Pilot</label>
                                     <select id="paylater-pilot-enabled" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                         <option value="false">Nonaktif</option>
                                         <option value="true">Aktif</option>
@@ -1407,127 +1407,127 @@
                                     <p class="text-xs text-indigo-600 mt-1">Jika aktif, hanya nomor di whitelist yang bisa checkout PayLater.</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Whitelist Nomor Pilot</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-pilot-allow-phones">Whitelist Nomor Pilot</label>
                                     <textarea id="paylater-pilot-allow-phones" rows="3" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white" placeholder="081234567890, 081298765432"></textarea>
                                     <p class="text-xs text-indigo-600 mt-1">Pisahkan dengan koma, baris baru, titik koma, atau karakter |.</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Kenaikan Limit dari Profit (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-profit-to-limit-percent">Kenaikan Limit dari Profit (%)</label>
                                     <input type="number" id="paylater-profit-to-limit-percent" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Maks. Tagihan Aktif per User</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-max-active-invoices">Maks. Tagihan Aktif per User</label>
                                     <input type="number" id="paylater-max-active-invoices" min="1" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Fee Tenor 1 Minggu (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-fee-week-1">Fee Tenor 1 Minggu (%)</label>
                                     <input type="number" id="paylater-fee-week-1" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Fee Tenor 2 Minggu (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-fee-week-2">Fee Tenor 2 Minggu (%)</label>
                                     <input type="number" id="paylater-fee-week-2" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Fee Tenor 3 Minggu (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-fee-week-3">Fee Tenor 3 Minggu (%)</label>
                                     <input type="number" id="paylater-fee-week-3" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Fee Tenor 4 Minggu (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-fee-week-4">Fee Tenor 4 Minggu (%)</label>
                                     <input type="number" id="paylater-fee-week-4" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Denda Harian (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-daily-penalty-percent">Denda Harian (%)</label>
                                     <input type="number" id="paylater-daily-penalty-percent" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Cap Denda Maksimal (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-penalty-cap-percent">Cap Denda Maksimal (%)</label>
                                     <input type="number" id="paylater-penalty-cap-percent" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Maksimal Limit User (Rp)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-max-limit">Maksimal Limit User (Rp)</label>
                                     <input type="number" id="paylater-max-limit" min="0" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Auto Freeze Overdue (hari)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-overdue-freeze-days">Auto Freeze Overdue (hari)</label>
                                     <input type="number" id="paylater-overdue-freeze-days" min="0" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                     <p class="text-xs text-indigo-600 mt-1">0 = nonaktif</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Auto Lock Overdue (hari)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-overdue-lock-days">Auto Lock Overdue (hari)</label>
                                     <input type="number" id="paylater-overdue-lock-days" min="0" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                     <p class="text-xs text-indigo-600 mt-1">0 = nonaktif</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Reduce Limit Overdue (hari)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-overdue-reduce-limit-days">Reduce Limit Overdue (hari)</label>
                                     <input type="number" id="paylater-overdue-reduce-limit-days" min="0" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                     <p class="text-xs text-indigo-600 mt-1">0 = nonaktif</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Reduce Limit Overdue (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-overdue-reduce-limit-percent">Reduce Limit Overdue (%)</label>
                                     <input type="number" id="paylater-overdue-reduce-limit-percent" min="0" step="0.1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Auto Default Overdue (hari)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-overdue-default-days">Auto Default Overdue (hari)</label>
                                     <input type="number" id="paylater-overdue-default-days" min="0" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                     <p class="text-xs text-indigo-600 mt-1">0 = nonaktif (status defaulted + lock)</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Notifikasi Jatuh Tempo Aktif</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-due-notification-enabled">Notifikasi Jatuh Tempo Aktif</label>
                                     <select id="paylater-due-notification-enabled" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                         <option value="false">Nonaktif</option>
                                         <option value="true">Aktif</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Notifikasi Overdue Aktif</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-due-notification-overdue-enabled">Notifikasi Overdue Aktif</label>
                                     <select id="paylater-due-notification-overdue-enabled" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                         <option value="true">Aktif</option>
                                         <option value="false">Nonaktif</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Hari Sebelum Jatuh Tempo</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-due-notification-days-before">Hari Sebelum Jatuh Tempo</label>
                                     <input type="number" id="paylater-due-notification-days-before" min="0" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                     <p class="text-xs text-indigo-600 mt-1">Contoh: 1 = kirim saat H-1.</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Cooldown Notifikasi (jam)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-due-notification-cooldown-hours">Cooldown Notifikasi (jam)</label>
                                     <input type="number" id="paylater-due-notification-cooldown-hours" min="1" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Maks Invoice per Run</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-due-notification-max-rows-per-run">Maks Invoice per Run</label>
                                     <input type="number" id="paylater-due-notification-max-rows-per-run" min="1" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Email Notifikasi</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-due-notification-email">Email Notifikasi</label>
                                     <input type="email" id="paylater-due-notification-email" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white" placeholder="ops@domain.com">
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Webhook Notifikasi</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-due-notification-webhook">Webhook Notifikasi</label>
                                     <input type="text" id="paylater-due-notification-webhook" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white" placeholder="https://...">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Alert Post-mortem Aktif</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-postmortem-alert-enabled">Alert Post-mortem Aktif</label>
                                     <select id="paylater-postmortem-alert-enabled" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                         <option value="true">Aktif</option>
                                         <option value="false">Nonaktif</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Threshold Default Rate (0-1)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-postmortem-default-rate-threshold">Threshold Default Rate (0-1)</label>
                                     <input type="number" id="paylater-postmortem-default-rate-threshold" min="0" max="1" step="0.01" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                     <p class="text-xs text-indigo-600 mt-1">Contoh 0.08 = 8%.</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Cooldown Alert Post-mortem (jam)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-postmortem-alert-cooldown-hours">Cooldown Alert Post-mortem (jam)</label>
                                     <input type="number" id="paylater-postmortem-alert-cooldown-hours" min="1" step="1" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Email Alert Post-mortem</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-postmortem-alert-email">Email Alert Post-mortem</label>
                                     <input type="email" id="paylater-postmortem-alert-email" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white" placeholder="ops@domain.com">
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Webhook Alert Post-mortem</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="paylater-postmortem-alert-webhook">Webhook Alert Post-mortem</label>
                                     <input type="text" id="paylater-postmortem-alert-webhook" class="w-full p-3 border border-indigo-200 rounded-xl outline-none focus:border-indigo-500 bg-white" placeholder="https://...">
                                 </div>
                             </div>
@@ -1540,22 +1540,22 @@
                         <div class="bg-cyan-50 p-6 rounded-2xl border border-cyan-100 space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Program Referral Aktif</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-enabled">Program Referral Aktif</label>
                                     <select id="referral-enabled" class="w-full p-3 border border-cyan-200 rounded-xl outline-none focus:border-cyan-500 bg-white">
                                         <option value="true">Aktif</option>
                                         <option value="false">Nonaktif</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Reward Referrer (Poin)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-reward-referrer">Reward Referrer (Poin)</label>
                                     <input type="number" id="referral-reward-referrer" min="0" step="1" class="w-full p-3 border border-cyan-200 rounded-xl outline-none focus:border-cyan-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Reward Referee (Poin)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-reward-referee">Reward Referee (Poin)</label>
                                     <input type="number" id="referral-reward-referee" min="0" step="1" class="w-full p-3 border border-cyan-200 rounded-xl outline-none focus:border-cyan-500 bg-white">
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Minimum Order Pertama (Rp)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-min-first-order">Minimum Order Pertama (Rp)</label>
                                     <input type="number" id="referral-min-first-order" min="0" step="1" class="w-full p-3 border border-cyan-200 rounded-xl outline-none focus:border-cyan-500 bg-white">
                                 </div>
                             </div>
@@ -1568,34 +1568,34 @@
                         <div class="bg-rose-50 p-6 rounded-2xl border border-rose-100 space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="md:col-span-2">
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Aktifkan Alert</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-alert-enabled">Aktifkan Alert</label>
                                     <select id="referral-alert-enabled" class="w-full p-3 border border-rose-200 rounded-xl outline-none focus:border-rose-500 bg-white">
                                         <option value="true">Aktif</option>
                                         <option value="false">Nonaktif</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Pending Maksimal (hari)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-pending-days-threshold">Pending Maksimal (hari)</label>
                                     <input type="number" id="referral-pending-days-threshold" min="1" step="1" class="w-full p-3 border border-rose-200 rounded-xl outline-none focus:border-rose-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Ambang Mismatch Ledger</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-mismatch-threshold">Ambang Mismatch Ledger</label>
                                     <input type="number" id="referral-mismatch-threshold" min="1" step="1" class="w-full p-3 border border-rose-200 rounded-xl outline-none focus:border-rose-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Multiplier Lonjakan Harian</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-spike-multiplier">Multiplier Lonjakan Harian</label>
                                     <input type="number" id="referral-spike-multiplier" min="1" step="0.1" class="w-full p-3 border border-rose-200 rounded-xl outline-none focus:border-rose-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Cooldown Alert (menit)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-alert-cooldown-minutes">Cooldown Alert (menit)</label>
                                     <input type="number" id="referral-alert-cooldown-minutes" min="1" step="1" class="w-full p-3 border border-rose-200 rounded-xl outline-none focus:border-rose-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Email Admin (opsional)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-alert-email">Email Admin (opsional)</label>
                                     <input type="email" id="referral-alert-email" class="w-full p-3 border border-rose-200 rounded-xl outline-none focus:border-rose-500 bg-white" placeholder="admin@paketsembako.com">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Webhook WA/HTTP (opsional)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="referral-alert-webhook">Webhook WA/HTTP (opsional)</label>
                                     <input type="url" id="referral-alert-webhook" class="w-full p-3 border border-rose-200 rounded-xl outline-none focus:border-rose-500 bg-white" placeholder="https://...">
                                 </div>
                             </div>
@@ -1608,12 +1608,12 @@
                         <div class="bg-amber-50 p-6 rounded-2xl border border-amber-100 space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Nilai 1 Poin (Rp)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="reward-point-value">Nilai 1 Poin (Rp)</label>
                                     <input type="number" id="reward-point-value" min="1" class="w-full p-3 border border-amber-200 rounded-xl outline-none focus:border-amber-500 bg-white">
                                     <p class="text-xs text-amber-600 mt-1">Contoh: 10000 berarti Rp 10.000 = 1 Poin</p>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">Poin Minimum</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="reward-min-point">Poin Minimum</label>
                                     <input type="number" id="reward-min-point" min="0" step="0.1" class="w-full p-3 border border-amber-200 rounded-xl outline-none focus:border-amber-500 bg-white">
                                     <p class="text-xs text-amber-600 mt-1">Contoh: 0.1</p>
                                 </div>
@@ -1651,7 +1651,7 @@
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Ambang Margin Rendah (%)</label>
                                 <div class="flex items-center gap-2">
-                                    <input type="number" id="margin-alert-threshold" min="0" max="100" step="0.1" class="w-full p-3 border border-emerald-200 rounded-xl outline-none focus:border-emerald-500 bg-white">
+                                    <input type="number" id="margin-alert-threshold" min="0" max="100" step="0.1" class="w-full p-3 border border-emerald-200 rounded-xl outline-none focus:border-emerald-500 bg-white" aria-label="Ambang margin rendah dalam persen">
                                     <span class="text-gray-600 font-bold">%</span>
                                 </div>
                                 <p class="text-xs text-emerald-600 mt-1">Produk dengan margin di bawah angka ini akan diberi peringatan.</p>
@@ -1664,15 +1664,15 @@
                         <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100 space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">3–4 Item (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-rule-34">3–4 Item (%)</label>
                                     <input type="number" id="bundle-rule-34" min="0" max="100" step="0.1" class="w-full p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">5–6 Item (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-rule-56">5–6 Item (%)</label>
                                     <input type="number" id="bundle-rule-56" min="0" max="100" step="0.1" class="w-full p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-gray-700 mb-2">7+ Item (%)</label>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2" for="bundle-rule-7">7+ Item (%)</label>
                                     <input type="number" id="bundle-rule-7" min="0" max="100" step="0.1" class="w-full p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white">
                                 </div>
                             </div>
@@ -1704,7 +1704,7 @@
                             <div>
                                 <label class="block text-xs font-bold text-blue-600 mb-2 uppercase">📦 API Endpoint Halaman Utama</label>
                                 <div class="flex gap-2 mobile-actions">
-                                    <input type="text" id="settings-main-api" value="" class="flex-1 p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white text-sm font-mono">
+                                    <input type="text" id="settings-main-api" value="" class="flex-1 p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white text-sm font-mono" aria-label="API endpoint halaman utama">
                                     <button data-action="test-main-api" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl font-bold text-sm transition whitespace-nowrap">
                                         🧪 Test API
                                     </button>
@@ -1716,7 +1716,7 @@
                             <div>
                                 <label class="block text-xs font-bold text-blue-600 mb-2 uppercase">API Endpoint Admin Dashboard</label>
                                 <div class="flex gap-2 mobile-actions">
-                                    <input type="text" id="settings-admin-api" value="" class="flex-1 p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white text-sm font-mono">
+                                    <input type="text" id="settings-admin-api" value="" class="flex-1 p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white text-sm font-mono" aria-label="API endpoint admin dashboard">
                                     <button data-action="test-admin-api" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl font-bold text-sm transition whitespace-nowrap">
                                         🧪 Test API
                                     </button>
@@ -1726,13 +1726,13 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-blue-600 mb-2 uppercase">Admin Token (Write)</label>
+                                <label class="block text-xs font-bold text-blue-600 mb-2 uppercase" for="settings-admin-token">Admin Token (Write)</label>
                                 <input type="password" id="settings-admin-token" placeholder="Masukkan ADMIN_TOKEN GAS" class="w-full p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white text-sm font-mono">
                                 <p class="text-[10px] text-blue-500 mt-1">Wajib diisi jika ADMIN_TOKEN di GAS tidak kosong. Token disimpan untuk sesi admin aktif.</p>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-blue-600 mb-2 uppercase">Admin Role (Browser Ini)</label>
+                                    <label class="block text-xs font-bold text-blue-600 mb-2 uppercase" for="settings-admin-role">Admin Role (Browser Ini)</label>
                                     <select id="settings-admin-role" class="w-full p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white text-sm">
                                         <option value="viewer">viewer</option>
                                         <option value="operator">operator</option>
@@ -1742,7 +1742,7 @@
                                     <p class="text-[10px] text-blue-500 mt-1">Role ini dikirim sebagai <code>admin_role</code> ke backend.</p>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-blue-600 mb-2 uppercase">Enforce Role Guard (Backend)</label>
+                                    <label class="block text-xs font-bold text-blue-600 mb-2 uppercase" for="admin-role-enforce">Enforce Role Guard (Backend)</label>
                                     <select id="admin-role-enforce" class="w-full p-3 border border-blue-200 rounded-xl outline-none focus:border-blue-500 bg-white text-sm">
                                         <option value="false">Nonaktif</option>
                                         <option value="true">Aktif</option>
@@ -1866,7 +1866,7 @@
                 </div>
                 <div>
                     <label for="form-tukar-poin" class="block text-sm font-bold text-gray-700 mb-1">Nilai Poin</label>
-                    <input type="number" id="form-tukar-poin" required class="w-full p-3 border rounded-xl outline-none focus:border-amber-500">
+                    <input type="number" id="form-tukar-poin" min="0" required class="w-full p-3 border rounded-xl outline-none focus:border-amber-500">
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -2048,15 +2048,15 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="form-harga" class="block text-sm font-bold text-gray-700 mb-1">Harga Cash (Rp)</label>
-                        <input type="number" id="form-harga" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
+                        <input type="number" id="form-harga" min="0" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
                     </div>
                     <div>
                         <label for="form-harga-coret" class="block text-sm font-bold text-gray-700 mb-1">Harga Coret (Rp) <span class="text-[10px] font-normal text-gray-400 italic">Opsional</span></label>
-                        <input type="number" id="form-harga-coret" class="w-full p-3 border rounded-xl outline-none focus:border-green-500" placeholder="Contoh: 50000">
+                        <input type="number" id="form-harga-coret" min="0" class="w-full p-3 border rounded-xl outline-none focus:border-green-500" placeholder="Contoh: 50000">
                     </div>
                     <div>
                         <label for="form-stok" class="block text-sm font-bold text-gray-700 mb-1">Stok</label>
-                        <input type="number" id="form-stok" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
+                        <input type="number" id="form-stok" min="0" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500">
                     </div>
                 </div>
                 <div>
