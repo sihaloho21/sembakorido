@@ -11,7 +11,12 @@ const min = read('assets/js/script.min.js');
 
 assert.ok(!/fee:\s*2000/.test(script), 'tidak ada fee ongkir 2000');
 assert.ok(!index.includes('Ongkos Kirim [CONTOH]'), 'label ongkir bukan [CONTOH]');
-assert.ok(index.includes('Ongkos Kirim — dihitung saat konfirmasi WhatsApp (gratis radius 500 meter Kota Serang, min. belanja Rp50.000)'), 'baris ongkir checkout sesuai keputusan');
+assert.ok(index.includes('<span class="payment-summary-label text-sm text-gray-600">Ongkos Kirim</span>'), 'label ongkir singkat');
+assert.ok(index.includes('id="payment-summary-shipping" class="payment-summary-value text-sm font-bold text-gray-800">Dikonfirmasi toko</span>'), 'nilai ongkir singkat Dikonfirmasi toko');
+assert.ok(index.includes('id="payment-summary-shipping-note"'), 'keterangan ongkir baris kecil lebar penuh');
+assert.ok(index.includes('Dihitung saat konfirmasi WhatsApp — gratis radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius ongkir menyesuaikan.'), 'keterangan ongkir sesuai keputusan');
+assert.ok(script.includes("shippingEl.textContent = isPickup ? 'Rp0 (ambil di toko)' : 'Dikonfirmasi toko';"), 'render nilai ongkir singkat');
+assert.ok(script.includes("shippingEl.className = 'payment-summary-value text-sm font-bold text-gray-800';"), 'kelas tata letak nilai ongkir dipertahankan');
 assert.ok(index.includes('Total Perkiraan (belum termasuk ongkir — bukan tagihan final)'), 'label total perkiraan');
 assert.ok(!index.includes('belum termasuk ongkir [CONTOH]'), 'subtotal keranjang tanpa [CONTOH] ongkir');
 assert.ok(script.includes("const SHIPPING_FEE_CONFIRM_TEXT = 'Dihitung saat konfirmasi WhatsApp (gratis radius 500 meter Kota Serang, min. belanja Rp50.000)';"), 'teks ongkir konfirmasi WA');
@@ -22,5 +27,5 @@ assert.ok(!script.includes('area antar, ongkir, dan metode pembayaran [CONTOH] b
 // Bundle termuat ikut diperbarui.
 assert.ok(min.includes('Dihitung saat konfirmasi WhatsApp'), 'script.min.js memuat teks ongkir baru');
 assert.ok(!/fee:2e3|fee:2000/.test(min), 'script.min.js tanpa fee 2000');
-assert.ok(index.includes('script.min.js?v=20261215i'), 'versi script di-bump');
+assert.ok(index.includes('script.min.js?v=20261215j'), 'versi script di-bump');
 console.log('ongkir_checkout_test: OK');

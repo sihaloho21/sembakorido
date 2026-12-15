@@ -3184,7 +3184,7 @@ function buildReceiptText(receipt, options) {
     const storeName = String((receipt && receipt.storeName) || getReceiptStoreName() || 'Paket Sembako').trim();
     const storeUrlRaw = String((receipt && receipt.storeUrl) || 'https://paketsembako.com').trim();
     const storeUrl = storeUrlRaw.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-    const storeAddressRaw = String((receipt && receipt.storeAddress) || 'Jalan Nambo, Kaserangan, Ciruas,\nKab. Serang, Banten').trim();
+    const storeAddressRaw = String((receipt && receipt.storeAddress) || 'Jl. Raya Ciruas, Kaserangan,\nKota Serang').trim();
     const storeAddressLines = storeAddressRaw
         .split(/\r?\n/)
         .map((line) => String(line || '').trim())
@@ -5311,7 +5311,7 @@ function closeOrderModal() {
     resetOrderValidationState();
 }
 
-const DEFAULT_PICKUP_ADDRESS = 'Jl. Nambo, Kaserangan, Kec. Ciruas, Kabupaten Serang';
+const DEFAULT_PICKUP_ADDRESS = 'Jl. Raya Ciruas, Kaserangan, Kota Serang';
 
 const SHIPPING_METHOD_META = {
     'Antar Nikomas': {
@@ -6914,6 +6914,7 @@ function renderPaymentSummary(snapshot, paymentMethod) {
     const subtotalEl = document.getElementById('payment-summary-subtotal');
     const packagingEl = document.getElementById('payment-summary-packaging');
     const shippingEl = document.getElementById('payment-summary-shipping');
+    const shippingNoteEl = document.getElementById('payment-summary-shipping-note');
     const pointsEl = document.getElementById('payment-summary-points');
     const totalEl = document.getElementById('payment-summary-total');
 
@@ -6933,15 +6934,23 @@ function renderPaymentSummary(snapshot, paymentMethod) {
     // karangan: total perkiraan = subtotal, ongkir dikonfirmasi via WhatsApp.
     if (packagingEl) {
         packagingEl.textContent = '[CONTOH] Belum final';
-        packagingEl.className = 'text-sm font-bold text-gray-800';
+        packagingEl.className = 'payment-summary-value text-sm font-bold text-gray-800';
     }
     if (shippingEl) {
-        shippingEl.textContent = formatShippingFeeText(shippingFee, snapshot.shipMethod);
-        shippingEl.className = 'text-sm font-bold text-gray-800';
+        // Nilai singkat agar baris rapi; keterangan ongkir lengkap ada di
+        // baris kecil lebar penuh di bawahnya (payment-summary-shipping-note).
+        const isPickup = String(snapshot.shipMethod || '').trim() === 'Ambil Ditempat';
+        shippingEl.textContent = isPickup ? 'Rp0 (ambil di toko)' : 'Dikonfirmasi toko';
+        shippingEl.className = 'payment-summary-value text-sm font-bold text-gray-800';
+        if (shippingNoteEl) {
+            shippingNoteEl.textContent = isPickup
+                ? `Ambil di toko: ${DEFAULT_PICKUP_ADDRESS}.`
+                : 'Dihitung saat konfirmasi WhatsApp — gratis radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius ongkir menyesuaikan.';
+        }
     }
     if (pointsEl) {
         pointsEl.textContent = `+${Math.floor(totalPoints)} Poin`;
-        pointsEl.className = 'text-sm font-bold text-amber-600';
+        pointsEl.className = 'payment-summary-value text-sm font-bold text-amber-600';
     }
     if (totalEl) totalEl.textContent = formatOrderCurrency(total);
 
