@@ -3956,29 +3956,22 @@ async function saveBulkEditedProducts() {
     setProductBulkStatus('info', `Menyimpan ${collected.updates.length} perubahan...`);
 
     const retryDrafts = { ...productBulkEditDrafts };
-    let success = 0;
-    let failed = 0;
-    const failedIds = [];
 
     try {
-        for (let i = 0; i < collected.updates.length; i += 1) {
-            const row = collected.updates[i];
-            setProductBulkStatus('info', `Menyimpan ${i + 1}/${collected.updates.length}...`);
-            try {
-                const result = await GASActions.update(PRODUCTS_SHEET, row.id, row.payload);
-                const affected = Number((result && (result.affected || result.updated || result.success)) || 0);
-                if (affected > 0 || (result && !result.error)) {
-                    success += 1;
-                } else {
-                    failed += 1;
-                    failedIds.push(row.id);
+        // Batch 4: coba bulk_update sekali request; fallback otomatis ke
+        // update satu-satu bila endpoint GAS belum dipatch.
+        const outcome = await GASActions.bulkUpdateWithFallback(
+            PRODUCTS_SHEET,
+            collected.updates,
+            {
+                onProgress: (done, total) => {
+                    setProductBulkStatus('info', `Menyimpan ${done}/${total}...`);
                 }
-            } catch (error) {
-                failed += 1;
-                failedIds.push(row.id);
-                console.error('Save bulk edited product error:', row.id, error);
             }
-        }
+        );
+        const success = outcome.success;
+        const failed = outcome.failed;
+        const failedIds = outcome.failedIds;
 
         if (failedIds.length > 0) {
             selectedProductIds = new Set(failedIds);
@@ -4342,29 +4335,21 @@ async function applyBulkProductUpdate() {
     setProductBulkBusyState(true);
     setProductBulkStatus('info', `Memproses update ${selectedIds.length} produk...`);
 
-    let success = 0;
-    let failed = 0;
-    const failedIds = [];
-
     try {
-        for (let i = 0; i < selectedIds.length; i += 1) {
-            const productId = selectedIds[i];
-            setProductBulkStatus('info', `Memproses update ${i + 1}/${selectedIds.length}...`);
-            try {
-                const result = await GASActions.update(PRODUCTS_SHEET, productId, payload);
-                const affected = Number((result && (result.affected || result.updated || result.success)) || 0);
-                if (affected > 0 || (result && !result.error)) {
-                    success += 1;
-                } else {
-                    failed += 1;
-                    failedIds.push(productId);
+        // Batch 4: coba bulk_update sekali request; fallback otomatis ke
+        // update satu-satu bila endpoint GAS belum dipatch.
+        const outcome = await GASActions.bulkUpdateWithFallback(
+            PRODUCTS_SHEET,
+            selectedIds.map((productId) => ({ id: productId, payload })),
+            {
+                onProgress: (done, total) => {
+                    setProductBulkStatus('info', `Memproses update ${done}/${total}...`);
                 }
-            } catch (error) {
-                failed += 1;
-                failedIds.push(productId);
-                console.error('Bulk update error:', productId, error);
             }
-        }
+        );
+        const success = outcome.success;
+        const failed = outcome.failed;
+        const failedIds = outcome.failedIds;
 
         const detail = failedIds.length > 0
             ? `ID gagal: ${failedIds.slice(0, 8).join(', ')}${failedIds.length > 8 ? ' ...' : ''}`
