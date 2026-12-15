@@ -9,14 +9,24 @@ plugins = []
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# Same-origin catalog proxy, mirroring server.js on Railway:
+# /api/products is rewritten (200, URL unchanged, query string preserved)
+# to the Netlify Function that calls the feature API server-to-server.
+[[redirects]]
+  from = "/api/products"
+  to = "/.netlify/functions/products"
+  status = 200
+  force = true
+
+# Mirrors server.js, which answers /admin with a 308 to /admin/.
 [[redirects]]
   from = "/admin"
   to = "/admin/"
-  status = 301
+  status = 308
+  force = true
 
 [functions]
-
-  [functions."*"]
+  directory = "netlify/functions"
 
 [build]
 publish = "."
