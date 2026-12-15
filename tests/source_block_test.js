@@ -11,8 +11,8 @@ const blocked = [
     '/reports/*', '/audits/*', '/sql/*', '/package.json', '/package-lock.json',
     '/railway.json', '/tailwind.config.js', '/fix_loyalty_points.js',
     '/Procfile', '/nginx.conf', '/README.md',
-    '/Paket Sembako - products.csv', '/Paket Sembako - settings.csv',
-    '/Paket Sembako - tukar_poin.csv'
+    '/Paket%20Sembako%20-%20products.csv', '/Paket%20Sembako%20-%20settings.csv',
+    '/Paket%20Sembako%20-%20tukar_poin.csv'
 ];
 for (const p of blocked) {
     const rule = new RegExp(

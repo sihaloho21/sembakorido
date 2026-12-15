@@ -217,31 +217,31 @@ plugins = []
   force = true
 
 [[redirects]]
-  from = "/Paket Sembako - banners.csv"
+  from = "/Paket%20Sembako%20-%20banners.csv"
   to = "/404.html"
   status = 404
   force = true
 
 [[redirects]]
-  from = "/Paket Sembako - categories.csv"
+  from = "/Paket%20Sembako%20-%20categories.csv"
   to = "/404.html"
   status = 404
   force = true
 
 [[redirects]]
-  from = "/Paket Sembako - products.csv"
+  from = "/Paket%20Sembako%20-%20products.csv"
   to = "/404.html"
   status = 404
   force = true
 
 [[redirects]]
-  from = "/Paket Sembako - settings.csv"
+  from = "/Paket%20Sembako%20-%20settings.csv"
   to = "/404.html"
   status = 404
   force = true
 
 [[redirects]]
-  from = "/Paket Sembako - tukar_poin.csv"
+  from = "/Paket%20Sembako%20-%20tukar_poin.csv"
   to = "/404.html"
   status = 404
   force = true
