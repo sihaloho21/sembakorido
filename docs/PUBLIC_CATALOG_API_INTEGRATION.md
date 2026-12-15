@@ -91,3 +91,25 @@ Pastikan service sembakorido dapat melakukan koneksi keluar ke URL fitur-sembako
 - [ ] Upstream katalog resmi terkonfirmasi dan mengembalikan JSON katalog.
 - [ ] `/api/products` live pada domain production.
 - [ ] Frontend production dipindahkan ke proxy setelah deployment Node dan smoke test disetujui.
+
+## Status 15 Desember 2026 — jalur mati, menunggu upstream resmi
+
+Produksi kini di Netlify; `/api/products` dilayani Netlify Function
+(`netlify/functions/products.mjs`) yang meniru proxy `server.js`. Verifikasi
+publik 15 Desember 2026:
+
+- Upstream Cloud Run `paket-sembako-online-943127658752.asia-southeast1.run.app`
+  masih menjawab `404` kosong, termasuk di root `/` — layanannya tampaknya
+  tidak ter-deploy, bukan sekadar path berubah.
+- `/api/products` live menjawab `404 CATALOG_UPSTREAM_ERROR` sesuai skema error.
+- Tidak ada pemakai nyata di frontend: `assets/js/public-catalog-api.js`
+  tidak dimuat halaman mana pun dan `PublicCatalogApi` tidak dipanggil kode
+  lain; katalog beranda memakai GAS-direct (66 produk).
+- Format yang diharapkan jalur ini (`{success, data:{items,total,limit,offset}}`
+  dari aplikasi fitur-sembako-gemini) berbeda dari format GAS, jadi proxy
+  **tidak** diarahkan ke GAS — itu mengubah sumber data dan format.
+
+Keputusan yang dibutuhkan: konfirmasi dari pemilik layanan fitur-sembako-gemini
+apakah upstream akan dihidupkan kembali (deployment Cloud Run diperbaiki) atau
+jalur `/api/products` resmi dipensiunkan. Sampai ada keputusan, jalur ini
+dipertahankan apa adanya sebagai opsi, bukan endpoint production.
