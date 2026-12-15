@@ -33,6 +33,6 @@ assert.ok(faq.includes('Gratis ongkir radius 500 meter'), 'FAQ tetap ongkir');
 assert.ok(index.includes('Paket Sembako [CONTOH]'), 'paket tetap [CONTOH]');
 assert.ok(css.includes('#paket-contoh{order:4}'), 'paket order 4 sesudah kategori');
 assert.ok(css.includes('uiux-20261215') === false, 'css tidak memuat nama file sendiri');
-assert.ok(index.includes('uiux-20261215.min.css?v=20261215v'), 'versi css di-bump');
+assert.ok(index.includes('uiux-20261215.min.css?v=20261215w'), 'versi css di-bump');
 
 console.log('hapus_info_beranda_test: OK');
