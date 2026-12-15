@@ -221,6 +221,7 @@ const GASActions = {
     async saveCategory(data) {
         return this.post({
             action: 'category_tree_save',
+            sheet: 'categories',
             data: { ...(data || {}) }
         });
     },
@@ -234,6 +235,7 @@ const GASActions = {
     async deleteCategory(id) {
         return this.post({
             action: 'category_tree_delete',
+            sheet: 'categories',
             id: id
         });
     },
