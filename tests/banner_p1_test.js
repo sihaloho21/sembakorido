@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const js=fs.readFileSync('assets/js/promo-banner-carousel.js','utf8');
+const css=fs.readFileSync('assets/css/uiux-20261215.css','utf8');
+const index=fs.readFileSync('index.html','utf8');
+assert(js.includes('DEFAULT_P1_SLIDES'),'slide bawaan P1 ada');
+assert(js.includes('Gratis Ongkir Radius 500 Meter')&&js.includes('Belanja Sekarang'),'slide ongkir final');
+assert(js.includes('Paket Sembako [CONTOH]')&&js.includes('belum final, belum dijual'),'slide paket jujur contoh');
+assert(js.includes('COD, transfer, QRIS, e-wallet')&&js.includes('Bayar Gajian syarat belum final [CONTOH]'),'slide pembayaran jujur');
+assert(js.includes('promo-banner-card--p1')&&js.includes('promo-banner-ornament'),'render P1 + ornamen');
+assert(css.includes('linear-gradient(120deg,#14532d,#16a34a)'),'gradasi hijau P1');
+assert(css.includes('.promo-banner-card--p1 .promo-cta-button')&&css.includes('background:#facc15'),'CTA pill kuning');
+assert(css.includes('.promo-carousel-dot.active{background:#16a34a}'),'titik aktif hijau');
+assert(index.includes('Gratis Ongkir Radius 500 Meter')&&index.includes('promo-banner-card--p1'),'fallback statis P1');
+assert(index.includes('promo-banner-carousel.min.js?v=20261215s'),'versi banner di-bump');
+assert(!/diskon hingga|50%/i.test(js.split('DEFAULT_P1_SLIDES')[1].split('];')[0]),'tanpa karangan diskon');
+console.log('banner_p1_test ok');

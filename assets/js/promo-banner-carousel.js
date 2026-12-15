@@ -9,6 +9,12 @@ var sanitizeUrl = (window.FrontendSanitize && window.FrontendSanitize.sanitizeUr
 var ensureImageFallbackHandler = (window.FrontendSanitize && window.FrontendSanitize.ensureImageFallbackHandler) || (() => {});
 const CRITICAL_PROMO_SOURCE_TOKEN = '89e4f2107469771.5fa81a797ee6a';
 const CRITICAL_PROMO_LOCAL_ASSET = 'assets/img/promo-critical.webp';
+// Slide bawaan P1 (keputusan final RIDO) bila banner admin kosong/gagal dimuat.
+const DEFAULT_P1_SLIDES = [
+    { title: 'Gratis Ongkir Radius 500 Meter', subtitle: 'Min. belanja Rp50.000 · Kota Serang. Di luar radius ongkir menyesuaikan.', cta_text: 'Belanja Sekarang', cta_url: '#katalog-produk', image_url: '', ornament: '🛒' },
+    { title: 'Paket Sembako [CONTOH]', subtitle: 'Isi dan harga paket masih contoh — belum final, belum dijual.', cta_text: 'Lihat Paket', cta_url: '#paket-contoh', image_url: '', ornament: '📦' },
+    { title: 'Pembayaran Mudah', subtitle: 'COD, transfer, QRIS, e-wallet. Bayar Gajian syarat belum final [CONTOH].', cta_text: 'Lihat Cara Belanja', cta_url: 'cara-belanja.html', image_url: '', ornament: '💳' }
+];
 
 function optimizePromoImageUrl(url, width, height) {
     const safeUrl = sanitizeUrl(url, 'https://placehold.co/1200x400?text=Banner+Promosi');
@@ -38,13 +44,12 @@ class PromotionalBannerCarousel {
 
     async init() {
         await this.fetchBanners();
-        if (this.banners.length > 0) {
-            ensureImageFallbackHandler();
-            this.render();
-            this.setupEventListeners();
-        } else if (!this.fetchFailed) {
-            this.hideContainer();
+        if (this.banners.length === 0) {
+            this.banners = DEFAULT_P1_SLIDES.slice();
         }
+        ensureImageFallbackHandler();
+        this.render();
+        this.setupEventListeners();
     }
 
     async fetchBanners() {
@@ -190,11 +195,11 @@ class PromotionalBannerCarousel {
         
         return `
             <div class="promo-carousel-slide" data-index="${index}">
-                <div class="promo-banner-card">
+                <div class="promo-banner-card promo-banner-card--p1">
                     ${hasLink ? `<a href="${safeLink}" class="promo-banner-link">` : ''}
-                        <div class="promo-banner-image-container lazy-image-wrapper">
-                            <div class="skeleton skeleton-banner"></div>
-                            <img src="${optimizedImage}" alt="${safeTitle || 'Kebutuhan harian keluarga — Paket Sembako'}" class="promo-banner-image" loading="${imageLoading}" fetchpriority="${fetchPriority}" decoding="async" width="${imageWidth}" height="400" data-fallback-src="https://placehold.co/1200x400?text=Banner+Promosi" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
+                        <span class="promo-banner-ornament" aria-hidden="true">${escapeHtml(banner.ornament || '🛒')}</span>
+                        ${banner.image_url ? `<div class="promo-banner-image-container lazy-image-wrapper">` : '<div class="promo-banner-image-container promo-banner-image-container--empty" aria-hidden="true">'}
+                            ${banner.image_url ? `<div class="skeleton skeleton-banner"></div><img src="${optimizedImage}" alt="${safeTitle || 'Kebutuhan harian keluarga — Paket Sembako'}" class="promo-banner-image" loading="${imageLoading}" fetchpriority="${fetchPriority}" decoding="async" width="${imageWidth}" height="400" data-fallback-src="https://placehold.co/1200x400?text=Banner+Promosi" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">` : ''}
                         </div>
                         ${hasCaption ? `
                         <div class="promo-banner-caption">
@@ -384,14 +389,13 @@ class PromotionalBannerCarousel {
         await this.fetchBanners();
         this.currentIndex = 0;
         
-        if (this.banners.length > 0) {
-            this.render();
-            this.setupEventListeners();
-            if (this.autoRotateEnabled) {
-                this.startAutoRotate();
-            }
-        } else {
-            this.hideContainer();
+        if (this.banners.length === 0) {
+            this.banners = DEFAULT_P1_SLIDES.slice();
+        }
+        this.render();
+        this.setupEventListeners();
+        if (this.autoRotateEnabled) {
+            this.startAutoRotate();
         }
     }
 }
