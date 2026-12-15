@@ -97,3 +97,37 @@ body.is-searching #category-showcase,body.is-searching #p2-personalized-sections
 .product-card--desain-b .product-card-cart-add-button{background:#14532d!important;width:44px!important;height:44px!important;border-radius:999px!important;padding:0!important}
 .product-card--desain-b .product-card-cart-add-button:hover{background:#166534!important}
 .product-card--desain-b .product-card-cart-stepper{background:#14532d!important;min-height:44px}
+
+/* Mobile ala Klik Indomaret (pilihan RIDO 2026-12-15; header tidak diubah) */
+.klik-mobile{display:none}
+@media (max-width:768px){
+#katalog .container{display:flex;flex-direction:column}
+#katalog .uiux-hero{display:none}
+#promo-banner-carousel-container{order:1;margin-bottom:.5rem!important}
+.klik-layanan{order:2}.klik-kategori{order:3}
+#katalog .uiux-trust{order:4}#katalog .uiux-notice{order:5}
+#paket-contoh{order:6}#homepage-category-filter-section{order:7}
+#category-showcase{order:8}#p2-personalized-sections{order:9}
+#category-page-view{order:10}.catalog-results-heading{order:11}
+#product-grid{order:12}#pagination-container{order:13}
+.promo-banner-card{border-radius:1rem!important;overflow:hidden}
+.promo-carousel-dots{margin-top:.45rem}
+.klik-mobile{display:block;margin:0 0 1.1rem}
+.klik-sec-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.35rem}
+.klik-sec-head h2{font-size:1.02rem;font-weight:800;color:var(--ui-ink)}
+.klik-sec-head a,.klik-sec-head button{color:#2563eb;font-size:.82rem;font-weight:700;text-decoration:none;background:none;border:0;padding:.4rem 0;cursor:pointer}
+.klik-layanan-rail{display:flex;gap:.4rem;overflow-x:auto;padding:.4rem .1rem .6rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.klik-layanan-rail::-webkit-scrollbar,.klik-kategori-rail::-webkit-scrollbar{display:none}
+.klik-lay{flex:0 0 68px;text-align:center;font-size:.68rem;line-height:1.3;color:var(--ui-ink);text-decoration:none;font-weight:600}
+.klik-ico{width:52px;height:52px;margin:0 auto .35rem;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.45rem}
+.klik-ico--poin{background:#fef9c3;color:#a16207}.klik-ico--produk{background:#dbeafe}
+.klik-ico--gajian{background:#dcfce7}.klik-ico--paket{background:#fee2e2}
+.klik-ico--promo{background:#ffedd5}.klik-ico--transaksi{background:#ede9fe}
+.klik-kategori-rail{display:flex;gap:.65rem;overflow-x:auto;padding:.4rem .1rem .7rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.klik-kat{flex:0 0 118px;text-align:left;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:.65rem;cursor:pointer;min-height:104px}
+.klik-kat-name{display:block;font-size:.83rem;font-weight:700;color:#374151;line-height:1.3}
+.klik-kat-img{height:52px;margin-top:.5rem;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.klik-kat-img--mie{background:#fef3c7}.klik-kat-img--beras{background:#f0fdf4}
+.klik-kat-img--dapur{background:#fff7ed}.klik-kat-img--susu{background:#eff6ff}
+body{padding-bottom:4.6rem}
+}
