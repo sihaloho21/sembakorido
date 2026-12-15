@@ -8,7 +8,7 @@ ok(css.includes("body:has(#main-header){padding-top:var(--header-height)}"),"hea
 ok(uiux.includes("syncHeaderOffset")&&uiux.includes("--header-height"),"ukur header JS");
 ok(css.includes("flex-wrap:nowrap"),"utility bar satu baris");
 // P0 total perkiraan + WA konfirmasi
-ok(index.includes("Total Perkiraan [CONTOH ongkir — bukan tagihan final]"),"label total perkiraan");
+ok(index.includes("Total Perkiraan (belum termasuk ongkir — bukan tagihan final)"),"label total perkiraan");
 ok(script.includes("TOTAL PERKIRAAN (BUKAN TAGIHAN FINAL)"),"WA total perkiraan");
 ok(script.includes("Jangan membayar sebelum toko mengonfirmasi total final"),"WA jangan bayar dulu");
 // P0 lacak -> transaksi saya

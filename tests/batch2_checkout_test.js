@@ -45,9 +45,10 @@ assert.doesNotMatch(script, /total >= 100000/, 'tidak ada aturan gratis ongkir >
 assert.doesNotMatch(script, /shippingFee > 0 \? shippingFee : 5000/, 'tidak ada ongkir fallback 5000');
 assert.doesNotMatch(script, /'Gratis!'/, 'tidak ada klaim Gratis! di checkout');
 assert.doesNotMatch(index, /Gratis!|tanpa biaya/, 'tidak ada klaim gratis di markup checkout');
-assert.match(script, /return `\$\{formatOrderCurrency\(Number\(amount \|\| 0\)\)\} \[CONTOH\]`/, 'ongkir selalu berlabel [CONTOH]');
-assert.match(script, /const total = subtotal \+ shippingFee;/, 'total = subtotal + ongkir contoh');
-assert.match(index, /Total Perkiraan \[CONTOH ongkir/, 'total berlabel sementara/contoh');
+assert.doesNotMatch(script, /fee: 2000/, 'tidak ada nominal ongkir karangan Rp2.000');
+assert.match(script, /SHIPPING_FEE_CONFIRM_TEXT/, 'ongkir dihitung saat konfirmasi WhatsApp');
+assert.match(script, /const total = subtotal \+ shippingFee;/, 'total perkiraan = subtotal (fee 0)');
+assert.match(index, /Total Perkiraan \(belum termasuk ongkir — bukan tagihan final\)/, 'total berlabel belum termasuk ongkir');
 assert.match(script, /\*Subtotal:\*/, 'pesan WA memuat subtotal');
 assert.match(script, /TOTAL PERKIRAAN/, 'pesan WA memuat total sementara');
 assert.match(script, /wa\.me\/628993370200\?text=/, 'CTA WA ke nomor benar dengan pesan terisi');
