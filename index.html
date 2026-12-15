@@ -46,7 +46,7 @@
     </script>
     <title>Paket Sembako – Katalog Sembako & Kebutuhan Harian</title>
     <link rel="stylesheet" href="assets/css/tailwind-fallback.min.css">
-    <link rel="stylesheet" href="assets/css/tailwind.min.css?v=20261215a">
+    <link rel="stylesheet" href="assets/css/tailwind.min.css?v=20261215b">
     <link rel="stylesheet" href="assets/css/style.min.css?v=20260308b">
     <link rel="stylesheet" href="assets/css/promo-banner-carousel.min.css?v=20261215t">
     <link rel="stylesheet" href="assets/css/category-showcase.min.css?v=20261215k">
@@ -54,12 +54,12 @@
         <link rel="stylesheet" href="assets/css/index-inline.min.css">
         <link rel="stylesheet" href="assets/css/product-detail-enhancements.min.css?v=20261116a">
     <link rel="stylesheet" href="assets/css/maintenance-page.min.css?v=20261105b">
-    <link rel="stylesheet" href="assets/css/homepage-priority-p0.min.css?v=20261215k">
+    <link rel="stylesheet" href="assets/css/homepage-priority-p0.min.css?v=20261215l">
     <link rel="stylesheet" href="assets/css/homepage-priority-p1.min.css?v=20261101a">
     <link rel="stylesheet" href="assets/css/homepage-priority-p2.min.css?v=20261215q">
     <link rel="stylesheet" href="assets/css/homepage-priority-p3.min.css?v=20261108a">
-    <link rel="stylesheet" href="assets/css/homepage-priority-p4.min.css?v=20261215e">
-    <link rel="stylesheet" href="assets/css/uiux-20261215.min.css?v=20261215w">
+    <link rel="stylesheet" href="assets/css/homepage-priority-p4.min.css?v=20261215f">
+    <link rel="stylesheet" href="assets/css/uiux-20261215.min.css?v=20261215x">
 </head>
 <body class="bg-gray-50">
     <main id="homepage-maintenance-screen" class="homepage-maintenance-screen" hidden aria-hidden="true" aria-labelledby="homepage-maintenance-title">
@@ -340,7 +340,7 @@
             </div>
             
 
-            <!-- Mobile ala Klik Indomaret (khusus ≤768px, header tidak diubah) -->
+            <!-- Layanan mobile ala Klik Indomaret (≤768px); Kategori Belanja semua tampilan (header tidak diubah) -->
             <section class="klik-mobile klik-layanan" aria-labelledby="klik-layanan-title">
                 <div class="klik-sec-head"><h2 id="klik-layanan-title">Layanan Paket Sembako</h2><a href="akun.html">Lihat Semua</a></div>
                 <div class="klik-layanan-rail">
@@ -352,45 +352,19 @@
                     <a class="klik-lay" href="transaksi.html"><span class="klik-ico klik-ico--transaksi" aria-hidden="true">🧾</span>Transaksi Saya</a>
                 </div>
             </section>
-            <section class="klik-mobile klik-kategori" aria-labelledby="klik-kategori-title">
+            <section class="klik-kategori" aria-labelledby="klik-kategori-title">
                 <div class="klik-sec-head"><h2 id="klik-kategori-title">Kategori Belanja</h2><button type="button" data-action="open-category-sheet">Lihat Semua</button></div>
                 <div class="klik-kategori-rail">
-                    <button type="button" class="klik-kat" data-klik-category="Mie"><span class="klik-kat-name">Mie Instan</span><span class="klik-kat-img klik-kat-img--mie" aria-hidden="true">🍜</span></button>
-                    <button type="button" class="klik-kat" data-klik-category="Beras"><span class="klik-kat-name">Beras</span><span class="klik-kat-img klik-kat-img--beras" aria-hidden="true">🍚</span></button>
-                    <button type="button" class="klik-kat" data-klik-category="Kebutuhan Dapur"><span class="klik-kat-name">Minyak &amp; Dapur</span><span class="klik-kat-img klik-kat-img--dapur" aria-hidden="true">🫙</span></button>
-                    <button type="button" class="klik-kat" data-klik-category="Susu, Olahan &amp; Telur"><span class="klik-kat-name">Susu &amp; Telur</span><span class="klik-kat-img klik-kat-img--susu" aria-hidden="true">🥛</span></button>
+                    <button type="button" class="klik-kat active" data-klik-category="Semua" aria-pressed="true"><span class="klik-kat-name">Semua</span><span class="klik-kat-img klik-kat-img--semua" aria-hidden="true">🛍️</span></button>
+                    <button type="button" class="klik-kat" data-klik-category="Mie" aria-pressed="false"><span class="klik-kat-name">Mie Instan</span><span class="klik-kat-img klik-kat-img--mie" aria-hidden="true">🍜</span></button>
+                    <button type="button" class="klik-kat" data-klik-category="Beras" aria-pressed="false"><span class="klik-kat-name">Beras</span><span class="klik-kat-img klik-kat-img--beras" aria-hidden="true">🍚</span></button>
+                    <button type="button" class="klik-kat" data-klik-category="Kebutuhan Dapur" aria-pressed="false"><span class="klik-kat-name">Minyak &amp; Dapur</span><span class="klik-kat-img klik-kat-img--dapur" aria-hidden="true">🫙</span></button>
+                    <button type="button" class="klik-kat" data-klik-category="Susu, Olahan &amp; Telur" aria-pressed="false"><span class="klik-kat-name">Susu &amp; Telur</span><span class="klik-kat-img klik-kat-img--susu" aria-hidden="true">🥛</span></button>
                 </div>
             </section>
 
-            <!-- Search & Filter UI -->
-            <div id="homepage-category-filter-section" class="w-full mb-12">
-                <!-- Compact Category Dock -->
-                <section id="category-filter-dock" class="category-filter-dock relative" aria-label="Kategori produk">
-                    <div id="category-filter-rail-wrap" class="category-filter-rail-wrap">
-                        <!-- Left Arrow Button -->
-                        <button type="button" id="category-scroll-left" class="hidden md:flex category-scroll-button category-scroll-button--left opacity-0 pointer-events-none" data-action="scroll-category" data-dir="left" aria-label="Geser kategori ke kiri">
-                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                            </svg>
-                        </button>
-
-                        <div id="category-filters" class="category-filter-rail flex gap-2 md:gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide" aria-label="Pilih kategori produk" role="group" tabindex="0">
-                            <!-- Categories will be dynamically loaded here -->
-                            <button type="button" data-action="set-category" data-category="Semua" aria-pressed="true" class="filter-btn active snap-start flex-shrink-0">Semua</button>
-                        </div>
-
-                        <!-- Right Arrow Button -->
-                        <button type="button" id="category-scroll-right" class="hidden md:flex category-scroll-button category-scroll-button--right" data-action="scroll-category" data-dir="right" aria-label="Geser kategori ke kanan">
-                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                        </button>
-                    </div>
-
-                </section>
-                <div class="uiux-search-chips" aria-label="Pencarian populer"><span>Populer:</span><button type="button" data-uiux-search="beras">Beras</button><button type="button" data-uiux-search="minyak goreng">Minyak goreng</button><button type="button" data-uiux-search="indomie">Indomie</button><button type="button" data-uiux-search="susu">Susu</button></div>
-
-                <!-- Mobile category overflow bottom sheet -->
+            <!-- Sheet semua kategori (Lihat Semua / tombol Kategori) -->
+            <div id="homepage-category-filter-section">
                 <div id="category-sheet" class="category-sheet hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="category-sheet-title" tabindex="-1">
                     <div class="category-sheet__backdrop" data-action="close-category-sheet"></div>
                     <div class="category-sheet__panel">
@@ -2035,9 +2009,9 @@
             </div>
         </div>
     </div>
-    <script src="assets/js/script.min.js?v=20261215r"></script>
+    <script src="assets/js/script.min.js?v=20261215s"></script>
     <script src="assets/js/transaction-badge.min.js?v=20261215d"></script>
-    <script src="assets/js/uiux-20261215.min.js?v=20261215h" defer></script>
+    <script src="assets/js/uiux-20261215.min.js?v=20261215i" defer></script>
 
     <script>
         (function () {
@@ -2152,11 +2126,6 @@
             bindAll('[data-action="submit-name-claim"]', () => submitNameAndClaim());
             bindAll('[data-action="close-claim-success"]', () => closeClaimSuccessModal());
             bindAll('[data-action="open-claim-whatsapp"]', () => openClaimWhatsApp());
-            bindAll('[data-action="scroll-category"]', (event) => {
-                const dir = event.currentTarget.getAttribute('data-dir');
-                if (dir) scrollCategoryCarousel(dir);
-            });
-
             // Modal: Tentang Paket Sembako
             bindAll('[data-action="open-about"]', () => {
                 const modal = document.getElementById('about-modal');

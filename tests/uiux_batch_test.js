@@ -17,7 +17,7 @@ assert(css.includes('.header-auth-button-primary') && css.includes('#15803d'), '
 // C
 assert(script.includes('product-card-unit') && !script.includes('+ Keranjang') && script.includes('aria-label="Tambah ke Keranjang"'), 'kartu katalog');
 assert(script.includes('poin rewards'), 'badge poin berlabel aksesibel');
-assert(index.includes('data-uiux-search="beras"'), 'chip pencarian populer');
+assert(!index.includes('data-uiux-search') && index.includes('Kategori Belanja'), 'chip Populer dihapus, fungsi ke Kategori Belanja');
 // D
 assert(index.includes('order-summary-lines') && index.includes('checkout-cta-reason'), 'ringkasan + alasan CTA');
 assert(uiux.includes('gosembako_user') && uiux.includes('Khusus akun terdaftar'), 'kredit khusus akun');

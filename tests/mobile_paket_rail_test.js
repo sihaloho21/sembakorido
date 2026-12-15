@@ -26,8 +26,8 @@ assert.ok(rail.includes('@media (max-width:768px)'), 'rail khusus mobile');
 assert.ok(rail.includes('.uiux-package-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;'), 'rail flex geser + snap');
 assert.ok(rail.includes('scrollbar-width:none') && rail.includes('.uiux-package-grid::-webkit-scrollbar{display:none}'), 'scrollbar rail tersembunyi');
 assert.ok(rail.includes('.uiux-package-card{flex:0 0 82%;scroll-snap-align:start}'), 'kartu 82% snap awal');
-assert.ok(minCss.includes('.uiux-package-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory'), 'css min memuat rail');
-assert.ok(index.includes('uiux-20261215.min.css?v=20261215w'), 'versi css di-bump');
+assert.ok(/\.uiux-package-grid\{display:flex;[^}]*overflow-x:auto;[^}]*scroll-snap-type:x mandatory/.test(minCss), 'css min memuat rail');
+assert.ok(index.includes('uiux-20261215.min.css?v=20261215x'), 'versi css di-bump');
 assert.ok(pkg.scripts.test.includes('tests/mobile_paket_rail_test.js'), 'test terdaftar di npm test');
 
 console.log('mobile_paket_rail_test: OK');

@@ -8,6 +8,7 @@ assert(!html.includes('Kupon Saya'),'kupon tidak ada fiturnya, jangan ditampilka
 for(const c of ['data-klik-category="Mie"','data-klik-category="Beras"','data-klik-category="Kebutuhan Dapur"'])assert(html.includes(c),c);
 assert(js.includes("closest('[data-klik-category]')")&&js.includes('setCategory(category)'));
 assert(css.includes('.klik-mobile{display:none}')&&css.includes('@media (max-width:768px)'));
+assert(html.includes('class="klik-kategori"'),'Kategori Belanja tidak lagi mobile-only');
 assert(css.includes('#promo-banner-carousel-container{order:1'));
 assert(html.includes('mobile-cart-count')&&html.includes('>Beranda</span>')&&html.includes('>Poin</span>'));
 assert(html.includes('id="main-header"'),'header tetap ada');

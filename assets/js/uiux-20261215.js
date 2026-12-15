@@ -159,12 +159,6 @@
   window.addEventListener('resize', syncHeaderOffset);
   window.addEventListener('load', syncHeaderOffset);
   document.addEventListener('click', function (e) {
-    var chip = e.target.closest && e.target.closest('[data-uiux-search]');
-    if (chip) {
-      var input = document.getElementById('search-input') || document.getElementById('search-input-header');
-      if (input) { input.value = chip.getAttribute('data-uiux-search'); input.dispatchEvent(new Event('input', { bubbles: true })); }
-      var k = document.getElementById('katalog-produk'); if (k) k.scrollIntoView({ behavior: 'smooth' });
-    }
     setTimeout(run, 350);
   });
   document.addEventListener('change', function () { setTimeout(run, 150); });
