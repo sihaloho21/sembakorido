@@ -56,7 +56,7 @@ expect(bannerMin.includes("object-fit:contain"), "banner min contain");
 expect(bannerMin.includes("position:static"), "banner min static caption");
 
 // Cache-busting bumped for changed CSS.
-expect(index.includes("homepage-priority-p4.css?v=20261215a"), "p4 cache-bust");
+expect(index.includes("homepage-priority-p4.min.css?v=20261215a"), "p4 cache-bust");
 expect(index.includes("promo-banner-carousel.min.css?v=20261215a"), "banner css cache-bust");
 
 console.log("mobile-seo checks passed");
