@@ -15,3 +15,4 @@ Paket Sembako - users.csv
 docs/run_sheet_stage1_3_*token_provided*.json
 *.export.csv
 *.backup.csv
+dist/

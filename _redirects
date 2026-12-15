@@ -1,0 +1,47 @@
+# Cloudflare Pages redirects — padanan netlify.toml (Netlify tetap untuk rollback).
+# Cloudflare tidak mendukung rewrite status 404; aturan blokir source dialihkan
+# 301 ke /404.html. Redirect Pages selalu diikuti walau file ada, dan build
+# dist (scripts/build-cloudflare.mjs) juga mengeluarkan file-file itu dari output.
+# www -> apex ditangani DNS/Cloudflare, bukan file ini (domain-level tidak didukung).
+
+/admin /admin/index.html 308
+/netlify/* /404.html 301
+/server.js /404.html 301
+/tests/* /404.html 301
+/scripts/* /404.html 301
+/docs/* /404.html 301
+/reports/* /404.html 301
+/audits/* /404.html 301
+/sql/* /404.html 301
+/slides_category_filters_mobile/* /404.html 301
+/slides_product_grid_card/* /404.html 301
+/package.json /404.html 301
+/package-lock.json /404.html 301
+/railway.json /404.html 301
+/tailwind.config.js /404.html 301
+/fix_loyalty_points.js /404.html 301
+/Procfile /404.html 301
+/nginx.conf /404.html 301
+/BLOG_DESIGN.md /404.html 301
+/CHANGES.md /404.html 301
+/IMPLEMENTATION_SUMMARY.md /404.html 301
+/PRD-category-filters-mobile.md /404.html 301
+/PRD-category-product-carousel.md /404.html 301
+/PRD-product-grid-card.md /404.html 301
+/README.md /404.html 301
+/REFACTOR_SUMMARY.md /404.html 301
+/TODO.md /404.html 301
+/TODO_PAYLATER.md /404.html 301
+/laporan_pemeriksaan.md /404.html 301
+/print_preview_a4_test_notes.md /404.html 301
+/slides_category_filters_mobile.md /404.html 301
+/slides_product_grid_card.md /404.html 301
+/Paket%20Sembako%20-%20banners.csv /404.html 301
+/Paket%20Sembako%20-%20categories.csv /404.html 301
+/Paket%20Sembako%20-%20products.csv /404.html 301
+/Paket%20Sembako%20-%20settings.csv /404.html 301
+/Paket%20Sembako%20-%20tukar_poin.csv /404.html 301
+/produk/* /#katalog 301
+/promo_katalog.html /#katalog 301
+/admin_katalog.html /admin/index.html 301
+/product-card-structured-tailwind.html /#katalog 301
