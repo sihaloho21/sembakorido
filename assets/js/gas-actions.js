@@ -192,6 +192,126 @@ const GASActions = {
     },
 
     /**
+     * Bulk update many records in one request (Batch 4 GAS endpoint).
+     * Backend lama tanpa bulk_update menjawab error "Invalid action";
+     * pemanggil yang butuh kompatibilitas memakai bulkUpdateWithFallback.
+     * @param {string} sheet - Sheet name (tahap ini backend hanya 'products')
+     * @param {Array<{id:string, data:object}>} items
+     * @returns {Promise<object>} {success,total,updated,failed,results:[{id,success,error?}]}
+     */
+    async bulkUpdate(sheet, items) {
+        const requestId = `bulk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        return this.post({
+            action: 'bulk_update',
+            sheet: sheet,
+            request_id: requestId,
+            items: (items || []).map((item) => ({
+                id: String(item && item.id !== undefined && item.id !== null ? item.id : ''),
+                data: { ...((item && (item.data || item.payload)) || {}) }
+            })),
+            data: {}
+        });
+    },
+
+    /**
+     * Validasi format respons bulk_update: results harus array sepanjang
+     * items, tiap hasil punya id yang dikenal dan flag success boolean.
+     * Respons tidak valid = endpoint belum ada / format rusak -> fallback.
+     */
+    isValidBulkUpdateResult(result, updates) {
+        if (!result || typeof result !== 'object' || result.error) return false;
+        if (!Array.isArray(result.results)) return false;
+        if (result.results.length !== (updates || []).length) return false;
+        const knownIds = new Set((updates || []).map((u) => String(u.id)));
+        return result.results.every((row) => row
+            && knownIds.has(String(row.id))
+            && typeof row.success === 'boolean');
+    },
+
+    /**
+     * Bulk update kompatibel dua arah: coba bulk_update (per chunk 100),
+     * fallback otomatis ke update satu-satu bila endpoint belum ada,
+     * format respons rusak, atau request gagal. Respons bulk yang valid
+     * (termasuk sebagian gagal per-item) dipakai apa adanya tanpa fallback,
+     * supaya item yang sudah sukses tidak ditulis ulang.
+     * Nilai payload bersifat absolut, jadi fallback setelah kegagalan
+     * ambigu (mis. timeout) tetap aman/idempoten.
+     * @param {string} sheet
+     * @param {Array<{id:string, payload:object}>} updates
+     * @param {object} [deps] - injeksi untuk tes: {bulkUpdate, updateOne, onProgress}
+     * @returns {Promise<{success:number, failed:number, failedIds:string[], mode:string}>}
+     */
+    async bulkUpdateWithFallback(sheet, updates, deps = {}) {
+        const rows = Array.isArray(updates) ? updates : [];
+        const bulkFn = deps.bulkUpdate || ((s, items) => this.bulkUpdate(s, items));
+        const updateOneFn = deps.updateOne || ((s, id, payload) => this.update(s, id, payload));
+        const onProgress = typeof deps.onProgress === 'function' ? deps.onProgress : () => {};
+        const chunkSize = 100;
+        let success = 0;
+        let failed = 0;
+        const failedIds = [];
+        let usedFallback = false;
+        let processed = 0;
+
+        for (let start = 0; start < rows.length; start += chunkSize) {
+            const chunk = rows.slice(start, start + chunkSize);
+            let bulkResult = null;
+            try {
+                bulkResult = await bulkFn(sheet, chunk.map((row) => ({
+                    id: row.id,
+                    data: row.payload
+                })));
+            } catch (error) {
+                // post() melempar error berpayload untuk {error:...};
+                // payload itu tetap diperiksa formatnya di bawah.
+                bulkResult = (error && error.payload) || null;
+            }
+
+            if (this.isValidBulkUpdateResult(bulkResult, chunk)) {
+                bulkResult.results.forEach((row) => {
+                    if (row.success) {
+                        success += 1;
+                    } else {
+                        failed += 1;
+                        failedIds.push(String(row.id));
+                    }
+                });
+                processed += chunk.length;
+                onProgress(processed, rows.length);
+                continue;
+            }
+
+            usedFallback = true;
+            for (let i = 0; i < chunk.length; i += 1) {
+                const row = chunk[i];
+                onProgress(processed + i + 1, rows.length);
+                try {
+                    const result = await updateOneFn(sheet, row.id, row.payload);
+                    const affected = Number((result && (result.affected || result.updated || result.success)) || 0);
+                    if (affected > 0 || (result && !result.error)) {
+                        success += 1;
+                    } else {
+                        failed += 1;
+                        failedIds.push(String(row.id));
+                    }
+                } catch (error) {
+                    failed += 1;
+                    failedIds.push(String(row.id));
+                    console.error('Bulk fallback update error:', row.id, error);
+                }
+            }
+            processed += chunk.length;
+        }
+
+        return {
+            success,
+            failed,
+            failedIds,
+            mode: usedFallback ? 'fallback' : 'bulk'
+        };
+    },
+
+    /**
      * Upsert one setting key/value in sheet `settings`
      * Requires GAS support: action=upsert_setting
      * @param {string} key - Setting key
