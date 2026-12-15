@@ -82,7 +82,7 @@
     <div id="store-closed-banner" class="hidden bg-red-600 text-white py-2 px-4 text-center text-sm font-bold sticky top-0 z-50">
         <div class="container mx-auto flex justify-center items-center gap-2">
             <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-            <span>🔴 Toko Sedang Tutup - Anda tetap dapat melihat produk</span>
+            <span>🔴 Toko Sedang Tutup - tidak menerima pesanan; Anda tetap dapat melihat produk. WhatsApp 0899-3370-200</span>
         </div>
     </div>
 
@@ -445,9 +445,10 @@
             </div>
             <h3 id="store-closed-title" class="text-2xl font-bold text-gray-800 mb-4">Toko Sedang Tutup</h3>
             <p class="text-gray-600 mb-8">
-                Mohon maaf, saat ini kami sedang tidak menerima pesanan. 
-                Anda tetap dapat melihat katalog produk kami. 
-                Pesanan yang masuk akan diproses setelah toko kembali buka.
+                Mohon maaf, saat ini kami sedang tidak menerima pesanan.
+                Anda tetap dapat melihat katalog produk kami, tetapi menambah
+                keranjang dan checkout dinonaktifkan sampai toko kembali buka.
+                Hubungi WhatsApp 0899-3370-200 untuk informasi.
             </p>
             <button type="button" data-action="close-store-closed" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl transition shadow-lg shadow-green-100">
                 Saya Mengerti
@@ -461,17 +462,18 @@
             <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
-            <h3 id="store-warning-title" class="text-xl font-bold text-gray-800 mb-2">Lanjutkan Pesanan?</h3>
+            <h3 id="store-warning-title" class="text-xl font-bold text-gray-800 mb-2">Toko Sedang Tutup</h3>
             <p class="text-sm text-gray-600 mb-8">
-                Toko sedang tutup. Pesanan Anda akan kami terima, namun baru akan diproses saat toko kembali beroperasi.
+                Toko sedang tutup dan tidak menerima pesanan. Menambah keranjang
+                dan checkout dinonaktifkan sampai toko kembali buka.
             </p>
             <div class="flex gap-3">
                 <button type="button" data-action="close-store-warning" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-3 rounded-xl transition">
-                    Batal
+                    Tutup
                 </button>
-                <button id="confirm-store-warning" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition">
-                    Lanjutkan
-                </button>
+                <a href="https://wa.me/628993370200" target="_blank" rel="noopener noreferrer" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center">
+                    Hubungi WhatsApp
+                </a>
             </div>
         </div>
     </div>
@@ -726,6 +728,8 @@
                         <span>Pilih yang paling nyaman</span>
                     </div>
 
+                    <p class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2" role="note">[CONTOH] Area antar, ongkir, dan metode pembayaran belum final — hubungi WhatsApp 0899-3370-200.</p>
+                    <p data-store-closed-notice class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2" aria-live="polite">Toko sedang tutup dan tidak menerima pesanan. Checkout dinonaktifkan sampai toko kembali buka.</p>
                     <!-- Opsi Pengiriman -->
                     <div class="cart-ship-options">
                         <label class="cart-ship-option">
@@ -736,7 +740,7 @@
                                 </span>
                                 <span>
                                     <span class="cart-ship-option__title">Kirim ke alamat</span>
-                                    <span class="cart-ship-option__subtitle">Diantar ke rumah</span>
+                                    <span class="cart-ship-option__subtitle">Diantar ke rumah — [CONTOH] area &amp; ongkir belum final</span>
                                 </span>
                             </span>
                         </label>
@@ -748,7 +752,7 @@
                                 </span>
                                 <span>
                                     <span class="cart-ship-option__title">Ambil di toko</span>
-                                    <span class="cart-ship-option__subtitle">Pick up tanpa biaya</span>
+                                    <span class="cart-ship-option__subtitle">[CONTOH] Belum final — konfirmasi via WhatsApp</span>
                                 </span>
                             </span>
                         </label>
@@ -824,7 +828,7 @@
 
             <footer id="cart-footer" class="cart-footer-sticky hidden">
                 <div class="cart-total-row">
-                    <span>Total estimasi</span>
+                    <span>Subtotal (belum termasuk ongkir [CONTOH])</span>
                     <span id="cart-total">Rp 0</span>
                 </div>
                 <button data-action="open-order" class="cart-checkout-button">
@@ -854,10 +858,22 @@
             </header>
 
             <div class="order-dialog__body">
-                <!-- Data pelanggan tetap tersedia untuk alur WhatsApp, tanpa ditampilkan di modal. -->
-                <div class="hidden" aria-hidden="true">
-                    <input type="text" id="customer-name" tabindex="-1" aria-label="Nama pelanggan" autocomplete="name">
-                    <input type="tel" id="customer-phone" tabindex="-1" aria-label="Nomor WhatsApp pelanggan" autocomplete="tel">
+                <!-- Data pelanggan: terlihat & dapat diperbaiki; error diumumkan
+                     lewat aria-live dan fokus pindah ke field salah pertama. -->
+                <div class="order-form-section space-y-3">
+                    <h4 class="order-form-section__title text-sm font-bold text-gray-700">Data Pemesan</h4>
+                    <div>
+                        <label for="customer-name" class="block text-xs font-bold text-gray-600 mb-1">Nama lengkap</label>
+                        <input type="text" id="customer-name" autocomplete="name" aria-describedby="customer-name-error" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:border-green-500 bg-white text-sm" placeholder="Nama lengkap">
+                        <p id="customer-name-error" class="hidden text-[11px] font-semibold text-red-600 mt-1" aria-live="polite"></p>
+                    </div>
+                    <div>
+                        <label for="customer-phone" class="block text-xs font-bold text-gray-600 mb-1">Nomor WhatsApp</label>
+                        <input type="tel" id="customer-phone" autocomplete="tel" inputmode="tel" aria-describedby="customer-phone-error" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:border-green-500 bg-white text-sm" placeholder="08xxxxxxxxxx">
+                        <p id="customer-phone-error" class="hidden text-[11px] font-semibold text-red-600 mt-1" aria-live="polite"></p>
+                    </div>
+                    <p data-store-closed-notice class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2" aria-live="polite">Toko sedang tutup dan tidak menerima pesanan. Checkout dinonaktifkan sampai toko kembali buka.</p>
+                    <p class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2" role="note">[CONTOH] Area antar, ongkir, dan metode pembayaran belum final — hubungi WhatsApp 0899-3370-200 sebelum membayar.</p>
                 </div>
 
                 <!-- Metode penerimaan dipilih pada Modal Cart dan disimpan untuk checkout. -->
@@ -896,7 +912,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5v-9zM3 9h18M7 14h3"></path></svg>
                                 </span>
                                 <strong>Tunai/COD</strong>
-                                <small>Bayar saat terima</small>
+                                <small>[CONTOH] Belum final</small>
                                 <span class="radio-check" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.2 4L19 7.5"></path></svg>
                                 </span>
@@ -909,7 +925,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4M8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2z"></path></svg>
                                 </span>
                                 <strong>QRIS</strong>
-                                <small>Scan &amp; bayar</small>
+                                <small>[CONTOH] Belum final</small>
                                 <span class="radio-check" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.2 4L19 7.5"></path></svg>
                                 </span>
@@ -922,7 +938,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path stroke-linecap="round" d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h5"></path></svg>
                                 </span>
                                 <strong>Bayar Gajian</strong>
-                                <small>Bayar tgl 6–7</small>
+                                <small>[CONTOH] Belum final</small>
                                 <span class="radio-check" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.2 4L19 7.5"></path></svg>
                                 </span>
@@ -935,7 +951,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5A2.5 2.5 0 016.5 5h11A2.5 2.5 0 0120 7.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5v-9zM4 9h16M8 14h3"></path><path stroke-linecap="round" d="M17.5 17.5l1.2 1.2 2.3-2.7"></path></svg>
                                 </span>
                                 <strong>PayLater</strong>
-                                <small id="paylater-method-subtitle">Bayar bertahap</small>
+                                <small id="paylater-method-subtitle">[CONTOH] Bayar bertahap</small>
                                 <span class="radio-check" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.2 4L19 7.5"></path></svg>
                                 </span>
@@ -955,7 +971,7 @@
                     <!-- QRIS Image Display (Inline) -->
                     <div id="qris-display" class="hidden bg-white rounded-xl p-4 transition-all duration-300 ease-in-out transform opacity-0 scale-95">
                         <div class="text-center space-y-3">
-                            <p class="text-xs font-bold text-gray-700">Scan QRIS untuk Pembayaran</p>
+                            <p class="text-xs font-bold text-gray-700">[CONTOH] QRIS belum final — jangan bayar sebelum konfirmasi via WhatsApp 0899-3370-200</p>
                             <div class="bg-gray-50 p-3 rounded-xl">
                                 <img src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp" alt="QRIS Paket Sembako" loading="lazy" decoding="async" class="mx-auto max-w-[200px] w-full" data-fallback-src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp">
                             </div>
@@ -1023,11 +1039,11 @@
                             <span id="payment-summary-subtotal" class="payment-summary-value text-sm font-bold text-gray-800">Rp 0</span>
                         </div>
                         <div class="payment-summary-row">
-                            <span class="payment-summary-label text-sm text-gray-600">Biaya Kemasan</span>
-                            <span id="payment-summary-packaging" class="payment-summary-value text-sm font-bold text-green-600">Gratis!</span>
+                            <span class="payment-summary-label text-sm text-gray-600">Biaya Kemasan [CONTOH]</span>
+                            <span id="payment-summary-packaging" class="payment-summary-value text-sm font-bold text-gray-800">[CONTOH] Belum final</span>
                         </div>
                         <div class="payment-summary-row">
-                            <span class="payment-summary-label text-sm text-gray-600">Ongkos Kirim</span>
+                            <span class="payment-summary-label text-sm text-gray-600">Ongkos Kirim [CONTOH]</span>
                             <span id="payment-summary-shipping" class="payment-summary-value text-sm font-bold text-gray-800">Rp 0</span>
                         </div>
                         <div class="payment-summary-row">
@@ -1036,7 +1052,7 @@
                         </div>
                         <div class="border-t border-gray-200 my-2"></div>
                         <div class="payment-summary-row payment-summary-total-row">
-                            <span class="payment-summary-label text-base font-bold text-gray-800">Total Pembayaran</span>
+                            <span class="payment-summary-label text-base font-bold text-gray-800">Total Sementara [CONTOH ongkir]</span>
                             <span id="payment-summary-total" class="payment-summary-value text-xl font-black text-green-700">Rp 0</span>
                         </div>
                     </div>
@@ -1783,6 +1799,7 @@
                 <!-- Metode Pembayaran -->
                 <div>
                     <h3 class="text-base font-bold text-white mb-4 uppercase">Metode Pembayaran</h3>
+                    <p class="text-xs text-amber-300 font-semibold mb-2">[CONTOH] Belum final — konfirmasi via WhatsApp 0899-3370-200</p>
                     <div class="flex justify-start">
                         <img 
                             src="https://ik.imagekit.io/gosembako/metode-pembayaran-paketsembako-gosembako.png?updatedAt=1768576556225" 
@@ -1799,6 +1816,7 @@
                 <!-- Layanan Pengiriman -->
                 <div>
                     <h3 class="text-base font-bold text-white mb-4 uppercase">Layanan Pengiriman</h3>
+                    <p class="text-xs text-amber-300 font-semibold mb-2">[CONTOH] Area antar &amp; ongkir belum final</p>
                     <div class="flex flex-wrap gap-3 items-center">
                         <img 
                             src="https://ik.imagekit.io/gosembako/pengiriman-gosembako.webp?updatedAt=1768578275481" 
@@ -1970,7 +1988,7 @@
             </div>
         </div>
     </div>
-    <script src="assets/js/script.js?v=20261124a"></script>
+    <script src="assets/js/script.js?v=20261215b"></script>
     <script src="assets/js/transaction-badge.js"></script>
 
     <script>

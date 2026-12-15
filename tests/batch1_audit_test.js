@@ -13,8 +13,8 @@ expect(index.includes("bindAll('[data-action=\"close-category\"]', () => closeCa
   "close-category handler bound");
 expect(index.includes('id="modal-qty" value="1" min="1" readonly aria-label="Jumlah produk"'),
   "modal-qty aria-label");
-expect(index.includes('id="customer-name" tabindex="-1" aria-label="Nama pelanggan"'),
-  "hidden customer-name not focusable, labelled");
+expect(index.includes('<label for="customer-name"') && index.includes('id="customer-name-error"'),
+  "customer-name visible, labelled, with error slot (batch2)");
 
 // Notifikasi/transaksi: Tailwind lokal, bukan CDN render-blocking; canonical;
 // tidak ada konten setelah </html>.
