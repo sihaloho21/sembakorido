@@ -413,7 +413,7 @@ const BlogListPage = {
         <a href="blog-detail.html?id=${encodeURIComponent(post.id)}" class="block group rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-white hover:shadow-xl transition-shadow duration-300">
             <div class="flex flex-col md:flex-row">
                 <div class="md:w-1/2 overflow-hidden">
-                    <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(post.title)}" class="w-full h-64 md:h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" onerror="this.src='${getPlaceholderImage(post.title)}'">
+                    <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(post.title)}" class="w-full h-64 md:h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" width="800" height="450" onerror="this.src='${getPlaceholderImage(post.title)}'">
                 </div>
                 <div class="md:w-1/2 p-6 md:p-8 flex flex-col justify-center">
                     <div class="flex flex-wrap gap-2 mb-3">
@@ -455,7 +455,7 @@ const BlogListPage = {
         return `
         <a href="blog-detail.html?id=${encodeURIComponent(post.id)}" class="block overflow-hidden flex-shrink-0" tabindex="-1" aria-hidden="true">
             <div class="overflow-hidden h-48 bg-gray-100">
-                <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(post.title)}" class="blog-card-img w-full h-full object-cover" loading="lazy" onerror="this.src='${getPlaceholderImage(post.title)}'">
+                <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(post.title)}" class="blog-card-img w-full h-full object-cover" loading="lazy" decoding="async" width="800" height="450" onerror="this.src='${getPlaceholderImage(post.title)}'">
             </div>
         </a>
         <div class="p-5 flex flex-col flex-1">
@@ -564,6 +564,12 @@ const BlogDetailPage = {
         if (ogTitle) ogTitle.content = title;
         if (ogDesc) ogDesc.content = post.meta_description || post.excerpt || title;
         if (ogImage && post.image_url) ogImage.content = post.image_url;
+        // Canonical/OG dinamis: satu URL per artikel (id+slug), bukan blog.html.
+        const canonicalUrl = `https://paketsembako.com/blog-detail.html?id=${encodeURIComponent(post.id || '')}&slug=${encodeURIComponent(post.slug || createSlug(title))}`;
+        const canonicalEl = document.getElementById('canonical-url');
+        const ogUrlEl = document.getElementById('og-url');
+        if (canonicalEl) canonicalEl.href = canonicalUrl;
+        if (ogUrlEl) ogUrlEl.content = canonicalUrl;
         if (pageTitle) pageTitle.textContent = `${title} – Paket Sembako`;
 
         // Breadcrumb
@@ -827,7 +833,7 @@ const BlogDetailPage = {
             return `
             <a href="blog-detail.html?id=${encodeURIComponent(post.id)}" class="blog-card block bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100">
                 <div class="overflow-hidden h-36">
-                    <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(post.title)}" class="blog-card-img w-full h-full object-cover" loading="lazy" onerror="this.src='${getPlaceholderImage(post.title)}'">
+                    <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(post.title)}" class="blog-card-img w-full h-full object-cover" loading="lazy" decoding="async" width="800" height="450" onerror="this.src='${getPlaceholderImage(post.title)}'">
                 </div>
                 <div class="p-4">
                     <h4 class="font-bold text-gray-800 text-sm mb-1 line-clamp-2 hover:text-green-700 transition">${escapeHtml(post.title)}</h4>

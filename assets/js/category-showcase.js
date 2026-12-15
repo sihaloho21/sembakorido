@@ -8,7 +8,7 @@
     const CATEGORY_MAX = 50;
     const CATEGORY_MIN = 1;
     const DEFAULT_BACKGROUND_COLOR = '#f0fdf4';
-    const DEFAULT_IMAGE_ALT = 'Promo kategori produk';
+    const DEFAULT_IMAGE_ALT = 'Kategori produk';
     let publicConfigPromise = null;
 
     function normalizeBackgroundColor(value) {
@@ -216,8 +216,8 @@
             const trackId = `category-showcase-track-${index}`;
             const cards = renderSharedCards(products);
             const image = entry.image_url
-                ? `<img class="category-showcase-promo__image" src="${escapeAttribute(entry.image_url)}" alt="${escapeAttribute(entry.image_alt)}" loading="lazy" data-fallback-src="assets/img/product-placeholder.svg">`
-                : `<div class="category-showcase-promo__empty" aria-label="Belum ada gambar promo"><span>Tambahkan gambar promo dari panel admin</span></div>`;
+                ? `<img class="category-showcase-promo__image" src="${escapeAttribute(entry.image_url)}" alt="${escapeAttribute(entry.image_alt)}" loading="lazy" decoding="async" width="800" height="600" data-fallback-src="assets/img/product-placeholder.svg">`
+                : `<div class="category-showcase-promo__empty" aria-hidden="true"><span>${escapeHtml(entry.category)}</span></div>`;
             return `<div class="category-showcase-row" data-category-showcase-section>
                 <div class="category-showcase-header">
                     <h2 id="${trackId}-title" class="category-showcase-title">${escapeHtml(entry.category)}</h2>
