@@ -113,3 +113,31 @@ Keputusan yang dibutuhkan: konfirmasi dari pemilik layanan fitur-sembako-gemini
 apakah upstream akan dihidupkan kembali (deployment Cloud Run diperbaiki) atau
 jalur `/api/products` resmi dipensiunkan. Sampai ada keputusan, jalur ini
 dipertahankan apa adanya sebagai opsi, bukan endpoint production.
+
+## Status 15 Desember 2026 — DIPENSIUNKAN atas keputusan RIDO
+
+RIDO meminta rekomendasi terbaik dan menyetujui pelaksanaannya. Rekomendasi:
+**pensiunkan**, karena tidak ada pemakai frontend, upstream Cloud Run mati
+total, katalog GAS-direct sehat (66 produk), dan menghidupkan kembali Cloud
+Run menambah biaya/kompleksitas tanpa manfaat bagi pengunjung.
+
+Yang dihapus pada pensiun ini (reversibel lewat riwayat git):
+
+- Netlify Function `netlify/functions/products.mjs` dan rewrite
+  `/api/products` di `netlify.toml` — path itu kini menjawab 404 biasa.
+- Klien mati `assets/js/public-catalog-api.js` (terverifikasi tidak dimuat
+  halaman mana pun) beserta helper `getPublicCatalogApi*` di
+  `assets/js/config.js`.
+- Proxy `/api/products` di `server.js` (Railway kini hanya rollback;
+  perilaku statis lain dipertahankan), termasuk host Cloud Run dari CSP
+  `connect-src` di `server.js` dan `netlify.toml`.
+- Tes proxy `tests/netlify_proxy_test.js` dan
+  `scripts/test-api-integration.mjs`; `tests/source_block_test.js` kini
+  menegaskan jalur ini tetap terhapus dan source tetap terblokir.
+
+Cara menghidupkan kembali bila suatu saat dibutuhkan: pulihkan file-file di
+atas dari commit sebelum pensiun (lihat `git log -- docs/PUBLIC_CATALOG_API_INTEGRATION.md`),
+tetapkan endpoint upstream resmi dari pemilik layanan fitur-sembako-gemini
+(jangan menebak path), deploy ulang layanan upstream, lalu smoke test
+`/api/products` sebelum frontend diarahkan ke sana. Bagian-bagian di atas
+dokumen ini dipertahankan sebagai catatan sejarah desainnya.

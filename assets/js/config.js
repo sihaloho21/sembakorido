@@ -22,9 +22,7 @@ const CONFIG = {
         STORE_CLOSED: 'sembako_store_closed',
         HOMEPAGE_MAINTENANCE: 'sembako_homepage_maintenance_enabled',
         MARGIN_ALERT: 'sembako_margin_alert',
-        BUNDLE_DISCOUNT: 'sembako_bundle_discount',
-        PUBLIC_CATALOG_API: 'sembako_public_catalog_api_url',
-        PUBLIC_CATALOG_API_PATH: 'sembako_public_catalog_api_path'
+        BUNDLE_DISCOUNT: 'sembako_bundle_discount'
     },
     
 
@@ -43,28 +41,6 @@ const CONFIG = {
         return this.DEFAULTS.MAIN_API;
     },
     
-    /**
-     * Mendapatkan URL API untuk halaman admin
-     * Priority: localStorage (manual) > default
-     * @returns {string} URL API
-     */
-    getPublicCatalogApiUrl() {
-        const configured = localStorage.getItem(this.STORAGE_KEYS.PUBLIC_CATALOG_API);
-        return configured || 'https://paket-sembako-online-943127658752.asia-southeast1.run.app';
-    },
-
-    setPublicCatalogApiUrl(url) {
-        if (url && url.trim()) {
-            localStorage.setItem(this.STORAGE_KEYS.PUBLIC_CATALOG_API, url.trim().replace(/\/$/, ''));
-            return true;
-        }
-        return false;
-    },
-
-    getPublicCatalogApiPath() {
-        return localStorage.getItem(this.STORAGE_KEYS.PUBLIC_CATALOG_API_PATH) || '/api/products';
-    },
-
     /**
      * Mendapatkan URL API untuk halaman admin
      * @returns {string} URL API
@@ -338,7 +314,6 @@ const CONFIG = {
         return {
             mainApi: this.getMainApiUrl(),
             adminApi: this.getAdminApiUrl(),
-            publicCatalogApi: this.getPublicCatalogApiUrl(),
             gajian: this.getGajianConfig(),
             reward: this.getRewardConfig(),
             paylater: this.getPaylaterConfig(),

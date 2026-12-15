@@ -8,11 +8,7 @@ const { pipeline } = require('stream');
 
 const ROOT_DIR = path.resolve(__dirname);
 const PORT = Number(process.env.PORT) || 8080;
-const FEATURE_API_BASE_URL = (process.env.FEATURE_SEMBAKO_API_URL || 'https://paket-sembako-online-943127658752.asia-southeast1.run.app').replace(/\/$/, '');
 const ONE_HOUR_SECONDS = 60 * 60;
-const CATALOG_PROXY_CACHE_SECONDS = 60;
-const CATALOG_PROXY_TIMEOUT_MS = 10000;
-let catalogProxyCache = null;
 const THIRTY_DAYS_SECONDS = 30 * 24 * 60 * 60;
 
 const SECURITY_HEADERS = {
@@ -25,7 +21,7 @@ const SECURITY_HEADERS = {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
         "img-src 'self' data: https://ik.imagekit.io https://i.ibb.co.com https://placehold.co https://via.placeholder.com",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://paket-sembako-online-943127658752.asia-southeast1.run.app https://nominatim.openstreetmap.org",
+        "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org",
         "frame-src 'self'",
         "form-action 'self' https://wa.me"
     ].join('; '),
@@ -196,24 +192,6 @@ function pipeWithCompression(res, source, encoding) {
     pipeline(source, res, () => undefined);
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = CATALOG_PROXY_TIMEOUT_MS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-        return await fetch(url, { ...options, signal: controller.signal });
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-function sendCatalogProxyError(res, statusCode, code, message) {
-    sendTextResponse(res, statusCode, JSON.stringify({
-        success: false,
-        error: code,
-        message
-    }), 'application/json; charset=UTF-8');
-}
-
 const server = http.createServer(async (req, res) => {
     Object.entries(SECURITY_HEADERS).forEach(([name, value]) => res.setHeader(name, value));
     if (!req.url) {
@@ -228,45 +206,6 @@ const server = http.createServer(async (req, res) => {
     }
 
     const parsedUrl = new URL(req.url, 'http://localhost');
-
-    // Same-origin server-to-server proxy. The browser calls this website only;
-    // this server calls the feature API privately, so browser CORS is unnecessary.
-    if (parsedUrl.pathname === '/api/products') {
-        try {
-            const query = parsedUrl.search || '';
-            const now = Date.now();
-            if (catalogProxyCache && catalogProxyCache.expiresAt > now && catalogProxyCache.query === query) {
-                sendTextResponse(res, 200, catalogProxyCache.body, 'application/json; charset=UTF-8');
-                return;
-            }
-
-            const upstream = await fetchWithTimeout(`${FEATURE_API_BASE_URL}/api/catalog/products${query}`, {
-                headers: { Accept: 'application/json' }
-            });
-            const body = await upstream.text();
-            if (!upstream.ok) {
-                sendCatalogProxyError(res, upstream.status, 'CATALOG_UPSTREAM_ERROR', 'Catalog upstream request failed');
-                return;
-            }
-
-            catalogProxyCache = {
-                query,
-                body,
-                expiresAt: now + CATALOG_PROXY_CACHE_SECONDS * 1000
-            };
-            sendTextResponse(res, 200, body, 'application/json; charset=UTF-8');
-        } catch (error) {
-            console.error('Catalog proxy error:', error);
-            const isTimeout = error && error.name === 'AbortError';
-            sendCatalogProxyError(
-                res,
-                502,
-                isTimeout ? 'CATALOG_UPSTREAM_TIMEOUT' : 'CATALOG_API_UNAVAILABLE',
-                isTimeout ? 'Catalog upstream request timed out' : 'Catalog API unavailable'
-            );
-        }
-        return;
-    }
 
     if (parsedUrl.pathname === '/admin') {
         const search = parsedUrl.search || '';
