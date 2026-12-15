@@ -2115,7 +2115,7 @@ function buildAdminOrderReceiptText(order, options) {
 
     const storeName = 'Paket Sembako';
     const storeUrl = 'paketsembako.com';
-    const storeAddressLines = ['Jalan Nambo, Kaserangan, Ciruas,', 'Kab. Serang, Banten'];
+    const storeAddressLines = ['Jl. Raya Ciruas, Kaserangan,', 'Kota Serang'];
     const storeWhatsapp = '085312846180';
 
     const orderId = String(order && (order.id || order.order_id) || '').trim();

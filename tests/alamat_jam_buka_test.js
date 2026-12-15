@@ -11,4 +11,9 @@ for (const f of ['index.html', 'faq.html', 'cara-belanja.html']) {
 }
 // Footer + modal Tentang di index: alamat muncul minimal 2 kali.
 assert.ok(read('index.html').split(ALAMAT).length - 1 >= 2, 'index alamat di footer dan Tentang');
+// Alamat lama Jl. Nambo tidak boleh muncul lagi di sumber (ambil di toko/struk).
+for (const f of ['index.html', 'assets/js/script.js', 'admin/js/admin-script.js']) {
+  assert.ok(!read(f).includes('Nambo'), `${f} tanpa alamat lama Nambo`);
+}
+assert.ok(read('assets/js/script.js').includes("const DEFAULT_PICKUP_ADDRESS = 'Jl. Raya Ciruas, Kaserangan, Kota Serang';"), 'alamat ambil di toko final');
 console.log('alamat_jam_buka_test: OK');
