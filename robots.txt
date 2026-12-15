@@ -2,5 +2,6 @@ User-agent: *
 Disallow: /admin/
 Disallow: /admin_katalog.html
 Disallow: /category-manager.html
+Disallow: /admin-produk.html
 
 Sitemap: https://paketsembako.com/sitemap.xml
