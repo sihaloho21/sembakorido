@@ -2384,7 +2384,7 @@ function renderProducts(products) {
         const optimizedImage = optimizeImageUrl(safeImage, 720, 405);
 
         const rewardPoints = calculateRewardPoints(p.harga, p.nama);
-        const rewardPointsBadge = rewardPoints >= 1 ? `<div class="product-card-points-badge bg-amber-300 text-amber-900 text-[9px] md:text-[10px] font-bold px-2 py-1 rounded-full shadow-sm flex items-center gap-1"><svg class="w-3 h-3 md:w-3 md:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>+${rewardPoints} poin</div>` : '';
+        const rewardPointsBadge = rewardPoints >= 1 ? `<div class="product-card-points-badge" role="img" aria-label="+${rewardPoints} poin rewards" title="+${rewardPoints} poin rewards"><svg class="w-3 h-3 md:w-3 md:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>+${rewardPoints}</div>` : '';
         
         // Parse wholesale pricing
         let grosirGridHtml = '';
@@ -2437,7 +2437,7 @@ function renderProducts(products) {
 	                    <div class="product-card-badges absolute z-10 flex flex-col items-start gap-1">
                         ${rewardPointsBadge}
                         ${hasGrosir ? `
-                        <div class="bg-green-600 text-white text-[9px] md:text-[10px] font-bold px-2 py-1 rounded-full shadow-sm flex items-center gap-1">
+                        <div class="product-card-grosir-badge">
                         <svg class="w-3 h-3 md:w-3 md:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7c.78.78.78 2.047 0 2.828l-7 7c-.78.78-2.047.78-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
                         Grosir
                         </div>
@@ -2445,20 +2445,19 @@ function renderProducts(products) {
                     </div>
 	                    <div class="lazy-image-wrapper bg-white relative" style="aspect-ratio: 4 / 3;">
                             <div class="skeleton skeleton-product-image"></div>
-                            ${!isHiddenProd ? `<button type="button" data-action="quick-view" data-product-id="${productId}" class="p2-quick-view-trigger" aria-label="Lihat cepat ${escapeHtml(p.nama)}" title="Lihat cepat"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.4-5 9.5-5 9.5 5 9.5 5-3.4 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>` : ''}
+                            ${!isHiddenProd ? `<button type="button" data-action="quick-view" data-product-id="${productId}" class="p2-quick-view-trigger" aria-label="Lihat cepat ${escapeHtml(p.nama)}" title="Lihat cepat"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.4-5 9.5-5 9.5 5 9.5 5-3.4 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>` : ''}
                             <img src="${optimizedImage}" alt="Foto produk ${escapeHtml(p.nama)}" ${imageActionAttrs} class="product-card-image w-full h-full object-contain object-center bg-white transition-opacity ${imageInteractiveClass}" loading="lazy" decoding="async" width="720" height="540" data-fallback-src="assets/img/product-placeholder.svg" onload="this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');" onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='1';this.src='assets/img/product-placeholder.svg';} this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');">
 	                </div>
                     <div class="product-card-info p-3 md:p-4">
                             <div class="mb-1 md:mb-2">
                                 <h4 class="product-card-name text-[13px] md:text-[15px] font-semibold text-gray-900 line-clamp-2 min-h-[36px] md:min-h-[42px] leading-snug">${escapeHtml(p.nama)}</h4>
                             </div>
-                    <p class="product-card-meta">${Number(p.stok) > 0 ? 'Stok ' + Number(p.stok) : 'Stok habis'}${p.kategori ? ' &middot; ' + escapeHtml(normalizeCategoryLabel(p.kategori)) : ''}</p>
                     <div class="product-card-footer"><div class="product-card-price-block flex flex-col">
                         <div class="product-card-price-row flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 md:gap-x-2">
                             <p class="product-card-sale-price text-[14px] font-bold leading-tight text-green-700 md:text-lg"><span class="price-currency">Rp</span><span class="price-amount">${p.harga.toLocaleString('id-ID')}</span></p>
                             ${hargaCoretHtml}
                         </div>
-                        ${unitPriceText(p) ? '<p class="product-card-unit">' + unitPriceText(p) + '</p>' : ''}
+                        <p class="product-card-unit">${Number(p.stok) > 0 ? 'Stok ' + Number(p.stok) : 'Stok habis'} &middot; ${unitPriceText(p) || 'per pcs'}${p.kategori ? ' &middot; ' + escapeHtml(normalizeCategoryLabel(p.kategori)) : ''}</p>
                         <!-- Bayar Gajian Section Hidden as requested -->
                         <div class="hidden bg-blue-50 p-2 md:p-3 rounded-lg mt-2">
                             <p class="text-[10px] text-blue-600 font-bold uppercase">Bayar Gajian</p>
