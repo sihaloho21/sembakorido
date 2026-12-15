@@ -82,3 +82,21 @@ body.is-searching #category-showcase,body.is-searching #p2-personalized-sections
 .p2-quick-view-trigger{top:.5rem;right:.5rem;width:44px;height:44px}
 .product-card-cart-slot--overlay{top:auto;bottom:.5rem;right:.5rem}
 @media (max-width:420px){.product-card-cart-slot--overlay{bottom:.35rem;right:.35rem}.p2-quick-view-trigger{top:.35rem;right:.35rem}}
+/* Kartu produk Desain B Bersih Premium (pilihan RIDO 2026-12-15, badge poin tetap) */
+.product-card--desain-b{border-radius:20px!important;box-shadow:0 6px 18px rgba(15,64,35,.10)!important;border:1px solid #eef2f0;display:flex;flex-direction:column;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease}
+.product-card--desain-b:hover{box-shadow:0 14px 30px rgba(15,64,35,.16)!important;transform:translateY(-3px)}
+.product-card--desain-b .lazy-image-wrapper{margin:8px 8px 0;border-radius:14px;overflow:hidden;flex:0 0 auto}
+.product-card--desain-b .product-card-badges{top:14px;left:14px}
+.product-card--desain-b .p2-quick-view-trigger{top:.5rem;right:.5rem;width:44px;height:44px}
+.product-card--desain-b .product-card-info{display:flex;flex:1 1 auto;flex-direction:column;min-width:0}
+.product-card--desain-b .product-card-name{font-weight:600;overflow-wrap:anywhere}
+.product-card--desain-b .product-card-meta{font-size:.72rem;font-weight:600;color:#4b5563;margin:.15rem 0 .45rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-card--desain-b .product-card-footer{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem}
+.product-card--desain-b .product-card-price-block{min-width:0}
+.product-card--desain-b .product-card-sale-price{color:#15803d;font-weight:800;white-space:nowrap}
+.product-card--desain-b .product-card-unit{font-size:.7rem;color:#4b5563}
+.product-card--desain-b .product-card-cart-slot{position:static;flex:0 0 auto}
+.product-card--desain-b .product-card-cart-add-button{background:#14532d!important;width:44px!important;height:44px!important;border-radius:999px!important;padding:0!important}
+.product-card--desain-b .product-card-cart-add-button:hover{background:#166534!important}
+.product-card--desain-b .product-card-cart-stepper{background:#14532d!important;min-height:44px}
+@media (max-width:420px){.product-card--desain-b{border-radius:18px!important}.product-card--desain-b .lazy-image-wrapper{margin:6px 6px 0;border-radius:12px}.product-card--desain-b .product-card-badges{top:11px;left:11px}}

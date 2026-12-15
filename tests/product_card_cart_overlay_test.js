@@ -16,26 +16,26 @@ const quickViewEnd = script.indexOf('\nfunction closeQuickView', quickViewStart)
 const quickView = script.slice(quickViewStart, quickViewEnd);
 
 const imageWrapperStart = renderer.indexOf('<div class="lazy-image-wrapper');
-const imageContentStart = renderer.indexOf('<div class="p-2 md:p-3">', imageWrapperStart);
-const overlaySlotStart = renderer.indexOf('class="product-card-cart-slot product-card-cart-slot--overlay"');
-const titleStart = renderer.indexOf('<h4 class="text-[11px]', imageContentStart);
+const imageContentStart = renderer.indexOf('<div class="product-card-info', imageWrapperStart);
+const overlaySlotStart = renderer.indexOf('class="product-card-cart-slot"');
+const titleStart = renderer.indexOf('<h4 class="product-card-name', imageContentStart);
 const rewardBadgePosition = renderer.indexOf('${rewardPointsBadge}');
 const priceRowStart = renderer.indexOf('product-card-price-row', titleStart);
 assert.ok(imageWrapperStart >= 0 && imageContentStart > imageWrapperStart, 'image wrapper and product content should exist');
-assert.ok(overlaySlotStart > imageWrapperStart && overlaySlotStart < imageContentStart, 'cart slot must be inside the image wrapper');
-assert.ok(rewardBadgePosition >= 0 && rewardBadgePosition < imageWrapperStart, 'reward points badge should return to the image upper-left overlay');
-assert.match(renderer, /absolute top-0 left-0 z-10 flex flex-col gap-1/, 'reward points badge wrapper should touch the card top and left edges');
-assert.match(renderer, /rounded-br-lg rounded-tl-lg md:rounded-tl-xl/, 'reward badge corner should align with the rounded card corner');
+assert.ok(overlaySlotStart > imageContentStart, 'Desain B: cart slot sits in the info footer, not over the photo');
+assert.ok(rewardBadgePosition >= 0 && rewardBadgePosition < imageWrapperStart, 'Desain B: reward points badge stays upper-left, clear of eye and plus');
+assert.match(renderer, /product-card-badges absolute z-10 flex flex-col items-start gap-1/, 'Desain B: badge wrapper inset with the photo');
+assert.match(renderer, /product-card-points-badge[^`]*rounded-full/, 'Desain B: points badge is a neat pill and remains on the card');
 assert.ok(titleStart > imageContentStart && priceRowStart > titleStart, 'product title should remain above the price');
 assert.doesNotMatch(renderer.slice(imageWrapperStart, imageContentStart), /rewardPointsBadge/, 'reward badge should not be duplicated in the image content');
-assert.match(renderer, /product-card-stock/, 'homepage product cards display stock (UI/UX batch 2026-12-15)');
+assert.match(renderer, /product-card-meta[\s\S]*?Stok/, 'Desain B: stock and category meta under the name');
 assert.doesNotMatch(quickView, /p2-stock-indicator|stock\.text|stock\.detail|getP2StockLabel/, 'homepage quick view should not display stock availability status');
 assert.equal((renderer.match(/data-product-cart-slot/g) || []).length, 1, 'the shared renderer should emit one cart slot only');
-assert.match(renderer, /!isHiddenProd\s*&&\s*!hasVariations[\s\S]*?product-card-cart-slot--overlay/, 'only available simple products should render the overlay slot');
+assert.match(renderer, /!isHiddenProd\s*&&\s*!hasVariations[\s\S]*?product-card-cart-slot/, 'only available simple products should render the cart slot');
 assert.match(renderer, /!isHiddenProd\s*&&\s*hasVariations[\s\S]*?aria-label="Lihat Pilihan"/, 'variation products should retain the existing choice action');
 assert.match(renderer, /const imageActionAttrs = isHiddenProd \? '' : `data-action="show-detail"/, 'the image should retain its detail action');
 assert.match(renderer, /data-cart-mode="\$\{inlineCartState\.mode\}" data-cart-qty="\$\{inlineCartState\.quantity\}"/, 'slot state attributes must remain available to cart synchronization');
-assert.doesNotMatch(renderer, /product-card-cart-slot[^\n]*\n[^`]*flex items-center justify-end/, 'the cart slot should not remain in the lower action row');
+assert.match(renderer, /product-card-footer[\s\S]*?product-card-cart-slot/, 'Desain B: plus sits bottom-right of the info area');
 
 assert.match(script, /querySelectorAll\('\[data-product-cart-slot\]'\)/, 'cart synchronization must continue to find every slot');
 assert.match(script, /case 'add-to-cart':[\s\S]*?case 'update-product-card-qty'/, 'delegated cart actions must remain handled by the product grid');
@@ -48,7 +48,10 @@ assert.match(css, /\.product-card-cart-slot--overlay\s*\{[^}]*bottom:\s*\.5rem;[
 assert.doesNotMatch(css, /\.product-card-cart-slot--overlay\s*\{[^}]*top:/s, 'cart overlay must not return to the top corner occupied by the eye');
 assert.match(p0Css, /#product-grid \.product-card-cart-slot--overlay\s*\{[^}]*bottom:[^}]*top:\s*auto;/s, 'catalog grid cart overlay stays bottom-right');
 assert.match(uiuxCss, /\.p2-quick-view-trigger\{top:\.5rem;right:\.5rem;width:44px;height:44px\}/, 'quick-view eye stays top-right with a 44px target');
-assert.match(uiuxCss, /\.product-card-cart-slot--overlay\{top:auto;bottom:\.5rem;right:\.5rem\}/, 'last-loaded guard keeps cart bottom-right');
+assert.match(uiuxCss, /\.product-card--desain-b\{border-radius:20px!important/, 'Desain B: 20px rounded card');
+assert.match(uiuxCss, /\.product-card--desain-b \.lazy-image-wrapper\{margin:8px 8px 0;border-radius:14px/, 'Desain B: inset rounded photo');
+assert.match(uiuxCss, /\.product-card--desain-b \.product-card-cart-add-button\{background:#14532d!important;width:44px!important;height:44px!important/, 'Desain B: dark green 44px plus circle');
+assert.match(uiuxCss, /\.product-card--desain-b \.product-card-badges\{top:14px;left:14px\}/, 'Desain B: points badge inset upper-left');
 assert.match(renderer, /data-action="quick-view"[^>]*class="p2-quick-view-trigger"/, 'eye button keeps quick-view action');
 assert.match(css, /z-index:\s*20/, 'overlay should appear above image and non-interactive badges');
 assert.match(css, /@media\s*\(max-width:\s*420px\)/, 'stepper sizing should adapt for narrow phones');
