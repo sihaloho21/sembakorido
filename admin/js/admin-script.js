@@ -237,6 +237,9 @@ async function toggleStoreStatus() {
     const toggle = document.getElementById('store-closed-toggle');
     if (!toggle || toggle.disabled) return;
     const isClosed = !toggle.checked;
+    const confirmMsg = isClosed ? 'Tutup toko sekarang? Pelanggan tidak bisa memesan.' : 'Buka toko sekarang? Pelanggan bisa memesan.';
+    const ok = window.AdminDialog ? await AdminDialog.ask(confirmMsg) : window.confirm(confirmMsg);
+    if (!ok) { toggle.checked = !isClosed; return; }
     toggle.disabled = true;
     try {
         const result = await GASActions.upsertSetting('store_closed', isClosed ? 'true' : 'false');

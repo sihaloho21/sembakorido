@@ -341,6 +341,18 @@ function getProductCardCartControlState(product) {
     };
 }
 
+
+function unitPriceText(p) {
+    const name = String((p && p.nama) || '').toLowerCase().replace(',', '.');
+    const price = Number(p && p.harga);
+    if (!price) return '';
+    let m = name.match(/(\d+(?:\.\d+)?)\s*(l|liter)\b/);
+    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp ' + Math.round(price / v).toLocaleString('id-ID') + '/L'; }
+    m = name.match(/(\d+(?:\.\d+)?)\s*kg\b/);
+    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp ' + Math.round(price / v).toLocaleString('id-ID') + '/kg'; }
+    return '';
+}
+
 function renderProductCardCartControl(product) {
     const state = getProductCardCartControlState(product);
     const { productId, quantity, maxStock, mode } = state;
@@ -361,7 +373,7 @@ function renderProductCardCartControl(product) {
     }
 
     return `
-        <button type="button" data-action="add-to-cart" data-product-id="${productId}" data-cart-state="idle" ${isDisabled ? 'disabled' : ''} class="product-card-cart-control product-card-cart-add-button flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white shadow-md hover:bg-green-700 transition active:scale-95 disabled:bg-gray-300 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-700" aria-label="Tambah ke Keranjang" title="Tambah ke keranjang">
+        <button type="button" data-action="add-to-cart" data-product-id="${productId}" data-cart-state="idle" ${isDisabled ? 'disabled' : ''} class="product-card-cart-control product-card-cart-add-button flex h-11 items-center justify-center rounded-full bg-green-600 text-white shadow-md hover:bg-green-700 transition active:scale-95 disabled:bg-gray-300 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-700" aria-label="Tambah ke Keranjang" title="Tambah ke keranjang"><span aria-hidden="true">+ Keranjang</span>
             <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
         </button>
     `;
@@ -2368,7 +2380,7 @@ function renderProducts(products) {
         const optimizedImage = optimizeImageUrl(safeImage, 720, 405);
 
         const rewardPoints = calculateRewardPoints(p.harga, p.nama);
-        const rewardPointsBadge = `<div class="bg-amber-300 text-amber-900 text-[8px] md:text-[10px] font-bold px-1 py-1 md:px-2 md:py-1 rounded-br-lg rounded-tl-lg md:rounded-tl-xl shadow-sm flex items-center gap-1 md:gap-1"><svg class="w-3 h-3 md:w-3 md:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>+${rewardPoints}</div>`;
+        const rewardPointsBadge = `<div class="bg-amber-300 text-amber-900 text-[8px] md:text-[10px] font-bold px-1 py-1 md:px-2 md:py-1 rounded-br-lg rounded-tl-lg md:rounded-tl-xl shadow-sm flex items-center gap-1 md:gap-1"><svg class="w-3 h-3 md:w-3 md:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>+${rewardPoints} poin</div>`;
         
         // Parse wholesale pricing
         let grosirGridHtml = '';
@@ -2446,6 +2458,7 @@ function renderProducts(products) {
                             <p class="product-card-sale-price text-[14px] font-bold leading-tight text-green-700 md:text-lg"><span class="price-currency">Rp</span><span class="price-amount">${p.harga.toLocaleString('id-ID')}</span></p>
                             ${hargaCoretHtml}
                         </div>
+                        <p class="product-card-stock">${Number(p.stok) > 0 ? 'Stok ' + Number(p.stok) : 'Stok habis'}${unitPriceText(p) ? ' &middot; <span class="product-card-unit">' + unitPriceText(p) + '</span>' : ''}</p>
                         <!-- Bayar Gajian Section Hidden as requested -->
                         <div class="hidden bg-blue-50 p-2 md:p-3 rounded-lg mt-2">
                             <p class="text-[10px] text-blue-600 font-bold uppercase">Bayar Gajian</p>
@@ -3220,7 +3233,7 @@ function buildReceiptText(receipt, options) {
     }
 
     lines.push(dash);
-    lines.push(...receiptWrapText(`Total QTY : ${totalQty}`, lineWidth));
+    lines.push(...receiptWrapText(`Total Jumlah : ${totalQty}`, lineWidth));
     lines.push('');
 
     lines.push(...receiptWrapText(`TOTAL Rp ${formatReceiptIdr(total)}`, lineWidth));

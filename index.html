@@ -59,6 +59,7 @@
     <link rel="stylesheet" href="assets/css/homepage-priority-p2.min.css?v=20261115a">
     <link rel="stylesheet" href="assets/css/homepage-priority-p3.min.css?v=20261108a">
     <link rel="stylesheet" href="assets/css/homepage-priority-p4.min.css?v=20261215e">
+    <link rel="stylesheet" href="assets/css/uiux-20261215.min.css?v=20261215f">
 </head>
 <body class="bg-gray-50">
     <main id="homepage-maintenance-screen" class="homepage-maintenance-screen" hidden aria-hidden="true" aria-labelledby="homepage-maintenance-title">
@@ -299,6 +300,31 @@
     <!-- Katalog Section -->
     <section id="katalog" class="pt-0 pb-16">
         <div class="container mx-auto px-4">
+            <section class="uiux-hero" aria-labelledby="uiux-hero-title">
+                <p class="uiux-eyebrow">Paket Sembako &middot; Kebutuhan Harian Keluarga</p>
+                <h2 id="uiux-hero-title">Belanja sembako lebih ringkas: pilih paket atau satuan, pesan lewat WhatsApp.</h2>
+                <p>Harga dan stok katalog tampil apa adanya. Paket contoh di bawah belum dijual sampai isi dan harga final ditetapkan toko.</p>
+                <div class="uiux-hero-actions">
+                    <a class="uiux-btn uiux-btn-primary" href="#paket-contoh">Lihat Paket</a>
+                    <a class="uiux-btn uiux-btn-secondary" href="#katalog-produk">Belanja Satuan</a>
+                </div>
+            </section>
+            <div class="uiux-trust" aria-label="Informasi toko">
+                <span id="uiux-store-status">Status toko: cek katalog untuk ketersediaan</span>
+                <a href="https://wa.me/628993370200" target="_blank" rel="noopener noreferrer">WhatsApp 0899-3370-200</a>
+                <span>COD [CONTOH] belum final</span>
+                <span>Checkout tamu tersedia</span>
+            </div>
+            <p class="uiux-notice" role="note">[CONTOH] Area antar, ongkir, metode pembayaran, dan isi/harga paket masih contoh dan belum final. Konfirmasi dulu via WhatsApp 0899-3370-200 sebelum membayar.</p>
+            <section id="paket-contoh" class="uiux-packages" aria-labelledby="paket-contoh-title">
+                <h2 id="paket-contoh-title">Paket Sembako [CONTOH]</h2>
+                <p>Contoh susunan paket untuk gambaran. Stok 0, belum dijual, dan tidak bisa masuk keranjang.</p>
+                <div class="uiux-package-grid">
+                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Hemat Keluarga</h3><ul><li>Beras premium 5kg &times;1</li><li>Minyak goreng 2L &times;1</li><li>Susu UHT cokelat 250ml &times;1</li><li>Indomie Kaldu Ayam 65g &times;6</li></ul><p class="uiux-package-price">Rp 150.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
+                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Bulanan Lengkap</h3><ul><li>Beras premium 5kg &times;2</li><li>Minyak goreng 2L &times;2</li><li>Susu UHT cokelat 250ml &times;2</li><li>Indomie Kaldu Ayam 65g &times;12</li></ul><p class="uiux-package-price">Rp 300.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
+                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Parsel Sembako</h3><ul><li>Beras premium 5kg &times;1</li><li>Minyak goreng 2L &times;1</li><li>Susu UHT cokelat 250ml &times;3</li><li>Indomie Kaldu Ayam 65g &times;16</li></ul><p class="uiux-package-price">Rp 200.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
+                </div>
+            </section>
             <!-- Promotional Banner Carousel -->
             <div id="promo-banner-carousel-container" class="mb-8" aria-live="polite">
                 <div class="promo-banner-wrapper promo-banner-critical-fallback" data-promo-fallback data-critical-banner>
@@ -343,6 +369,7 @@
                     </div>
 
                 </section>
+                <div class="uiux-search-chips" aria-label="Pencarian populer"><span>Populer:</span><button type="button" data-uiux-search="beras">Beras</button><button type="button" data-uiux-search="minyak goreng">Minyak goreng</button><button type="button" data-uiux-search="indomie">Indomie</button><button type="button" data-uiux-search="susu">Susu</button></div>
 
                 <!-- Mobile category overflow bottom sheet -->
                 <div id="category-sheet" class="category-sheet hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="category-sheet-title" tabindex="-1">
@@ -397,7 +424,7 @@
                     <a href="https://wa.me/628993370200" target="_blank" rel="noopener noreferrer" style="padding:0.65rem 1.25rem;border-radius:0.75rem;border:1px solid #16a34a;color:#15803d;font-size:0.875rem;font-weight:700;text-decoration:none;">Tanya via WhatsApp</a>
                 </div>
             </section>
-            <div class="catalog-results-heading" aria-labelledby="catalog-results-title">
+            <div class="catalog-results-heading" id="katalog-produk" aria-labelledby="catalog-results-title">
                 <div>
                     <p class="catalog-results-eyebrow">PILIHAN HARIAN</p>
                     <h2 id="catalog-results-title">Katalog Produk</h2>
@@ -906,6 +933,7 @@
                         <span id="order-summary-title-text">Ringkasan Pesanan</span>
                     </h4>
                     <div class="bg-green-50 rounded-2xl p-4 cursor-pointer hover:bg-green-100 transition-colors" data-action="toggle-order-detail">
+                        <div id="order-summary-lines" aria-label="Rincian item pesanan"></div>
                         <div id="order-summary-photos" class="flex flex-wrap gap-2 mb-3">
                             <!-- Product photos will be rendered here -->
                         </div>
@@ -979,6 +1007,7 @@
                             </span>
                         </label>
                     </fieldset>
+                    <p class="credit-note">[CONTOH] Bayar Gajian dan PayLater adalah fasilitas kredit khusus akun terdaftar yang memenuhi syarat; biaya/tempo final belum ditetapkan dan akan dikonfirmasi toko. Tamu tidak dapat memilih kredit.</p>
                     <p id="payment-method-error" class="hidden text-[10px] font-semibold text-red-600" aria-live="polite"></p>
                     
                     <!-- Payment Method Info Text (Dynamic) -->
@@ -1084,6 +1113,7 @@
                     <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.72.937 3.659 1.432 5.631 1.433h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Kirim Pesanan ke WhatsApp
                 </button>
+                <p id="checkout-cta-reason" aria-live="polite"></p>
                 <p>Pesanan dibuat saat tombol diklik, lalu WhatsApp terbuka untuk konfirmasi.</p>
             </footer>
         </div>
@@ -1764,7 +1794,10 @@
                     <ul class="space-y-2">
                         <li><a href="faq.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Pertanyaan Umum</a></li>
                         <li><a href="cara-belanja.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Cara Belanja</a></li>
-                        <li><button type="button" class="text-gray-300 hover:text-green-400 text-sm transition-colors text-left cursor-not-allowed opacity-70" aria-disabled="true" disabled>Lacak Pesanan</button></li>
+                        <li><a href="transaksi.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Lacak Pesanan</a></li>
+                        <li><a href="/#katalog" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Katalog: Mie</a></li>
+                        <li><a href="/#katalog" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Katalog: Beras</a></li>
+                        <li><a href="/#katalog" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Katalog: Kebutuhan Dapur</a></li>
                         <li><a href="returns.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Kebijakan Pengembalian</a></li>
                     </ul>
                 </div>
@@ -1837,7 +1870,7 @@
 
             <!-- Bottom Bar -->
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                <p class="text-gray-400 text-sm text-center md:text-left">&copy; 2026 <span class="text-green-400 font-semibold">Paket Sembako</span> - Paket Sembako. Semua Hak Dilindungi.</p>
+                <p class="text-gray-400 text-sm text-center md:text-left">&copy; 2026 <span class="text-green-400 font-semibold">Paket Sembako</span>. Semua hak dilindungi.</p>
                 <div class="flex gap-3">
                     <a href="https://wa.me/628993370200" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-10 h-10 bg-gray-800 hover:bg-gray-700 rounded-lg flex items-center justify-center text-gray-300 hover:text-green-400 transition-all duration-300">
                         <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -1973,8 +2006,9 @@
             </div>
         </div>
     </div>
-    <script src="assets/js/script.min.js?v=20261215e"></script>
+    <script src="assets/js/script.min.js?v=20261215f"></script>
     <script src="assets/js/transaction-badge.min.js?v=20261215d"></script>
+    <script src="assets/js/uiux-20261215.min.js?v=20261215f" defer></script>
 
     <script>
         (function () {

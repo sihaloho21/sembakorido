@@ -26,7 +26,7 @@ assert.match(renderer, /absolute top-0 left-0 z-10 flex flex-col gap-1/, 'reward
 assert.match(renderer, /rounded-br-lg rounded-tl-lg md:rounded-tl-xl/, 'reward badge corner should align with the rounded card corner');
 assert.ok(titleStart > imageContentStart && priceRowStart > titleStart, 'product title should remain above the price');
 assert.doesNotMatch(renderer.slice(imageWrapperStart, imageContentStart), /rewardPointsBadge/, 'reward badge should not be duplicated in the image content');
-assert.doesNotMatch(renderer, /stokLabel|product-card-stock-badge|Stok tersedia|Stok habis|Tidak Tersedia/, 'homepage product cards should not display stock availability status');
+assert.match(renderer, /product-card-stock/, 'homepage product cards display stock (UI/UX batch 2026-12-15)');
 assert.doesNotMatch(quickView, /p2-stock-indicator|stock\.text|stock\.detail|getP2StockLabel/, 'homepage quick view should not display stock availability status');
 assert.equal((renderer.match(/data-product-cart-slot/g) || []).length, 1, 'the shared renderer should emit one cart slot only');
 assert.match(renderer, /!isHiddenProd\s*&&\s*!hasVariations[\s\S]*?product-card-cart-slot--overlay/, 'only available simple products should render the overlay slot');
