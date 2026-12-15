@@ -4334,7 +4334,10 @@ function openEditAddressForm(index) {
     }
 }
 
-let addressIndexToDelete = null;
+// var (bukan let): script.js dan akun.js digabung dalam satu scope oleh
+// bundle akun (scripts/bundle-akun.js), jadi deklarasi ini harus satu
+// binding bersama yang boleh dideklarasikan ulang.
+var addressIndexToDelete = null;
 function confirmDeleteAddress(index) {
     addressIndexToDelete = index;
     const modal = document.getElementById('delete-address-confirm-modal');

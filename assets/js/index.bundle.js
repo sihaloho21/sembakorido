@@ -54,22 +54,31 @@ var escapeHtml=window.FrontendSanitize&&window.FrontendSanitize.escapeHtml||(t=>
         return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : DEFAULT_BACKGROUND_COLOR;
     }
 
-    function getContrastTextColor(hex) {
-        const toLuminance = (color) => {
-            const channels = color.slice(1).match(/.{2}/g).map((channel) => parseInt(channel, 16) / 255);
-            const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-        };
-        const backgroundLuminance = toLuminance(normalizeBackgroundColor(hex));
-        const darkTextLuminance = toLuminance('#1f2937');
-        const contrast = (first, second) => (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
-        return contrast(backgroundLuminance, darkTextLuminance) >= contrast(backgroundLuminance, 1) ? '#1f2937' : '#ffffff';
-    }
-
     function normalizeCategory(value) {
         return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
     }
 
+    function slugifyCategory(value) {
+        const raw = value && typeof value === 'object' ? value.name : value;
+        return normalizeCategory(raw).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\s-]/g, '').trim().replace(/[-\s]+/g, '-');
+    }
+    function buildCategoryPageUrl(category) {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.hash = '';
+        const categoryName = normalizeCategory(category && typeof category === 'object' ? category.name : category);
+        const categorySlug = slugifyCategory(categoryName);
+        url.searchParams.set('view', 'category');
+        url.searchParams.set('category', categorySlug);
+        if (category && typeof category === 'object' && category.id && !String(category.id).startsWith('legacy:')) url.searchParams.set('category_id', category.id);
+        const catalogNames = [
+            ...(Array.isArray(window.categoryShowcaseCategories) ? window.categoryShowcaseCategories.map((item) => normalizeCategory(item && item.name ? item.name : item)) : []),
+            ...(Array.isArray(window.categoryShowcaseProducts) ? window.categoryShowcaseProducts.map((product) => normalizeCategory(product && (product.category || product.kategori))) : [])
+        ].filter(Boolean);
+        const collision = catalogNames.some((candidate) => candidate.toLocaleLowerCase('id') !== categoryName.toLocaleLowerCase('id') && slugifyCategory(candidate) === categorySlug);
+        if (collision) url.searchParams.set('category_name', categoryName);
+        return `${url.pathname}${url.search}`;
+    }
     function normalizeImageUrl(value) {
         const url = String(value == null ? '' : value).trim();
         return /^(https?:\/\/)/i.test(url) ? url : '';
@@ -98,6 +107,7 @@ var escapeHtml=window.FrontendSanitize&&window.FrontendSanitize.escapeHtml||(t=>
             if (!Number.isInteger(maxProducts) || maxProducts < CATEGORY_MIN || maxProducts > CATEGORY_MAX) return null;
             return {
                 category,
+                ...(entry.category_id ? { category_id: String(entry.category_id).trim() } : {}),
                 enabled: entry.enabled === true || String(entry.enabled).toLowerCase() === 'true',
                 sort_order: sortOrder,
                 max_products: maxProducts,
@@ -145,7 +155,11 @@ var escapeHtml=window.FrontendSanitize&&window.FrontendSanitize.escapeHtml||(t=>
         const status = normalizeCategory(product.status).toLocaleLowerCase('id').replace(/[_-]+/g, ' ');
         if (['sembunyikan', 'disembunyikan', 'hidden', 'off', 'tidak tersedia', 'tidak tersedia saat ini', 'unavailable', 'not available', 'out of stock', 'habis', 'stok habis'].includes(status)) return false;
         const stock = Number(product.stok);
-        return Number.isFinite(stock) && stock > 0;
+        if (Number.isFinite(stock) && stock > 0) return true;
+        return Array.isArray(product.variations) && product.variations.some((variation) => {
+            const variationStock = Number(variation && variation.stok);
+            return Number.isFinite(variationStock) && variationStock > 0;
+        });
     }
 
     function filterAvailableProducts(products) {
@@ -168,14 +182,19 @@ var escapeHtml=window.FrontendSanitize&&window.FrontendSanitize.escapeHtml||(t=>
     }
 
     function getCategoryProducts(category, limit) {
-        const target = normalizeCategory(category).toLocaleLowerCase('id');
-        const categoryProducts = (Array.isArray(window.categoryShowcaseProducts) ? window.categoryShowcaseProducts : []).filter((product) => {
-            const productCategory = normalizeCategory(product.category || product.kategori).toLocaleLowerCase('id');
-            return productCategory === target;
+        const products = Array.isArray(window.categoryShowcaseProducts) ? window.categoryShowcaseProducts : [];
+        const target = normalizeCategory(category && category.name ? category.name : category).toLocaleLowerCase('id');
+        const categoryId = normalizeCategory(category && typeof category === 'object' ? category.id : '');
+        const categoryRecord = categoryId && Array.isArray(window.categoryShowcaseCategories)
+            ? window.categoryShowcaseCategories.find((item) => normalizeCategory(item && item.id) === categoryId)
+            : null;
+        const categoryProducts = products.filter((product) => {
+            const productCategoryId = normalizeCategory(product && (product.kategori_id || product.category_id || product.categoryId));
+            if (categoryRecord && productCategoryId) return productCategoryId === categoryId;
+            return normalizeCategory(product && (product.category || product.kategori)).toLocaleLowerCase('id') === target;
         });
         return sortProductsByAvailability(filterAvailableProducts(categoryProducts)).slice(0, limit);
     }
-
     function renderSharedCards(products) {
         const grid = document.getElementById('product-grid');
         if (!grid || typeof window.renderProducts !== 'function') return '';
@@ -218,33 +237,42 @@ var escapeHtml=window.FrontendSanitize&&window.FrontendSanitize.escapeHtml||(t=>
     function render(config) {
         const host = document.getElementById('category-showcase');
         if (!host) return;
+        if (new URLSearchParams(window.location.search || '').get('view') === 'category') {
+            host.innerHTML = '';
+            host.classList.add('hidden');
+            return;
+        }
         const safeConfig = normalizeConfig(config);
-        host.style.setProperty('--category-showcase-background', safeConfig.background_color);
-        host.style.setProperty('--category-showcase-heading', getContrastTextColor(safeConfig.background_color));
         host.innerHTML = '';
         if (!safeConfig.enabled) { host.classList.add('hidden'); return; }
         const sections = safeConfig.categories.map((entry, index) => {
-            const products = getCategoryProducts(entry.category, entry.max_products);
+            const categoryRecord = Array.isArray(window.categoryShowcaseCategories)
+                ? window.categoryShowcaseCategories.find((item) => (entry.category_id && item.id === entry.category_id) || normalizeCategory(item.name).toLocaleLowerCase('id') === entry.category.toLocaleLowerCase('id')) || entry.category
+                : entry.category;
+            const products = getCategoryProducts(categoryRecord || entry.category, entry.max_products);
             if (!entry.enabled || products.length === 0) return '';
             const trackId = `category-showcase-track-${index}`;
             const cards = renderSharedCards(products);
             const image = entry.image_url
                 ? `<img class="category-showcase-promo__image" src="${escapeAttribute(entry.image_url)}" alt="${escapeAttribute(entry.image_alt)}" loading="lazy" data-fallback-src="assets/img/product-placeholder.svg">`
                 : `<div class="category-showcase-promo__empty" aria-label="Belum ada gambar promo"><span>Tambahkan gambar promo dari panel admin</span></div>`;
-            return `<section class="category-showcase-section" style="--category-showcase-row-color:${escapeAttribute(entry.theme_color)}" data-category-showcase-section data-category="${escapeHtml(entry.category)}" aria-labelledby="${trackId}-title">
+            return `<div class="category-showcase-row" data-category-showcase-section>
                 <div class="category-showcase-header">
-                    <span class="category-showcase-title-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13L4 9Z"/><path d="m8 9 2-5m6 5-2-5M8 13v3m4-3v3m4-3v3"/></svg>
-                    </span>
                     <h2 id="${trackId}-title" class="category-showcase-title">${escapeHtml(entry.category)}</h2>
+                    <a class="category-showcase-view-all" href="${escapeAttribute(buildCategoryPageUrl(categoryRecord || entry.category))}" aria-label="Lihat semua produk dalam kategori ${escapeAttribute(entry.category)}">
+                        <span>Lihat Semua</span>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg>
+                    </a>
                 </div>
-                <div class="category-showcase-viewport">
+                <section class="category-showcase-section" style="--category-showcase-row-color:${escapeAttribute(entry.theme_color)}" data-category="${escapeHtml(entry.category)}" aria-labelledby="${trackId}-title">
+                    <div class="category-showcase-viewport">
                     <aside class="category-showcase-promo">${image}</aside>
                     <button type="button" class="category-showcase-scroll category-showcase-scroll--left" data-showcase-scroll="left" data-track-id="${trackId}" aria-label="Geser ${escapeAttribute(entry.category)} ke kiri">‹</button>
                     <div id="${trackId}" class="category-showcase-track" role="region" aria-labelledby="${trackId}-title" tabindex="0">${cards}</div>
                     <button type="button" class="category-showcase-scroll category-showcase-scroll--right" data-showcase-scroll="right" data-track-id="${trackId}" aria-label="Geser ${escapeAttribute(entry.category)} ke kanan">›</button>
-                </div>
-            </section>`;
+                    </div>
+                </section>
+            </div>`;
         }).filter(Boolean).join('');
         host.innerHTML = sections;
         host.classList.toggle('hidden', !sections);
@@ -273,7 +301,7 @@ var escapeHtml=window.FrontendSanitize&&window.FrontendSanitize.escapeHtml||(t=>
         if (action === 'update-product-card-qty' && typeof window.updateProductCardQty === 'function') window.updateProductCardQty(id, parseInt(trigger.getAttribute('data-delta'), 10));
     }
 
-    window.CategoryShowcase = { CONFIG_KEY, normalizeConfig, normalizeBackgroundColor, normalizeImageUrl, getContrastTextColor, loadPublicConfig, render, renderSharedCards, isProductAvailable, filterAvailableProducts, sortProductsByAvailability };
+    window.CategoryShowcase = { CONFIG_KEY, normalizeConfig, normalizeBackgroundColor, normalizeImageUrl, slugifyCategory, buildCategoryPageUrl, loadPublicConfig, render, renderSharedCards, isProductAvailable, filterAvailableProducts, sortProductsByAvailability };
     document.addEventListener('DOMContentLoaded', () => {
         const host = document.getElementById('category-showcase');
         if (!host) return;
@@ -654,7 +682,7 @@ Kab. Serang, Banten`).trim().split(/\r?\n/).map(E=>String(E||"").trim()).filter(
                     </button>
                 </div>
             </div>
-        `}).join("")}function selectAddress(e){const t=getStoredAddresses();t[e]&&(localStorage.setItem("selected_address_index",e),localStorage.setItem("cart_recipient_name",t[e].name),localStorage.setItem("cart_delivery_address",t[e].detail),localStorage.setItem("cart_address_note",t[e].note||""),populateCartShippingInfo(),closeLocationPickerModal())}function openAddressFormModal(){const e=getStoredAddresses(),t=parseInt(document.getElementById("address-index").value,10);if(t===-1&&e.length>=3){showToast("Maksimal 3 alamat tersimpan. Silakan edit atau hapus alamat yang ada.");return}const n=document.getElementById("address-form-modal"),a=document.getElementById("address-form");if(n&&a){if(t===-1){a.reset(),document.getElementById("address-form-title").textContent="Tambah Alamat Baru";const i=getStoredLoggedInUser();if(i){const r=i.name||i.full_name||i.fullname||i.nama||"";r&&(document.getElementById("addr-name").value=r)}}n.classList.remove("hidden"),document.body.classList.add("modal-active"),n.dataset.backdropInit||(n.addEventListener("click",i=>{i.target===n&&closeAddressFormModal()}),n.dataset.backdropInit="true")}}function openEditAddressForm(e){const n=getStoredAddresses()[e];if(!n)return;const a=document.getElementById("address-form-modal");a&&(document.getElementById("addr-label").value=n.label,document.getElementById("addr-name").value=n.name,document.getElementById("addr-detail").value=n.detail,document.getElementById("addr-note").value=n.note||"",document.getElementById("address-index").value=e,document.getElementById("address-form-title").textContent="Edit Alamat",a.classList.remove("hidden"))}let addressIndexToDelete=null;function confirmDeleteAddress(e){addressIndexToDelete=e;const t=document.getElementById("delete-address-confirm-modal");t&&(t.classList.remove("hidden"),document.body.classList.add("modal-active"))}function closeDeleteAddressModal(){const e=document.getElementById("delete-address-confirm-modal");e&&(e.classList.add("hidden"),Array.from(document.querySelectorAll("[data-modal]")).filter(n=>!n.classList.contains("hidden")).length===0&&document.body.classList.remove("modal-active")),addressIndexToDelete=null}function handleDeleteAddress(){if(addressIndexToDelete===null)return;let e=getStoredAddresses();const t=parseInt(localStorage.getItem("selected_address_index")||"0",10);e.splice(addressIndexToDelete,1),saveStoredAddresses(e),addressIndexToDelete===t?localStorage.setItem("selected_address_index","0"):addressIndexToDelete<t&&localStorage.setItem("selected_address_index",t-1),closeDeleteAddressModal(),renderAddressList(),showToast("Alamat berhasil dihapus.")}function closeAddressFormModal(){const e=document.getElementById("address-form-modal");e&&(e.classList.add("hidden"),Array.from(document.querySelectorAll("[data-modal]")).filter(n=>!n.classList.contains("hidden")).length===0&&document.body.classList.remove("modal-active"))}function handleUseCurrentLocation(){if(getStoredAddresses().length>=3){showToast("Maksimal 3 alamat tersimpan.");return}if(!navigator.geolocation){showToast("Browser tidak mendukung akses lokasi.");return}const t=document.querySelector('[data-action="use-current-location"]'),n=t.innerHTML;t.disabled=!0,t.innerHTML='<span class="text-sm italic">Mengambil lokasi...</span>',navigator.geolocation.getCurrentPosition(a=>{const i=a.coords.latitude,r=a.coords.longitude;t.innerHTML='<span class="text-sm italic">Mencari alamat...</span>',fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${i}&lon=${r}&zoom=18&addressdetails=1`).then(o=>o.json()).then(o=>{const s=o.display_name||`Lat: ${i}, Lng: ${r}`;document.getElementById("address-index").value="-1",openAddressFormModal(),document.getElementById("addr-detail").value=s,document.getElementById("addr-label").value="Lokasi Saat Ini",t.disabled=!1,t.innerHTML=n}).catch(o=>{console.error("Reverse geocoding error:",o);const s=`Lokasi (${i.toFixed(6)}, ${r.toFixed(6)})`;document.getElementById("address-index").value="-1",openAddressFormModal(),document.getElementById("addr-detail").value=s,document.getElementById("addr-label").value="Lokasi Saat Ini",t.disabled=!1,t.innerHTML=n})},a=>{showToast("Gagal mengambil lokasi. Pastikan izin lokasi aktif."),t.disabled=!1,t.innerHTML=n},{enableHighAccuracy:!0,timeout:1e4})}function initAddressForm(){const e=document.getElementById("address-form");e&&(e.onsubmit=t=>{t.preventDefault();const n=parseInt(document.getElementById("address-index").value,10),a={label:document.getElementById("addr-label").value.trim(),name:document.getElementById("addr-name").value.trim(),detail:document.getElementById("addr-detail").value.trim(),note:document.getElementById("addr-note").value.trim()};let i=getStoredAddresses();n===-1?(i.push(a),localStorage.setItem("selected_address_index",i.length-1)):i[n]=a,saveStoredAddresses(i),selectAddress(n===-1?i.length-1:n),closeAddressFormModal(),renderAddressList()})}initAddressForm();function handleCartUseMyLocation(){const e=document.getElementById("cart-use-my-location-btn"),t=document.getElementById("cart-delivery-address"),n=document.getElementById("cart-location-status");if(!navigator.geolocation){n&&(n.textContent="Browser ini tidak mendukung akses lokasi. Silakan isi alamat manual.",n.classList.remove("hidden"));return}e&&(e.disabled=!0,e.innerHTML='<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Mengambil lokasi...'),n&&(n.textContent="Sedang mengambil lokasi Anda...",n.classList.remove("hidden"),n.className="text-[10px] text-blue-600 italic text-center"),navigator.geolocation.getCurrentPosition(a=>{const i=a.coords.latitude,r=a.coords.longitude,o=`https://www.google.com/maps?q=${i},${r}`;t&&(t.value=o),e&&(e.disabled=!1,e.innerHTML='<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Lokasi Terambil',e.classList.remove("bg-blue-500"),e.classList.add("bg-green-600")),n&&(n.textContent="Lokasi Maps berhasil dibagikan!",n.className="text-[10px] text-green-600 italic text-center"),saveCartDeliveryAddress(t?t.value:""),populateCartShippingInfo()},a=>{if(e&&(e.disabled=!1,e.innerHTML='<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Gunakan Lokasi Saya'),n){let i="Gagal mengambil lokasi.";a.code===1&&(i="Mohon izinkan akses lokasi di pengaturan browser."),a.code===3&&(i="Waktu habis, silakan coba lagi."),n.textContent=i,n.className="text-[10px] text-red-500 italic text-center"}},{enableHighAccuracy:!0,timeout:1e4,maximumAge:0})}function handleCartShareLocation(){const e=document.getElementById("cart-delivery-address"),t=document.getElementById("cart-location-status"),n=e?e.value.trim():"";if(!n){t&&(t.textContent="Masukkan alamat terlebih dahulu.",t.classList.remove("hidden"),t.className="text-[10px] text-red-500 italic text-center");return}const a={text:`Alamat Pengiriman: ${n}`};navigator.share?navigator.share(a).then(()=>{t&&(t.textContent="Lokasi berhasil dibagikan!",t.className="text-[10px] text-green-600 italic text-center")}).catch(()=>{copyAddressToClipboard(e,t)}):copyAddressToClipboard(e,t)}function copyAddressToClipboard(e,t){const n=e?e.value.trim():"";n&&navigator.clipboard.writeText(n).then(()=>{t&&(t.textContent="Alamat berhasil disalin!",t.className="text-[10px] text-green-600 italic text-center"),saveCartDeliveryAddress(n)}).catch(()=>{const a=document.createElement("textarea");a.value=n,a.style.position="fixed",a.style.opacity="0",document.body.appendChild(a),a.select(),document.execCommand("copy"),document.body.removeChild(a),t&&(t.textContent="Alamat berhasil disalin!",t.className="text-[10px] text-green-600 italic text-center"),saveCartDeliveryAddress(n)})}function saveCartDeliveryAddress(e){try{localStorage.setItem("cart_delivery_address",e)}catch{}}function openCartEditNameModal(){const e=document.getElementById("cart-recipient-name");if(!e)return;const t=e.textContent||"",n=prompt("Masukkan nama penerima:",t==="-"?"":t);if(n!==null&&n.trim()){e.textContent=n.trim();try{localStorage.setItem("cart_recipient_name",n.trim())}catch{}}}function closeCartModal(){const e=document.getElementById("cart-modal");e&&(e.classList.add("hidden"),document.body.classList.remove("modal-active")),setMobileBottomNavigationHidden(!1);const t=document.querySelector('input[name="cart-ship-option"][value="delivery"]');t&&(t.checked=!0,toggleCartShipOption())}function updateModalQty(e){const t=document.getElementById("modal-qty");if(!t)return;let n=parseInt(t.value)||1;n+=e,n<1&&(n=1);const a=getCurrentModalMaxStock();a>0&&n>a&&(n=a,showToast(`Maksimal stok untuk produk ini: ${a}`)),t.value=n,t.oninput({target:t})}function getModalDescriptionItems(e){return String(e&&e.deskripsi||"").replace(/\r\n?/g,`
+        `}).join("")}function selectAddress(e){const t=getStoredAddresses();t[e]&&(localStorage.setItem("selected_address_index",e),localStorage.setItem("cart_recipient_name",t[e].name),localStorage.setItem("cart_delivery_address",t[e].detail),localStorage.setItem("cart_address_note",t[e].note||""),populateCartShippingInfo(),closeLocationPickerModal())}function openAddressFormModal(){const e=getStoredAddresses(),t=parseInt(document.getElementById("address-index").value,10);if(t===-1&&e.length>=3){showToast("Maksimal 3 alamat tersimpan. Silakan edit atau hapus alamat yang ada.");return}const n=document.getElementById("address-form-modal"),a=document.getElementById("address-form");if(n&&a){if(t===-1){a.reset(),document.getElementById("address-form-title").textContent="Tambah Alamat Baru";const i=getStoredLoggedInUser();if(i){const r=i.name||i.full_name||i.fullname||i.nama||"";r&&(document.getElementById("addr-name").value=r)}}n.classList.remove("hidden"),document.body.classList.add("modal-active"),n.dataset.backdropInit||(n.addEventListener("click",i=>{i.target===n&&closeAddressFormModal()}),n.dataset.backdropInit="true")}}function openEditAddressForm(e){const n=getStoredAddresses()[e];if(!n)return;const a=document.getElementById("address-form-modal");a&&(document.getElementById("addr-label").value=n.label,document.getElementById("addr-name").value=n.name,document.getElementById("addr-detail").value=n.detail,document.getElementById("addr-note").value=n.note||"",document.getElementById("address-index").value=e,document.getElementById("address-form-title").textContent="Edit Alamat",a.classList.remove("hidden"))}var addressIndexToDelete=null;function confirmDeleteAddress(e){addressIndexToDelete=e;const t=document.getElementById("delete-address-confirm-modal");t&&(t.classList.remove("hidden"),document.body.classList.add("modal-active"))}function closeDeleteAddressModal(){const e=document.getElementById("delete-address-confirm-modal");e&&(e.classList.add("hidden"),Array.from(document.querySelectorAll("[data-modal]")).filter(n=>!n.classList.contains("hidden")).length===0&&document.body.classList.remove("modal-active")),addressIndexToDelete=null}function handleDeleteAddress(){if(addressIndexToDelete===null)return;let e=getStoredAddresses();const t=parseInt(localStorage.getItem("selected_address_index")||"0",10);e.splice(addressIndexToDelete,1),saveStoredAddresses(e),addressIndexToDelete===t?localStorage.setItem("selected_address_index","0"):addressIndexToDelete<t&&localStorage.setItem("selected_address_index",t-1),closeDeleteAddressModal(),renderAddressList(),showToast("Alamat berhasil dihapus.")}function closeAddressFormModal(){const e=document.getElementById("address-form-modal");e&&(e.classList.add("hidden"),Array.from(document.querySelectorAll("[data-modal]")).filter(n=>!n.classList.contains("hidden")).length===0&&document.body.classList.remove("modal-active"))}function handleUseCurrentLocation(){if(getStoredAddresses().length>=3){showToast("Maksimal 3 alamat tersimpan.");return}if(!navigator.geolocation){showToast("Browser tidak mendukung akses lokasi.");return}const t=document.querySelector('[data-action="use-current-location"]'),n=t.innerHTML;t.disabled=!0,t.innerHTML='<span class="text-sm italic">Mengambil lokasi...</span>',navigator.geolocation.getCurrentPosition(a=>{const i=a.coords.latitude,r=a.coords.longitude;t.innerHTML='<span class="text-sm italic">Mencari alamat...</span>',fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${i}&lon=${r}&zoom=18&addressdetails=1`).then(o=>o.json()).then(o=>{const s=o.display_name||`Lat: ${i}, Lng: ${r}`;document.getElementById("address-index").value="-1",openAddressFormModal(),document.getElementById("addr-detail").value=s,document.getElementById("addr-label").value="Lokasi Saat Ini",t.disabled=!1,t.innerHTML=n}).catch(o=>{console.error("Reverse geocoding error:",o);const s=`Lokasi (${i.toFixed(6)}, ${r.toFixed(6)})`;document.getElementById("address-index").value="-1",openAddressFormModal(),document.getElementById("addr-detail").value=s,document.getElementById("addr-label").value="Lokasi Saat Ini",t.disabled=!1,t.innerHTML=n})},a=>{showToast("Gagal mengambil lokasi. Pastikan izin lokasi aktif."),t.disabled=!1,t.innerHTML=n},{enableHighAccuracy:!0,timeout:1e4})}function initAddressForm(){const e=document.getElementById("address-form");e&&(e.onsubmit=t=>{t.preventDefault();const n=parseInt(document.getElementById("address-index").value,10),a={label:document.getElementById("addr-label").value.trim(),name:document.getElementById("addr-name").value.trim(),detail:document.getElementById("addr-detail").value.trim(),note:document.getElementById("addr-note").value.trim()};let i=getStoredAddresses();n===-1?(i.push(a),localStorage.setItem("selected_address_index",i.length-1)):i[n]=a,saveStoredAddresses(i),selectAddress(n===-1?i.length-1:n),closeAddressFormModal(),renderAddressList()})}initAddressForm();function handleCartUseMyLocation(){const e=document.getElementById("cart-use-my-location-btn"),t=document.getElementById("cart-delivery-address"),n=document.getElementById("cart-location-status");if(!navigator.geolocation){n&&(n.textContent="Browser ini tidak mendukung akses lokasi. Silakan isi alamat manual.",n.classList.remove("hidden"));return}e&&(e.disabled=!0,e.innerHTML='<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Mengambil lokasi...'),n&&(n.textContent="Sedang mengambil lokasi Anda...",n.classList.remove("hidden"),n.className="text-[10px] text-blue-600 italic text-center"),navigator.geolocation.getCurrentPosition(a=>{const i=a.coords.latitude,r=a.coords.longitude,o=`https://www.google.com/maps?q=${i},${r}`;t&&(t.value=o),e&&(e.disabled=!1,e.innerHTML='<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Lokasi Terambil',e.classList.remove("bg-blue-500"),e.classList.add("bg-green-600")),n&&(n.textContent="Lokasi Maps berhasil dibagikan!",n.className="text-[10px] text-green-600 italic text-center"),saveCartDeliveryAddress(t?t.value:""),populateCartShippingInfo()},a=>{if(e&&(e.disabled=!1,e.innerHTML='<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Gunakan Lokasi Saya'),n){let i="Gagal mengambil lokasi.";a.code===1&&(i="Mohon izinkan akses lokasi di pengaturan browser."),a.code===3&&(i="Waktu habis, silakan coba lagi."),n.textContent=i,n.className="text-[10px] text-red-500 italic text-center"}},{enableHighAccuracy:!0,timeout:1e4,maximumAge:0})}function handleCartShareLocation(){const e=document.getElementById("cart-delivery-address"),t=document.getElementById("cart-location-status"),n=e?e.value.trim():"";if(!n){t&&(t.textContent="Masukkan alamat terlebih dahulu.",t.classList.remove("hidden"),t.className="text-[10px] text-red-500 italic text-center");return}const a={text:`Alamat Pengiriman: ${n}`};navigator.share?navigator.share(a).then(()=>{t&&(t.textContent="Lokasi berhasil dibagikan!",t.className="text-[10px] text-green-600 italic text-center")}).catch(()=>{copyAddressToClipboard(e,t)}):copyAddressToClipboard(e,t)}function copyAddressToClipboard(e,t){const n=e?e.value.trim():"";n&&navigator.clipboard.writeText(n).then(()=>{t&&(t.textContent="Alamat berhasil disalin!",t.className="text-[10px] text-green-600 italic text-center"),saveCartDeliveryAddress(n)}).catch(()=>{const a=document.createElement("textarea");a.value=n,a.style.position="fixed",a.style.opacity="0",document.body.appendChild(a),a.select(),document.execCommand("copy"),document.body.removeChild(a),t&&(t.textContent="Alamat berhasil disalin!",t.className="text-[10px] text-green-600 italic text-center"),saveCartDeliveryAddress(n)})}function saveCartDeliveryAddress(e){try{localStorage.setItem("cart_delivery_address",e)}catch{}}function openCartEditNameModal(){const e=document.getElementById("cart-recipient-name");if(!e)return;const t=e.textContent||"",n=prompt("Masukkan nama penerima:",t==="-"?"":t);if(n!==null&&n.trim()){e.textContent=n.trim();try{localStorage.setItem("cart_recipient_name",n.trim())}catch{}}}function closeCartModal(){const e=document.getElementById("cart-modal");e&&(e.classList.add("hidden"),document.body.classList.remove("modal-active")),setMobileBottomNavigationHidden(!1);const t=document.querySelector('input[name="cart-ship-option"][value="delivery"]');t&&(t.checked=!0,toggleCartShipOption())}function updateModalQty(e){const t=document.getElementById("modal-qty");if(!t)return;let n=parseInt(t.value)||1;n+=e,n<1&&(n=1);const a=getCurrentModalMaxStock();a>0&&n>a&&(n=a,showToast(`Maksimal stok untuk produk ini: ${a}`)),t.value=n,t.oninput({target:t})}function getModalDescriptionItems(e){return String(e&&e.deskripsi||"").replace(/\r\n?/g,`
 `).replace(/\\r\\n/g,`
 `).replace(/\\n/g,`
 `).split(`
