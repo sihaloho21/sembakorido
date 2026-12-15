@@ -138,15 +138,18 @@ body{padding-bottom:4.6rem}
 .promo-banner-card--p1 .promo-banner-image-container{position:absolute;inset:0 0 0 auto;width:46%;padding-top:0;background:none;opacity:.22;pointer-events:none}
 .promo-banner-card--p1 .promo-banner-image{object-fit:cover;object-position:center}
 .promo-banner-card--p1 .promo-banner-ornament{position:absolute;right:.4rem;bottom:-1.6rem;font-size:6.5rem;line-height:1;opacity:.2;pointer-events:none;z-index:1}
-.promo-banner-card--p1 .promo-banner-caption{position:relative;z-index:2;background:none;padding:1.4rem 1.5rem 1.5rem;max-width:34rem}
+.promo-banner-card--p1 .promo-banner-caption{position:relative;z-index:2;background:none;padding:1.4rem 4.75rem 1.5rem;max-width:40rem}
 .promo-banner-card--p1 .promo-banner-title{color:#fff;font-size:clamp(1.45rem,4.5vw,2.3rem);font-weight:800;line-height:1.12;text-shadow:none;margin:.45rem 0 .4rem}
 .promo-banner-card--p1 .promo-banner-subtitle{color:#fff;opacity:.94;font-size:.95rem;text-shadow:none;margin:0 0 1rem}
 .promo-banner-card--p1 .promo-cta-button{display:inline-block;background:#facc15;color:#713f12;font-weight:800;border:0;border-radius:999px;padding:.65rem 1.35rem;box-shadow:none}
 .promo-banner-card--p1 .promo-banner-link:hover .promo-cta-button,.promo-banner-card--p1 .promo-banner-link:focus-visible .promo-cta-button{background:#fde047;color:#713f12}
 .promo-carousel-dot.active{background:#16a34a}
+.promo-carousel-nav{width:44px;height:44px;min-height:44px;opacity:1!important;background:rgba(255,255,255,.95);color:#14532d}
+.promo-carousel-dot{width:8px;height:8px;min-height:0;border-radius:999px}
+.promo-carousel-dot.active{width:24px;height:8px}
 @media (max-width:768px){
 .promo-banner-card--p1,.promo-banner-card--p1 .promo-banner-link{min-height:9.5rem}
-.promo-banner-card--p1 .promo-banner-caption{padding:1.1rem 1.15rem 1.2rem;max-width:82%}
+.promo-banner-card--p1 .promo-banner-caption{padding:1.1rem 3.75rem 1.2rem;max-width:none}
 .promo-banner-card--p1 .promo-banner-title{font-size:1.45rem}
 .promo-banner-card--p1 .promo-banner-subtitle{font-size:.85rem}
 .promo-banner-card--p1 .promo-banner-ornament{font-size:5rem;bottom:-1.1rem}
