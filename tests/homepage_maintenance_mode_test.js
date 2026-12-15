@@ -20,8 +20,8 @@ assert.match(homepage, /Website Sedang Dalam Perbaikan/, 'maintenance screen sho
 assert.match(homepage, /data-action="close-maintenance"[^>]*aria-label=/, 'maintenance screen should have an accessible close button');
 assert.match(homepage, /Lanjutkan ke Website/, 'maintenance screen should offer a clear action to continue browsing');
 assert.match(homepage, /<main id="main-content" tabindex="-1">/, 'homepage content should receive keyboard focus after dismissing maintenance');
-assert.match(homepage, /maintenance-page\.js\?v=/, 'homepage should load the maintenance page controller');
-assert.match(homepage, /maintenance-page\.css\?v=/, 'homepage should load the maintenance page styling');
+assert.match(homepage, /maintenance-page\.min\.js\?v=/, 'homepage should load the maintenance page controller');
+assert.match(homepage, /maintenance-page\.min\.css\?v=/, 'homepage should load the maintenance page styling');
 assert.match(maintenanceCss, /body\.homepage-maintenance-active > :not\(#homepage-maintenance-screen\)/, 'active maintenance mode should replace the homepage content');
 assert.match(maintenanceJs, /homepage-maintenance-status-updated/, 'maintenance screen should react to refreshed backend configuration');
 assert.match(maintenanceJs, /CONFIG\.isHomepageMaintenanceEnabled\(\)/, 'maintenance screen should use cached state for immediate display');

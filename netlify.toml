@@ -9,6 +9,15 @@ plugins = []
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+
+# Static assets: versioned JS/CSS (?v=) and images change rarely; let
+# browsers/CDN cache them. HTML stays uncached by default so deploys
+# and dummy-data label changes show immediately.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
 # /admin and /admin/ land on the dashboard. Target must be the file, not
 # "/admin/": Netlify normalises trailing slashes when matching redirects,
 # so from="/admin" to="/admin/" also matches /admin/ itself and loops

@@ -1617,9 +1617,9 @@ function createHeaderOrderTimeline(currentStatus) {
                 return `
                     <div class="flex flex-col items-center flex-1">
                         <div class="${isActive ? 'bg-green-50' : 'bg-gray-100'} w-12 h-12 rounded-full flex items-center justify-center ${isCurrent ? 'ring-2 ring-green-500 ring-offset-2' : ''}">
-                            <img src="${safeImage}" alt="${item.name}" class="w-8 h-8 object-contain ${isActive ? '' : 'opacity-40'}" data-fallback-src="${imagePath}">
+                            <img src="${safeImage}" alt="${item.name}" loading="lazy" decoding="async" width="32" height="32" class="w-8 h-8 object-contain ${isActive ? '' : 'opacity-40'}" data-fallback-src="${imagePath}">
                         </div>
-                        <p class="text-[10px] font-semibold mt-2 text-center ${isActive ? 'text-gray-800' : 'text-gray-400'}">${item.name}</p>
+                        <p class="text-[10px] font-semibold mt-2 text-center ${isActive ? 'text-gray-800' : 'text-gray-600'}">${item.name}</p>
                         ${isCurrent ? '<p class="text-[8px] text-green-600 font-bold mt-0.5">● Saat ini</p>' : '<p class="text-[8px] text-transparent mt-0.5">●</p>'}
                     </div>
                     ${!isLast ? `<div class="flex-shrink-0 w-8 h-0.5 ${isActive && index < currentIndex ? 'bg-green-500' : 'bg-gray-300'} transition-all duration-500 mb-6"></div>` : ''}
