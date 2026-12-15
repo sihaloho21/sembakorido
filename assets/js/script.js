@@ -5325,14 +5325,14 @@ const SHIPPING_METHOD_META = {
         locationLabel: '[CONTOH] Area antar belum final'
     },
     'Antar Kerumah': {
-        label: 'Diantar ke rumah [CONTOH]',
-        areaLabel: '[CONTOH] Area antar belum final',
-        fee: 2000,
+        label: 'Diantar ke rumah',
+        areaLabel: 'Gratis ongkir radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius ongkir menyesuaikan',
+        fee: 0,
         showLocationField: true,
         showDeliveryUI: true,
         showPickupUI: false,
         includeLocationLink: true,
-        locationLabel: '[CONTOH] Area antar belum final'
+        locationLabel: 'Gratis ongkir radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius ongkir menyesuaikan'
     },
     'Ambil Ditempat': {
         label: 'Ambil di toko [CONTOH]',
@@ -5369,9 +5369,15 @@ function formatOrderCurrency(amount) {
     return `Rp${Number(amount || 0).toLocaleString('id-ID')}`;
 }
 
-function formatShippingFeeText(amount) {
-    // Ongkir belum final: selalu tampil sebagai contoh, tidak pernah "Gratis".
-    return `${formatOrderCurrency(Number(amount || 0))} [CONTOH]`;
+const SHIPPING_FEE_CONFIRM_TEXT = 'Dihitung saat konfirmasi WhatsApp (gratis radius 500 meter Kota Serang, min. belanja Rp50.000)';
+
+function formatShippingFeeText(amount, shipMethod) {
+    // Keputusan RIDO: ongkir tidak memakai nominal karangan. Total perkiraan
+    // = subtotal; ongkir final dikonfirmasi toko via WhatsApp.
+    if (String(shipMethod || '').trim() === 'Ambil Ditempat') {
+        return 'Rp0 (ambil di toko)';
+    }
+    return SHIPPING_FEE_CONFIRM_TEXT;
 }
 
 function getSelectedShipMethodValue() {
@@ -5734,6 +5740,7 @@ function getOrderSnapshot(payMethod, shipMethod) {
 
     return {
         items: items,
+        shipMethod: shipMethod,
         shipMeta: shipMeta,
         paymentMeta: paymentMeta,
         subtotal: subtotal,
@@ -6922,15 +6929,14 @@ function renderPaymentSummary(snapshot, paymentMethod) {
     if (qtyEl) qtyEl.textContent = `( ${totalQty} Produk )`;
     if (subtotalEl) subtotalEl.textContent = formatOrderCurrency(subtotal);
 
-    // Biaya kemasan & ongkir belum final: tampil berlabel [CONTOH], dan
-    // total memakai snapshot yang sama dengan ringkasan/WA (subtotal+ongkir
-    // contoh), tanpa aturan gratis ongkir yang belum diputuskan.
+    // Biaya kemasan belum final berlabel [CONTOH]. Ongkir tanpa nominal
+    // karangan: total perkiraan = subtotal, ongkir dikonfirmasi via WhatsApp.
     if (packagingEl) {
         packagingEl.textContent = '[CONTOH] Belum final';
         packagingEl.className = 'text-sm font-bold text-gray-800';
     }
     if (shippingEl) {
-        shippingEl.textContent = formatShippingFeeText(shippingFee);
+        shippingEl.textContent = formatShippingFeeText(shippingFee, snapshot.shipMethod);
         shippingEl.className = 'text-sm font-bold text-gray-800';
     }
     if (pointsEl) {
@@ -6964,7 +6970,7 @@ function updateOrderTotal() {
     const subtotalEl = document.getElementById('order-subtotal');
     const shippingEl = document.getElementById('order-shipping');
     if (subtotalEl) subtotalEl.innerText = formatOrderCurrency(subtotal);
-    if (shippingEl) shippingEl.innerText = formatShippingFeeText(shippingFee);
+    if (shippingEl) shippingEl.innerText = formatShippingFeeText(shippingFee, shipMethod);
 
     // Render Ringkasan Pembayaran section
     renderPaymentSummary(snapshot, payMethod);
@@ -7155,7 +7161,7 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
     const shippingFee = snapshot.shippingFee;
     const total = snapshot.total;
     const totalQty = snapshot.totalQty;
-    const shippingFeeText = formatShippingFeeText(shippingFee);
+    const shippingFeeText = formatShippingFeeText(shippingFee, shipMethod);
     let itemsText = '';
     let itemsForSheet = '';
     let receiptItems = [];
@@ -7241,9 +7247,9 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         `*Metode Pengiriman:* ${shipMeta.label}\n` +
         `${deliveryAddress && deliveryAddress.detail ? `*Alamat Pengiriman:* ${deliveryAddress.label}, ${deliveryAddress.recipient}\n${deliveryAddress.detail}${deliveryAddress.note ? `\nCatatan: ${deliveryAddress.note}` : ''}\n` : ''}\n` +
         `*Subtotal:* ${formatOrderCurrency(subtotal)}\n` +
-        `*Ongkir:* ${shippingFeeText} (belum final)\n` +
+        `*Ongkir:* ${shippingFeeText}\n` +
         `*TOTAL PERKIRAAN (BUKAN TAGIHAN FINAL): ${formatOrderCurrency(total)}*\n` +
-        `Catatan: area antar, ongkir, dan metode pembayaran [CONTOH] belum final. Jangan membayar sebelum toko mengonfirmasi total final.\n` +
+        `Catatan: ongkir dikonfirmasi toko via WhatsApp (gratis radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius menyesuaikan). Jangan membayar sebelum toko mengonfirmasi total final.\n` +
         `${paylaterDetailText}` +
         `*Estimasi Poin:* +${pointsEarned} Poin\n\n` +
         `Mohon segera diproses ya, terima kasih!`;
