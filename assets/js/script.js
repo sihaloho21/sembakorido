@@ -2246,7 +2246,7 @@ function getP2MiniCard(product) {
     const image = optimizeImageUrl(sanitizeUrl((product.gambar || '').split(',')[0], 'assets/img/product-placeholder.svg'), 320, 240);
     const discount = getProductDiscountPercent(product);
     return `<article class="p2-mini-card">
-        <button type="button" data-action="quick-view" data-product-id="${escapeHtml(id)}" class="p2-mini-card__image" aria-label="Lihat cepat ${escapeHtml(product.nama)}">
+        <button type="button" data-action="show-detail" data-product-id="${escapeHtml(id)}" class="p2-mini-card__image" aria-label="Lihat detail ${escapeHtml(product.nama)}">
             <img src="${image}" alt="Foto produk ${escapeHtml(product.nama)}" loading="lazy" decoding="async" width="320" height="240" data-fallback-src="assets/img/product-placeholder.svg">
             ${discount > 0 ? `<span class="p2-mini-card__discount">-${discount}%</span>` : ''}
         </button>
@@ -2300,29 +2300,6 @@ function scheduleP2PersonalizedSections() {
     }
 }
 
-function openQuickView(product) {
-    if (!product) return;
-    rememberRecentlyViewed(product);
-    const modal = document.getElementById('quick-view-modal');
-    const content = document.getElementById('quick-view-content');
-    if (!modal || !content) return;
-    const id = String(product.productId || product.id || product.sku || product.slug || '');
-    const safeImage = optimizeImageUrl(sanitizeUrl((product.gambar || '').split(',')[0], 'assets/img/product-placeholder.svg'), 640, 480);
-    const discount = getProductDiscountPercent(product);
-    content.innerHTML = `<div class="p2-quick-view__media"><img src="${safeImage}" alt="Foto produk ${escapeHtml(product.nama)}" width="640" height="480" decoding="async" data-fallback-src="assets/img/product-placeholder.svg"></div><div class="p2-quick-view__body"><p class="p2-product-rail__eyebrow">QUICK VIEW</p><h2 id="quick-view-title">${escapeHtml(product.nama)}</h2><div class="p2-quick-view__price"><strong>Rp${getProductPrice(product).toLocaleString('id-ID')}</strong>${discount ? `<span>-${discount}%</span>` : ''}</div><p class="p2-quick-view__description">${escapeHtml(product.deskripsi || 'Produk pilihan Paket Sembako untuk kebutuhan harian Anda.')}</p><div class="p3-share-actions"><button type="button" data-action="share-product" data-product-id="${escapeHtml(id)}" class="p3-share-action">Bagikan produk</button></div><div class="p2-quick-view__actions"><button type="button" data-action="show-detail" data-product-id="${escapeHtml(id)}" class="p2-quick-view__secondary">Detail lengkap</button><button type="button" data-action="add-to-cart" data-product-id="${escapeHtml(id)}" class="p2-quick-view__primary">Tambah ke keranjang</button></div></div>`;
-    modal.classList.remove('hidden');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('p2-quick-view-open');
-    modal.querySelector('.p2-quick-view__close')?.focus();
-}
-
-function closeQuickView() {
-    const modal = document.getElementById('quick-view-modal');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('p2-quick-view-open');
-}
 
 function renderProducts(products) {
     const grid = document.getElementById('product-grid');
@@ -2435,7 +2412,6 @@ function renderProducts(products) {
                     </div>
 	                    <div class="lazy-image-wrapper bg-white relative" style="aspect-ratio: 4 / 3;">
                             <div class="skeleton skeleton-product-image"></div>
-                            ${!isHiddenProd ? `<button type="button" data-action="quick-view" data-product-id="${productId}" class="p2-quick-view-trigger" aria-label="Lihat cepat ${escapeHtml(p.nama)}" title="Lihat cepat"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.4-5 9.5-5 9.5 5 9.5 5-3.4 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>` : ''}
                             <img src="${optimizedImage}" alt="Foto produk ${escapeHtml(p.nama)}" ${imageActionAttrs} class="product-card-image w-full h-full object-contain object-center bg-white transition-opacity ${imageInteractiveClass}" loading="lazy" decoding="async" width="720" height="540" data-fallback-src="assets/img/product-placeholder.svg" onload="this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');" onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='1';this.src='assets/img/product-placeholder.svg';} this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');">
 	                </div>
                     <div class="product-card-info p-3 md:p-4">
@@ -5903,12 +5879,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 case 'show-detail':
                     if (product) { rememberRecentlyViewed(product); showDetail(product); }
                     break;
-                case 'quick-view':
-                    if (product) { event.stopPropagation(); openQuickView(product); }
-                    break;
-                case 'close-quick-view':
-                    closeQuickView();
-                    break;
                 case 'add-to-cart':
                     if (product) addToCart(product, event);
                     break;
@@ -5927,20 +5897,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('click', (event) => {
-        const actionEl = event.target.closest('[data-action="quick-view"], [data-action="close-quick-view"], [data-action="share-product"], #quick-view-content [data-action="show-detail"], #quick-view-content [data-action="add-to-cart"]');
+        const actionEl = event.target.closest('.p2-mini-card [data-action="show-detail"]');
         if (!actionEl) return;
-        const action = actionEl.getAttribute('data-action');
-        if (action === 'close-quick-view') return closeQuickView();
         const product = findProductById(actionEl.getAttribute('data-product-id'));
-        if (!product) return;
-        if (action === 'quick-view') openQuickView(product);
-        if (action === 'share-product') shareP3Product(product);
-        if (action === 'show-detail') { closeQuickView(); showDetail(product); }
-        if (action === 'add-to-cart') { addToCart(product, event); closeQuickView(); }
-    });
-
-    document.getElementById('quick-view-modal')?.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closeQuickView();
+        if (!product || isProductInteractionLocked(product)) return;
+        rememberRecentlyViewed(product);
+        showDetail(product);
     });
 
     // Category filters delegation
