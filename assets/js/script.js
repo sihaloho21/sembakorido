@@ -5315,14 +5315,14 @@ const DEFAULT_PICKUP_ADDRESS = 'Jl. Raya Ciruas, Kaserangan, Kota Serang';
 
 const SHIPPING_METHOD_META = {
     'Antar Nikomas': {
-        label: 'Diantar Nikomas [CONTOH]',
-        areaLabel: '[CONTOH] Area antar belum final',
+        label: 'Diantar Nikomas',
+        areaLabel: 'Gratis ongkir radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius ongkir menyesuaikan',
         fee: 0,
         showLocationField: false,
         showDeliveryUI: false,
         showPickupUI: false,
         includeLocationLink: false,
-        locationLabel: '[CONTOH] Area antar belum final'
+        locationLabel: 'Gratis ongkir radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius ongkir menyesuaikan'
     },
     'Antar Kerumah': {
         label: 'Diantar ke rumah',
@@ -5335,7 +5335,7 @@ const SHIPPING_METHOD_META = {
         locationLabel: 'Gratis ongkir radius 500 meter Kota Serang, min. belanja Rp50.000; di luar radius ongkir menyesuaikan'
     },
     'Ambil Ditempat': {
-        label: 'Ambil di toko [CONTOH]',
+        label: 'Ambil di toko',
         areaLabel: DEFAULT_PICKUP_ADDRESS,
         fee: 0,
         showLocationField: true,
@@ -5348,11 +5348,11 @@ const SHIPPING_METHOD_META = {
 
 const PAYMENT_METHOD_META = {
     'Cash / Transfer': {
-        label: 'Tunai/COD [CONTOH]',
+        label: 'Tunai/COD',
         sheetCode: 'cash'
     },
     'QRIS': {
-        label: 'QRIS [CONTOH]',
+        label: 'QRIS',
         sheetCode: 'qris'
     },
     'Bayar Gajian': {
@@ -6930,10 +6930,10 @@ function renderPaymentSummary(snapshot, paymentMethod) {
     if (qtyEl) qtyEl.textContent = `( ${totalQty} Produk )`;
     if (subtotalEl) subtotalEl.textContent = formatOrderCurrency(subtotal);
 
-    // Biaya kemasan belum final berlabel [CONTOH]. Ongkir tanpa nominal
-    // karangan: total perkiraan = subtotal, ongkir dikonfirmasi via WhatsApp.
+    // Biaya kemasan gratis (keputusan RIDO 15 Des 2026), tidak menambah
+    // total. Ongkir tanpa nominal karangan: total perkiraan = subtotal.
     if (packagingEl) {
-        packagingEl.textContent = '[CONTOH] Belum final';
+        packagingEl.textContent = 'Gratis';
         packagingEl.className = 'payment-summary-value text-sm font-bold text-gray-800';
     }
     if (shippingEl) {

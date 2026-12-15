@@ -14,6 +14,9 @@ const blockedDirs = new Set([
   '.git', '.github', 'node_modules', 'dist',
   'netlify', 'tests', 'scripts', 'docs', 'reports', 'audits', 'sql',
   'slides_category_filters_mobile', 'slides_product_grid_card',
+  // PDF katalog musiman lama (Januari/Imlek 2026) tidak dirujuk situs;
+  // jangan ikut terbit publik.
+  'catalogs',
 ]);
 const blockedFiles = new Set([
   'server.js', 'package.json', 'package-lock.json', 'railway.json',
@@ -55,7 +58,7 @@ for (const required of ['index.html', '404.html', '_redirects', '_headers', 'adm
     throw new Error(`build-cloudflare: ${required} hilang dari dist/`);
   }
 }
-for (const forbidden of ['server.js', 'package.json', 'tests', 'scripts', 'docs']) {
+for (const forbidden of ['server.js', 'package.json', 'tests', 'scripts', 'docs', 'assets/catalogs']) {
   if (fs.existsSync(path.join(out, forbidden))) {
     throw new Error(`build-cloudflare: ${forbidden} tidak boleh ada di dist/`);
   }

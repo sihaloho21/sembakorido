@@ -27,5 +27,5 @@ assert.ok(!script.includes('area antar, ongkir, dan metode pembayaran [CONTOH] b
 // Bundle termuat ikut diperbarui.
 assert.ok(min.includes('Dihitung saat konfirmasi WhatsApp'), 'script.min.js memuat teks ongkir baru');
 assert.ok(!/fee:2e3|fee:2000/.test(min), 'script.min.js tanpa fee 2000');
-assert.ok(index.includes('script.min.js?v=20261215j'), 'versi script di-bump');
+assert.ok(index.includes('script.min.js?v=20261215m'), 'versi script di-bump');
 console.log('ongkir_checkout_test: OK');
