@@ -7,7 +7,7 @@ const admin = read('admin/index.html'), login = read('admin/login.html'), adminJ
 // A
 assert(index.includes('uiux-hero') && index.includes('Lihat Paket') && index.includes('Belanja Satuan'), 'hero package-first');
 assert((index.match(/uiux-package-card/g) || []).length >= 3 && index.includes('[CONTOH] Belum dijual'), 'kartu paket contoh');
-assert(index.includes('uiux-trust') && index.includes('Checkout tamu tersedia'), 'strip kepercayaan');
+assert(!index.includes('uiux-trust') && !index.includes('uiux-notice'), 'info status/ongkir beranda dihapus (keputusan RIDO)');
 // B
 assert(!index.includes('/kategori/mie-instan') && index.includes('href="transaksi.html"'), 'tautan footer bekerja');
 assert(!index.includes('2026 <span class="text-green-400 font-semibold">Paket Sembako</span> -'), 'footer copyright');

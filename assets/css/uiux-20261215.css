@@ -18,9 +18,6 @@ button,a,input,select,textarea{min-height:44px}
 .uiux-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.4rem;border-radius:.9rem;font-weight:800;text-decoration:none;min-height:48px}
 .uiux-btn-primary{background:#fff;color:#14532d}
 .uiux-btn-secondary{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.75)}
-.uiux-trust{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1.5rem}
-.uiux-trust span,.uiux-trust a{background:#fff;border:1px solid #bbf7d0;color:#14532d;border-radius:999px;padding:.55rem 1rem;font-size:.85rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-.uiux-notice{background:#fffbeb;border:1px solid #f59e0b;color:#78350f;border-radius:1rem;padding:.9rem 1.1rem;font-size:.9rem;font-weight:600;margin:0 0 1.5rem}
 .uiux-packages{margin:0 0 2rem}
 .uiux-packages h2{font-size:1.5rem;font-weight:900;color:var(--ui-green-dark);margin-bottom:.35rem}
 .uiux-packages>p{color:var(--ui-muted);margin-bottom:1rem}
@@ -61,7 +58,7 @@ button:disabled,[aria-disabled="true"]{opacity:.45!important;cursor:not-allowed!
 .sidebar-item{min-height:44px}
 .uiux-negative{color:#dc2626!important}
 @media (max-width:768px){.uiux-hero{padding:1.4rem 1.1rem;border-radius:1.1rem}.header-brand-image{height:42px!important}.uiux-package-grid{grid-template-columns:1fr}.product-card-cart-add-button{width:44px!important;height:44px!important;padding:0!important}}
-@media (max-width:400px){.uiux-hero-actions .uiux-btn{flex:1}.uiux-trust span,.uiux-trust a{font-size:.8rem}}
+@media (max-width:400px){.uiux-hero-actions .uiux-btn{flex:1}}
 
 /* P0/P1 audit 2026-12-15 */
 :root{--header-height:116px}
@@ -105,11 +102,10 @@ body.is-searching #category-showcase,body.is-searching #p2-personalized-sections
 #katalog .uiux-hero{display:none}
 #promo-banner-carousel-container{order:1;margin-bottom:.5rem!important}
 .klik-layanan{order:2}.klik-kategori{order:3}
-#katalog .uiux-trust{order:4}#katalog .uiux-notice{order:5}
-#paket-contoh{order:6}#homepage-category-filter-section{order:7}
-#category-showcase{order:8}#p2-personalized-sections{order:9}
-#category-page-view{order:10}.catalog-results-heading{order:11}
-#product-grid{order:12}#pagination-container{order:13}
+#paket-contoh{order:4}#homepage-category-filter-section{order:5}
+#category-showcase{order:6}#p2-personalized-sections{order:7}
+#category-page-view{order:8}.catalog-results-heading{order:9}
+#product-grid{order:10}#pagination-container{order:11}
 .promo-banner-card{border-radius:1rem!important;overflow:hidden}
 .promo-carousel-dots{margin-top:.45rem}
 .klik-mobile{display:block;margin:0 0 1.1rem}
