@@ -118,16 +118,8 @@ assert.match(blogDetail, /<link rel="canonical" id="canonical-url" href="https:\
     'blog-detail canonical awal');
 assert.match(blogJs, /canonicalEl\.href = canonicalUrl/, 'canonical blog-detail dinamis per artikel');
 
-// --- Produk statis noindex + sitemap bersih ---
-const produkDirs = fs.readdirSync('produk').filter((d) => fs.existsSync(path.join('produk', d, 'index.html')));
-assert.equal(produkDirs.length, 15, '15 halaman produk statis');
-for (const dir of produkDirs) {
-    const page = fs.readFileSync(path.join('produk', dir, 'index.html'), 'utf8');
-    assert.match(page, /<meta name="robots" content="noindex, follow">/, `${dir} noindex`);
-    assert.match(page, /<link rel="canonical" href="https:\/\/paketsembako\.com\/">/, `${dir} canonical katalog`);
-    assert.match(page, /Harga dan stok di halaman ini dapat sudah berubah/, `${dir} pemberitahuan basi`);
-    assert.doesNotMatch(page, /"@type":"Product"/, `${dir} tanpa structured data harga basi`);
-}
+// --- Produk statis lama dihapus (audit P0/P1) + sitemap bersih ---
+assert.ok(!fs.existsSync('produk'), 'halaman produk statis lama dihapus');
 const sitemapPages = fs.readFileSync('sitemap-pages.xml', 'utf8');
 for (const gone of ['akun.html', 'transaksi.html', 'notifikasi.html', '/produk/']) {
     assert.ok(!sitemapPages.includes(gone), `sitemap-pages tanpa ${gone}`);

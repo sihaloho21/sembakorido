@@ -47,9 +47,9 @@ assert.doesNotMatch(script, /'Gratis!'/, 'tidak ada klaim Gratis! di checkout');
 assert.doesNotMatch(index, /Gratis!|tanpa biaya/, 'tidak ada klaim gratis di markup checkout');
 assert.match(script, /return `\$\{formatOrderCurrency\(Number\(amount \|\| 0\)\)\} \[CONTOH\]`/, 'ongkir selalu berlabel [CONTOH]');
 assert.match(script, /const total = subtotal \+ shippingFee;/, 'total = subtotal + ongkir contoh');
-assert.match(index, /Total Sementara \[CONTOH ongkir\]/, 'total berlabel sementara/contoh');
+assert.match(index, /Total Perkiraan \[CONTOH ongkir/, 'total berlabel sementara/contoh');
 assert.match(script, /\*Subtotal:\*/, 'pesan WA memuat subtotal');
-assert.match(script, /TOTAL SEMENTARA/, 'pesan WA memuat total sementara');
+assert.match(script, /TOTAL PERKIRAAN/, 'pesan WA memuat total sementara');
 assert.match(script, /wa\.me\/628993370200\?text=/, 'CTA WA ke nomor benar dengan pesan terisi');
 
 // --- Kejelasan dummy [CONTOH] ---

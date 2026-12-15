@@ -347,9 +347,9 @@ function unitPriceText(p) {
     const price = Number(p && p.harga);
     if (!price) return '';
     let m = name.match(/(\d+(?:\.\d+)?)\s*(l|liter)\b/);
-    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp ' + Math.round(price / v).toLocaleString('id-ID') + '/L'; }
+    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp' + Math.round(price / v).toLocaleString('id-ID') + '/L'; }
     m = name.match(/(\d+(?:\.\d+)?)\s*kg\b/);
-    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp ' + Math.round(price / v).toLocaleString('id-ID') + '/kg'; }
+    if (m) { const v = parseFloat(m[1]); if (v > 0) return 'Rp' + Math.round(price / v).toLocaleString('id-ID') + '/kg'; }
     return '';
 }
 
@@ -890,7 +890,7 @@ async function fetchProducts() {
                 else if (cashPrice >= 50000) category = 'Paket Hemat';
             }
             
-            const defaultDesc = "Kualitas Terjamin, Stok Selalu Baru, Harga Kompetitif";
+            const defaultDesc = "Produk kebutuhan harian Paket Sembako; cek stok dan harga terbaru di katalog.";
             
             // Phase 1 & 2: Parse variations
             let variations = [];
@@ -2262,7 +2262,7 @@ function getP2MiniCard(product) {
         </button>
         <div class="p2-mini-card__body">
             <h3>${escapeHtml(product.nama)}</h3>
-            <strong>Rp ${getProductPrice(product).toLocaleString('id-ID')}</strong>
+            <strong>Rp${getProductPrice(product).toLocaleString('id-ID')}</strong>
         </div>
     </article>`;
 }
@@ -2282,11 +2282,15 @@ function renderP2PersonalizedSections() {
             const bMatch = viewedCategories.has(normalizeCategoryLabel(b.category || b.kategori));
             return Number(bMatch) - Number(aMatch) || getProductDiscountPercent(b) - getProductDiscountPercent(a);
         }).slice(0, 6);
-    if (!recommendations.length) recommendations = visible.slice(0, 6);
+    if (!viewed.length || !recommendations.length) {
+        recommendation.classList.add('hidden');
+        recommendation.innerHTML = '';
+    } else {
     recommendation.classList.remove('hidden');
     const recommendationCopy = viewed.length ? 'Berdasarkan produk yang Anda lihat.' : 'Pilihan populer untuk mulai belanja.';
     const recommendationCards = recommendations.map(getP2MiniCard).join('');
     recommendation.innerHTML = '<div class="p2-product-rail__head"><div><p class="p2-product-rail__eyebrow">PILIHAN UNTUK ANDA</p><h2>Rekomendasi untuk Anda</h2><p>' + recommendationCopy + '</p></div></div><div class="p2-product-rail__grid">' + recommendationCards + '</div>';
+    }
     if (viewed.length) {
         recently.classList.remove('hidden');
         const recentlyCards = viewed.map(getP2MiniCard).join('');
@@ -2315,7 +2319,7 @@ function openQuickView(product) {
     const id = String(product.productId || product.id || product.sku || product.slug || '');
     const safeImage = optimizeImageUrl(sanitizeUrl((product.gambar || '').split(',')[0], 'assets/img/product-placeholder.svg'), 640, 480);
     const discount = getProductDiscountPercent(product);
-    content.innerHTML = `<div class="p2-quick-view__media"><img src="${safeImage}" alt="Foto produk ${escapeHtml(product.nama)}" width="640" height="480" decoding="async" data-fallback-src="assets/img/product-placeholder.svg"></div><div class="p2-quick-view__body"><p class="p2-product-rail__eyebrow">QUICK VIEW</p><h2 id="quick-view-title">${escapeHtml(product.nama)}</h2><div class="p2-quick-view__price"><strong>Rp ${getProductPrice(product).toLocaleString('id-ID')}</strong>${discount ? `<span>-${discount}%</span>` : ''}</div><p class="p2-quick-view__description">${escapeHtml(product.deskripsi || 'Produk pilihan Paket Sembako untuk kebutuhan harian Anda.')}</p><div class="p3-share-actions"><button type="button" data-action="share-product" data-product-id="${escapeHtml(id)}" class="p3-share-action">Bagikan produk</button></div><div class="p2-quick-view__actions"><button type="button" data-action="show-detail" data-product-id="${escapeHtml(id)}" class="p2-quick-view__secondary">Detail lengkap</button><button type="button" data-action="add-to-cart" data-product-id="${escapeHtml(id)}" class="p2-quick-view__primary">Tambah ke keranjang</button></div></div>`;
+    content.innerHTML = `<div class="p2-quick-view__media"><img src="${safeImage}" alt="Foto produk ${escapeHtml(product.nama)}" width="640" height="480" decoding="async" data-fallback-src="assets/img/product-placeholder.svg"></div><div class="p2-quick-view__body"><p class="p2-product-rail__eyebrow">QUICK VIEW</p><h2 id="quick-view-title">${escapeHtml(product.nama)}</h2><div class="p2-quick-view__price"><strong>Rp${getProductPrice(product).toLocaleString('id-ID')}</strong>${discount ? `<span>-${discount}%</span>` : ''}</div><p class="p2-quick-view__description">${escapeHtml(product.deskripsi || 'Produk pilihan Paket Sembako untuk kebutuhan harian Anda.')}</p><div class="p3-share-actions"><button type="button" data-action="share-product" data-product-id="${escapeHtml(id)}" class="p3-share-action">Bagikan produk</button></div><div class="p2-quick-view__actions"><button type="button" data-action="show-detail" data-product-id="${escapeHtml(id)}" class="p2-quick-view__secondary">Detail lengkap</button><button type="button" data-action="add-to-cart" data-product-id="${escapeHtml(id)}" class="p2-quick-view__primary">Tambah ke keranjang</button></div></div>`;
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('p2-quick-view-open');
@@ -2380,7 +2384,7 @@ function renderProducts(products) {
         const optimizedImage = optimizeImageUrl(safeImage, 720, 405);
 
         const rewardPoints = calculateRewardPoints(p.harga, p.nama);
-        const rewardPointsBadge = `<div class="bg-amber-300 text-amber-900 text-[8px] md:text-[10px] font-bold px-1 py-1 md:px-2 md:py-1 rounded-br-lg rounded-tl-lg md:rounded-tl-xl shadow-sm flex items-center gap-1 md:gap-1"><svg class="w-3 h-3 md:w-3 md:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>+${rewardPoints} poin</div>`;
+        const rewardPointsBadge = rewardPoints >= 1 ? `<div class="bg-amber-300 text-amber-900 text-[8px] md:text-[10px] font-bold px-1 py-1 md:px-2 md:py-1 rounded-br-lg rounded-tl-lg md:rounded-tl-xl shadow-sm flex items-center gap-1 md:gap-1"><svg class="w-3 h-3 md:w-3 md:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>+${rewardPoints} poin</div>` : '';
         
         // Parse wholesale pricing
         let grosirGridHtml = '';
@@ -2394,7 +2398,7 @@ function renderProducts(products) {
                     const gridItems = sortedTiers.map(t => `
                         <div class="bg-green-50 border border-green-100 rounded-lg p-2 text-center">
                             <p class="text-[8px] text-green-600 font-bold uppercase leading-tight">Min. ${t.min_qty}</p>
-                            <p class="text-[10px] text-green-700 font-black">Rp ${t.price.toLocaleString('id-ID')}</p>
+                            <p class="text-[10px] text-green-700 font-black">Rp${t.price.toLocaleString('id-ID')}</p>
                         </div>
                     `).join('');
                     grosirGridHtml = `
@@ -2413,7 +2417,7 @@ function renderProducts(products) {
             const diskon = Math.round(((p.hargaCoret - p.harga) / p.hargaCoret) * 100);
             hargaCoretHtml = `
                 <span class="product-card-sale-meta inline-flex items-center gap-1.5">
-                            <span class="product-card-old-price text-[9px] leading-tight text-gray-400 line-through md:text-xs">Rp ${p.hargaCoret.toLocaleString('id-ID')}</span>
+                            <span class="product-card-old-price text-[9px] leading-tight text-gray-400 line-through md:text-xs">Rp${p.hargaCoret.toLocaleString('id-ID')}</span>
                     <span class="product-card-discount-badge inline-flex items-center rounded bg-red-500 px-1.5 py-0.5 text-[6px] font-bold leading-none text-white md:px-2 md:py-1 md:text-[8px]" style="line-height:1;">-${diskon}%</span>
                 </span>
             `;
@@ -2464,7 +2468,7 @@ function renderProducts(products) {
                             <p class="text-[10px] text-blue-600 font-bold uppercase">Bayar Gajian</p>
                             <div class="flex flex-col">
                                 <p class="text-[8px] text-blue-700 mb-1">Harga Per Tgl ${new Date().toLocaleDateString('id-ID', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, '-')}</p>
-                                <p class="text-lg font-bold text-blue-700">Rp ${p.hargaGajian.toLocaleString('id-ID')}</p>
+                                <p class="text-lg font-bold text-blue-700">Rp${p.hargaGajian.toLocaleString('id-ID')}</p>
                             </div>
                         </div>
                     </div>
@@ -2563,6 +2567,7 @@ function filterProducts() {
         return matchesSearch && matchesCategory;
     });
 
+    document.body.classList.toggle('is-searching', Boolean(query));
     filteredProducts = sortCatalogProducts(sortProductsByAvailability(filteredProducts), currentSort);
     currentPage = 1; // Reset to first page on filter
     renderProducts(filteredProducts);
@@ -3236,7 +3241,7 @@ function buildReceiptText(receipt, options) {
     lines.push(...receiptWrapText(`Total Jumlah : ${totalQty}`, lineWidth));
     lines.push('');
 
-    lines.push(...receiptWrapText(`TOTAL Rp ${formatReceiptIdr(total)}`, lineWidth));
+    lines.push(...receiptWrapText(`TOTAL Rp${formatReceiptIdr(total)}`, lineWidth));
     lines.push(...receiptWrapText(`Bayar:${paymentMethod ? ` ${paymentMethod}` : ''}`, lineWidth));
     lines.push(...receiptWrapText(`Status:${status ? ` ${status}` : ''}`, lineWidth));
 
@@ -3630,8 +3635,8 @@ function updateCartUI() {
                         </button>
                     </div>
                     <div class="cart-item__price-row">
-                        ${isGrosir ? `<span class="cart-item__old-price">Rp ${formattedRegularPrice}</span>` : ''}
-                        <span class="cart-item__price">Rp ${formattedPrice}</span>
+                        ${isGrosir ? `<span class="cart-item__old-price">Rp${formattedRegularPrice}</span>` : ''}
+                        <span class="cart-item__price">Rp${formattedPrice}</span>
                         ${isGrosir ? '<span class="cart-item__badge">Harga grosir</span>' : ''}
                     </div>
                     <div class="cart-item__bottom">
@@ -3640,7 +3645,7 @@ function updateCartUI() {
                             <span aria-live="polite">${item.qty}</span>
                             <button type="button" data-action="update-cart-qty" data-index="${index}" data-delta="1" aria-label="Tambah jumlah">+</button>
                         </div>
-                        <p class="cart-item__subtotal"><span class="cart-item__subtotal-label">Subtotal</span>Rp ${formattedSubtotal}</p>
+                        <p class="cart-item__subtotal"><span class="cart-item__subtotal-label">Subtotal</span>Rp${formattedSubtotal}</p>
                     </div>
                 </div>
             </article>
@@ -3648,11 +3653,11 @@ function updateCartUI() {
     }).join('');
 
     const totalEl = document.getElementById('cart-total');
-    if (totalEl) totalEl.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+    if (totalEl) totalEl.innerText = `Rp${total.toLocaleString('id-ID')}`;
     const summaryTotalEl = document.getElementById('order-summary-total');
-    if (summaryTotalEl) summaryTotalEl.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+    if (summaryTotalEl) summaryTotalEl.innerText = `Rp${total.toLocaleString('id-ID')}`;
     const stickyTotalEl = document.getElementById('sticky-order-total');
-    if (stickyTotalEl) stickyTotalEl.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+    if (stickyTotalEl) stickyTotalEl.innerText = `Rp${total.toLocaleString('id-ID')}`;
 }
 
 function updateQty(index, delta) {
@@ -4381,7 +4386,7 @@ function showDetail(p) {
             variationList.innerHTML = p.variations.map((v, idx) => `
 	                <button type="button" data-action="select-variation" data-index="${idx}" class="variation-btn border-2 border-gray-200 rounded-xl p-3 text-left transition hover:border-green-500 focus:outline-none">
                     <p class="text-xs font-bold text-gray-800">${escapeHtml(v.nama)}</p>
-                    <p class="text-[10px] text-green-600 font-bold">Rp ${v.harga.toLocaleString('id-ID')}</p>
+                    <p class="text-[10px] text-green-600 font-bold">Rp${v.harga.toLocaleString('id-ID')}</p>
                     ${v.stok <= 0 ? '<p class="text-[8px] text-red-500 font-bold">Stok Habis</p>' : ''}
                 </button>
             `).join('');
@@ -4488,12 +4493,12 @@ function updateModalPrices(cash, gajian, coret) {
     const savingsHighlight = document.getElementById('savings-highlight');
     const savingsAmount = document.getElementById('savings-amount');
 
-    if (cashPriceEl) cashPriceEl.innerText = `Rp ${cash.toLocaleString('id-ID')}`;
-    if (gajianPriceEl) gajianPriceEl.innerText = `Rp ${gajian.toLocaleString('id-ID')}`;
+    if (cashPriceEl) cashPriceEl.innerText = `Rp${cash.toLocaleString('id-ID')}`;
+    if (gajianPriceEl) gajianPriceEl.innerText = `Rp${gajian.toLocaleString('id-ID')}`;
 
     if (coret > cash) {
         if (savingsHighlight) savingsHighlight.classList.remove('hidden');
-        if (savingsAmount) savingsAmount.innerText = `Rp ${(coret - cash).toLocaleString('id-ID')}`;
+        if (savingsAmount) savingsAmount.innerText = `Rp${(coret - cash).toLocaleString('id-ID')}`;
     } else {
         if (savingsHighlight) savingsHighlight.classList.add('hidden');
     }
@@ -4516,7 +4521,7 @@ function getModalDescriptionItems(product) {
 function formatModalCurrency(amount) {
     const value = Number(amount);
     const safeValue = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
-    return `Rp ${safeValue.toLocaleString('id-ID')}`;
+    return `Rp${safeValue.toLocaleString('id-ID')}`;
 }
 
 function getModalPriceDateText() {
@@ -4730,7 +4735,7 @@ function renderModalMeta(product, modalState) {
         { label: 'Varian', value: variationName },
         { label: 'SKU', value: getModalSku(product, selectedVariation) },
         { label: 'Stok', value: getModalStockLabel(modalState.stock) },
-        { label: 'Reward', value: `+${Number(rewardPoints || 0).toFixed(1)} poin` },
+        { label: 'Reward', value: `+${Math.floor(Number(rewardPoints || 0))} poin (Rp10.000 = 1 poin)` },
         { label: 'Grosir', value: wholesaleTiers.length > 0 ? `${wholesaleTiers.length} level harga` : 'Tidak tersedia' }
     ];
 
@@ -5361,7 +5366,7 @@ const PAYMENT_METHOD_META = {
 };
 
 function formatOrderCurrency(amount) {
-    return `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
+    return `Rp${Number(amount || 0).toLocaleString('id-ID')}`;
 }
 
 function formatShippingFeeText(amount) {
@@ -6695,16 +6700,16 @@ function renderPaylaterCheckoutState() {
     const sim = state.simulation || {};
 
     if (limitAvailableEl) {
-        limitAvailableEl.textContent = `Rp ${((parseInt(account.available_limit || 0, 10) || 0)).toLocaleString('id-ID')}`;
+        limitAvailableEl.textContent = `Rp${((parseInt(account.available_limit || 0, 10) || 0)).toLocaleString('id-ID')}`;
     }
     if (activeInvoicesEl) {
         activeInvoicesEl.textContent = String(parseInt(summary.invoice_count_active || 0, 10) || 0);
     }
-    if (simPrincipalEl) simPrincipalEl.textContent = `Rp ${((parseInt(sim.principal || 0, 10) || 0)).toLocaleString('id-ID')}`;
-    if (simFeeEl) simFeeEl.textContent = `Rp ${((parseInt(sim.feeAmount || 0, 10) || 0)).toLocaleString('id-ID')}`;
-    if (simPenaltyDailyEl) simPenaltyDailyEl.textContent = `Rp ${((parseInt(sim.dailyPenaltyAmount || 0, 10) || 0)).toLocaleString('id-ID')}`;
-    if (simPenaltyCapEl) simPenaltyCapEl.textContent = `Rp ${((parseInt(sim.penaltyCapAmount || 0, 10) || 0)).toLocaleString('id-ID')}`;
-    if (simTotalDueEl) simTotalDueEl.textContent = `Rp ${((parseInt(sim.totalBeforePenalty || 0, 10) || 0)).toLocaleString('id-ID')}`;
+    if (simPrincipalEl) simPrincipalEl.textContent = `Rp${((parseInt(sim.principal || 0, 10) || 0)).toLocaleString('id-ID')}`;
+    if (simFeeEl) simFeeEl.textContent = `Rp${((parseInt(sim.feeAmount || 0, 10) || 0)).toLocaleString('id-ID')}`;
+    if (simPenaltyDailyEl) simPenaltyDailyEl.textContent = `Rp${((parseInt(sim.dailyPenaltyAmount || 0, 10) || 0)).toLocaleString('id-ID')}`;
+    if (simPenaltyCapEl) simPenaltyCapEl.textContent = `Rp${((parseInt(sim.penaltyCapAmount || 0, 10) || 0)).toLocaleString('id-ID')}`;
+    if (simTotalDueEl) simTotalDueEl.textContent = `Rp${((parseInt(sim.totalBeforePenalty || 0, 10) || 0)).toLocaleString('id-ID')}`;
     updateOrderCTAState();
 }
 
@@ -6929,7 +6934,7 @@ function renderPaymentSummary(snapshot, paymentMethod) {
         shippingEl.className = 'text-sm font-bold text-gray-800';
     }
     if (pointsEl) {
-        pointsEl.textContent = `+${totalPoints.toFixed(1)} Poin`;
+        pointsEl.textContent = `+${Math.floor(totalPoints)} Poin`;
         pointsEl.className = 'text-sm font-bold text-amber-600';
     }
     if (totalEl) totalEl.textContent = formatOrderCurrency(total);
@@ -7237,8 +7242,8 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         `${deliveryAddress && deliveryAddress.detail ? `*Alamat Pengiriman:* ${deliveryAddress.label}, ${deliveryAddress.recipient}\n${deliveryAddress.detail}${deliveryAddress.note ? `\nCatatan: ${deliveryAddress.note}` : ''}\n` : ''}\n` +
         `*Subtotal:* ${formatOrderCurrency(subtotal)}\n` +
         `*Ongkir:* ${shippingFeeText} (belum final)\n` +
-        `*TOTAL SEMENTARA: ${formatOrderCurrency(total)}*\n` +
-        `Catatan: area antar, ongkir, dan metode pembayaran [CONTOH] belum final; mohon konfirmasi sebelum membayar.\n` +
+        `*TOTAL PERKIRAAN (BUKAN TAGIHAN FINAL): ${formatOrderCurrency(total)}*\n` +
+        `Catatan: area antar, ongkir, dan metode pembayaran [CONTOH] belum final. Jangan membayar sebelum toko mengonfirmasi total final.\n` +
         `${paylaterDetailText}` +
         `*Estimasi Poin:* +${pointsEarned} Poin\n\n` +
         `Mohon segera diproses ya, terima kasih!`;

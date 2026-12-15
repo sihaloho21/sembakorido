@@ -59,7 +59,7 @@
     <link rel="stylesheet" href="assets/css/homepage-priority-p2.min.css?v=20261115a">
     <link rel="stylesheet" href="assets/css/homepage-priority-p3.min.css?v=20261108a">
     <link rel="stylesheet" href="assets/css/homepage-priority-p4.min.css?v=20261215e">
-    <link rel="stylesheet" href="assets/css/uiux-20261215.min.css?v=20261215f">
+    <link rel="stylesheet" href="assets/css/uiux-20261215.min.css?v=20261215g">
 </head>
 <body class="bg-gray-50">
     <main id="homepage-maintenance-screen" class="homepage-maintenance-screen" hidden aria-hidden="true" aria-labelledby="homepage-maintenance-title">
@@ -132,7 +132,8 @@
 
                     <div class="relative header-search-shell">
                         <label for="search-input" class="sr-only">Cari paket sembako</label>
-                        <input type="text" id="search-input" oninput="filterProducts()" placeholder="Cari Produk Favoritmu disini..." class="header-search-input">
+                        <input type="text" id="search-input" oninput="filterProducts()" placeholder="Cari produk favoritmu di sini..." class="header-search-input">
+                        <button type="button" id="search-clear" class="uiux-search-clear" aria-label="Hapus pencarian" hidden>&times;</button>
                         <button type="button" id="header-search-submit" class="header-search-submit" aria-label="Cari produk">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -147,7 +148,8 @@
                 <div class="header-search flex-1 px-1 md:hidden">
                     <div class="relative">
                         <label for="search-input-header" class="sr-only">Cari paket sembako</label>
-                        <input type="text" id="search-input-header" placeholder="Cari Produk Favoritmu disini..." class="h-11 w-full rounded-2xl border border-gray-200 bg-white px-4 pr-10 text-sm text-gray-700 transition focus:border-green-500 focus:ring-0 outline-none">
+                        <input type="text" id="search-input-header" placeholder="Cari produk favoritmu di sini..." class="h-11 w-full rounded-2xl border border-gray-200 bg-white px-4 pr-10 text-sm text-gray-700 transition focus:border-green-500 focus:ring-0 outline-none">
+                        <button type="button" id="search-clear-header" class="uiux-search-clear" aria-label="Hapus pencarian" hidden>&times;</button>
                         <svg aria-hidden="true" class="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
@@ -320,9 +322,9 @@
                 <h2 id="paket-contoh-title">Paket Sembako [CONTOH]</h2>
                 <p>Contoh susunan paket untuk gambaran. Stok 0, belum dijual, dan tidak bisa masuk keranjang.</p>
                 <div class="uiux-package-grid">
-                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Hemat Keluarga</h3><ul><li>Beras premium 5kg &times;1</li><li>Minyak goreng 2L &times;1</li><li>Susu UHT cokelat 250ml &times;1</li><li>Indomie Kaldu Ayam 65g &times;6</li></ul><p class="uiux-package-price">Rp 150.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
-                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Bulanan Lengkap</h3><ul><li>Beras premium 5kg &times;2</li><li>Minyak goreng 2L &times;2</li><li>Susu UHT cokelat 250ml &times;2</li><li>Indomie Kaldu Ayam 65g &times;12</li></ul><p class="uiux-package-price">Rp 300.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
-                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Parsel Sembako</h3><ul><li>Beras premium 5kg &times;1</li><li>Minyak goreng 2L &times;1</li><li>Susu UHT cokelat 250ml &times;3</li><li>Indomie Kaldu Ayam 65g &times;16</li></ul><p class="uiux-package-price">Rp 200.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
+                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Hemat Keluarga</h3><ul><li>Beras premium 5kg &times;1</li><li>Minyak goreng 2L &times;1</li><li>Susu UHT cokelat 250ml &times;1</li><li>Indomie Kaldu Ayam 65g &times;6</li></ul><p class="uiux-package-price">Rp150.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
+                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Bulanan Lengkap</h3><ul><li>Beras premium 5kg &times;2</li><li>Minyak goreng 2L &times;2</li><li>Susu UHT cokelat 250ml &times;2</li><li>Indomie Kaldu Ayam 65g &times;12</li></ul><p class="uiux-package-price">Rp300.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
+                    <article class="uiux-package-card"><span class="uiux-badge">[CONTOH] Belum dijual</span><h3>Paket Parsel Sembako</h3><ul><li>Beras premium 5kg &times;1</li><li>Minyak goreng 2L &times;1</li><li>Susu UHT cokelat 250ml &times;3</li><li>Indomie Kaldu Ayam 65g &times;16</li></ul><p class="uiux-package-price">Rp200.000 <small>[CONTOH]</small></p><button type="button" disabled>Belum Dijual</button></article>
                 </div>
             </section>
             <!-- Promotional Banner Carousel -->
@@ -575,9 +577,9 @@
                                 </div>
 
                                 <div class="detail-modal-secondary-price">
-                                    <span class="detail-modal-secondary-price-label">Bayar gajian</span>
+                                    <span class="detail-modal-secondary-price-label">Bayar Gajian [CONTOH — syarat belum final]</span>
                                     <p id="modal-gajian-price"></p>
-                                    <p id="modal-price-date"></p>
+                                    <p id="modal-price-date"></p><p class="credit-note">Harga kredit contoh, khusus akun terdaftar yang memenuhi syarat; biaya, tempo, dan persetujuan belum final. <a href="terms.html">Baca ketentuan</a> dan konfirmasi via WhatsApp sebelum memilih.</p>
                                 </div>
                             </div>
 
@@ -595,7 +597,7 @@
 
                             <div class="detail-modal-action-area">
                                 <div class="detail-modal-qty-box">
-                                    <p class="detail-modal-section-title">Qty</p>
+                                    <p class="detail-modal-section-title">Jumlah</p>
                                     <div class="detail-modal-qty-stepper">
                                         <button type="button" data-action="update-modal-qty" data-qty="-1" aria-label="Kurangi jumlah">-</button>
                                         <input type="number" id="modal-qty" value="1" min="1" readonly aria-label="Jumlah produk">
@@ -697,7 +699,7 @@
             <div class="detail-modal-mobile-actions" aria-label="Aksi cepat produk">
                 <div class="detail-modal-mobile-actions-inner">
                     <div class="detail-modal-mobile-qty">
-                        <p class="detail-modal-mobile-label">Qty</p>
+                        <p class="detail-modal-mobile-label">Jumlah</p>
                         <div class="detail-modal-mobile-stepper">
                             <button type="button" data-action="update-modal-qty-sticky" data-qty="-1" aria-label="Kurangi jumlah">-</button>
                             <input type="number" id="modal-qty-sticky" value="1" min="1" readonly aria-label="Jumlah produk">
@@ -1102,8 +1104,8 @@
                         </div>
                         <div class="border-t border-gray-200 my-2"></div>
                         <div class="payment-summary-row payment-summary-total-row">
-                            <span class="payment-summary-label text-base font-bold text-gray-800">Total Sementara [CONTOH ongkir]</span>
-                            <span id="payment-summary-total" class="payment-summary-value text-xl font-black text-green-700">Rp 0</span>
+                            <span class="payment-summary-label text-base font-bold text-gray-800">Total Perkiraan [CONTOH ongkir — bukan tagihan final]</span>
+                            <span id="payment-summary-total" class="payment-summary-value text-xl font-black text-green-700">Rp0</span>
                         </div>
                     </div>
                 </div>
@@ -1473,7 +1475,7 @@
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
             <!-- Header Modal -->
-            <div class="sticky top-0 text-white p-6 rounded-t-2xl flex justify-between items-center z-10" style="background: linear-gradient(to right, #16a34a, #0034ff);">
+            <div class="sticky top-0 text-white p-6 rounded-t-2xl flex justify-between items-center z-10" style="background: linear-gradient(to right, #14532d, #15803d);">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -1504,7 +1506,7 @@
                 <!-- Deskripsi -->
                 <div>
                     <p class="text-sm text-gray-600 leading-relaxed">
-                        <strong class="text-gray-800">Paket Sembako</strong> adalah platform belanja sembako online yang hadir untuk memudahkan masyarakat mendapatkan kebutuhan pokok sehari-hari dengan harga terjangkau dan kualitas terjamin. Kami berkomitmen menghadirkan produk segar langsung dari sumber terpercaya ke pintu rumah Anda.
+                        <strong class="text-gray-800">Paket Sembako</strong> adalah platform belanja sembako online yang hadir untuk memudahkan masyarakat mendapatkan kebutuhan pokok sehari-hari dengan harga yang tampil apa adanya di katalog. Area antar, ongkir, dan metode pembayaran masih [CONTOH] belum final — konfirmasi via WhatsApp sebelum membayar.
                     </p>
                 </div>
 
@@ -1523,8 +1525,8 @@
                             <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <div>
-                            <div class="text-sm font-bold text-gray-800">Kualitas Terjamin</div>
-                            <div class="text-xs text-gray-500 mt-0.5">Produk dipilih langsung dari sumber terpercaya</div>
+                            <div class="text-sm font-bold text-gray-800">Produk Terpilih</div>
+                            <div class="text-xs text-gray-500 mt-0.5">Periksa kondisi produk saat diterima; laporkan bila tidak sesuai</div>
                         </div>
                     </div>
                     <div class="bg-blue-50 rounded-xl p-4 flex flex-col items-center text-center gap-2">
@@ -1532,8 +1534,8 @@
                             <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                         </div>
                         <div>
-                            <div class="text-sm font-bold text-gray-800">Pengiriman Cepat</div>
-                            <div class="text-xs text-gray-500 mt-0.5">Estimasi 1–2 hari kerja ke seluruh area</div>
+                            <div class="text-sm font-bold text-gray-800">Pengiriman Dikonfirmasi</div>
+                            <div class="text-xs text-gray-500 mt-0.5">[CONTOH] Area antar dan estimasi belum final</div>
                         </div>
                     </div>
                     <div class="bg-yellow-50 rounded-xl p-4 flex flex-col items-center text-center gap-2">
@@ -1541,8 +1543,8 @@
                             <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <div>
-                            <div class="text-sm font-bold text-gray-800">Harga Terbaik</div>
-                            <div class="text-xs text-gray-500 mt-0.5">Harga eceran &amp; grosir yang kompetitif</div>
+                            <div class="text-sm font-bold text-gray-800">Harga Transparan</div>
+                            <div class="text-xs text-gray-500 mt-0.5">Harga katalog tampil apa adanya; total final dikonfirmasi toko</div>
                         </div>
                     </div>
                     <div class="bg-purple-50 rounded-xl p-4 flex flex-col items-center text-center gap-2">
@@ -1551,13 +1553,13 @@
                         </div>
                         <div>
                             <div class="text-sm font-bold text-gray-800">Program Poin</div>
-                            <div class="text-xs text-gray-500 mt-0.5">Kumpulkan poin &amp; tukarkan dengan hadiah menarik</div>
+                            <div class="text-xs text-gray-500 mt-0.5">[CONTOH] Aturan poin belum final</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Fokus layanan -->
-                <div class="rounded-xl p-4 text-center text-white" style="background: linear-gradient(to right, #16a34a, #0034ff);">
+                <div class="rounded-xl p-4 text-center text-white" style="background: linear-gradient(to right, #14532d, #15803d);">
                     <p class="text-sm font-semibold leading-relaxed">Katalog sembako untuk kebutuhan harian, dengan pemesanan yang mudah dan bantuan langsung dari tim kami.</p>
                 </div>
 
@@ -1592,7 +1594,7 @@
     <!-- Modal: Syarat & Ketentuan -->
     <div id="terms-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title" tabindex="-1" data-modal>
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div class="sticky top-0 text-white p-6 rounded-t-2xl flex justify-between items-center z-10" style="background: linear-gradient(to right, #16a34a, #0034ff);">
+            <div class="sticky top-0 text-white p-6 rounded-t-2xl flex justify-between items-center z-10" style="background: linear-gradient(to right, #14532d, #15803d);">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center" aria-hidden="true">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h6.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -1651,7 +1653,7 @@
     <!-- Modal: Kebijakan Privasi -->
     <div id="privacy-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" tabindex="-1" data-modal>
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div class="sticky top-0 text-white p-6 rounded-t-2xl flex justify-between items-center z-10" style="background: linear-gradient(to right, #16a34a, #0034ff);">
+            <div class="sticky top-0 text-white p-6 rounded-t-2xl flex justify-between items-center z-10" style="background: linear-gradient(to right, #14532d, #15803d);">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center" aria-hidden="true">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v2h8z"/></svg>
@@ -1794,7 +1796,7 @@
                     <ul class="space-y-2">
                         <li><a href="faq.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Pertanyaan Umum</a></li>
                         <li><a href="cara-belanja.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Cara Belanja</a></li>
-                        <li><a href="transaksi.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Lacak Pesanan</a></li>
+                        <li><a href="transaksi.html" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Transaksi Saya</a></li>
                         <li><a href="/#katalog" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Katalog: Mie</a></li>
                         <li><a href="/#katalog" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Katalog: Beras</a></li>
                         <li><a href="/#katalog" class="text-gray-300 hover:text-green-400 text-sm transition-colors">Katalog: Kebutuhan Dapur</a></li>
@@ -1985,11 +1987,11 @@
     <script src="assets/js/api-service.min.js?v=20261215d"></script>
     <script src="assets/js/gas-actions.min.js?v=20261215d"></script>
     <script src="assets/js/api-helper.min.js?v=20261215d"></script>
-    <script src="assets/js/payment-logic.min.js?v=20261215d"></script>
+    <script src="assets/js/payment-logic.min.js?v=20261215g"></script>
     <script src="assets/js/paylater-logic.min.js?v=20261215d"></script>
     <script src="assets/js/tiered-pricing-logic.min.js?v=20261215d"></script>
     <script src="assets/js/image-slider.min.js?v=20261215d"></script>
-    <script src="assets/js/promo-banner-carousel.min.js?v=20261215d"></script>
+    <script src="assets/js/promo-banner-carousel.min.js?v=20261215g"></script>
     <script src="assets/js/category-showcase.min.js?v=20261215d"></script>
     <script src="assets/js/sanitize.min.js"></script>
     <!-- Modal Detail Pesanan -->
@@ -2006,9 +2008,9 @@
             </div>
         </div>
     </div>
-    <script src="assets/js/script.min.js?v=20261215f"></script>
+    <script src="assets/js/script.min.js?v=20261215g"></script>
     <script src="assets/js/transaction-badge.min.js?v=20261215d"></script>
-    <script src="assets/js/uiux-20261215.min.js?v=20261215f" defer></script>
+    <script src="assets/js/uiux-20261215.min.js?v=20261215g" defer></script>
 
     <script>
         (function () {

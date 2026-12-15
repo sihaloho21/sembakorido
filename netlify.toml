@@ -268,3 +268,28 @@ publish = "."
     [build.processing.js]
 
   [build.services]
+
+# Halaman lama yatim (audit 2026-12-15): arahkan ke katalog, file dihapus.
+[[redirects]]
+  from = "/produk/*"
+  to = "/#katalog"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/promo_katalog.html"
+  to = "/#katalog"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin_katalog.html"
+  to = "/admin/index.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/product-card-structured-tailwind.html"
+  to = "/#katalog"
+  status = 301
+  force = true

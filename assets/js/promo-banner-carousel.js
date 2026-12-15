@@ -163,14 +163,17 @@ class PromotionalBannerCarousel {
     }
 
     renderBannerSlide(banner, index) {
-        const hasLink = banner.cta_url && banner.cta_url.trim() !== '';
+        const hasLink = (banner.cta_url && banner.cta_url.trim() !== '') || /paket hemat ceria|paket super lengkap/i.test(banner.title || '');
         const hasCaption = (banner.title && banner.title.trim() !== '') || 
                           (banner.subtitle && banner.subtitle.trim() !== '') || 
                           (banner.cta_text && banner.cta_text.trim() !== '');
-        const safeTitle = escapeHtml(banner.title || '');
-        const safeSubtitle = escapeHtml(banner.subtitle || '');
-        const safeCtaText = escapeHtml(banner.cta_text || '');
-        const safeLink = sanitizeUrl(banner.cta_url, '#');
+        const isLegacyPackage = /paket hemat ceria|paket super lengkap/i.test(banner.title || '');
+        const safeTitle = escapeHtml((banner.title || '') + (isLegacyPackage ? ' [CONTOH]' : ''));
+        const safeSubtitle = escapeHtml(isLegacyPackage
+            ? 'Contoh paket — isi dan harga belum final, belum dijual. Lihat kartu paket contoh di atas.'
+            : (banner.subtitle || ''));
+        const safeCtaText = escapeHtml(isLegacyPackage ? 'Lihat Paket Contoh' : (banner.cta_text || ''));
+        const safeLink = isLegacyPackage ? '#paket-contoh' : sanitizeUrl(banner.cta_url, '#');
         const safeImage = sanitizeUrl(banner.image_url, 'https://placehold.co/1200x400?text=Banner+Promosi');
         const usesCriticalLocalAsset = index === 0 && safeImage.includes(CRITICAL_PROMO_SOURCE_TOKEN);
         const optimizedImage = usesCriticalLocalAsset
