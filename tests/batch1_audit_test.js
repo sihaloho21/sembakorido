@@ -7,10 +7,11 @@ const expect = (condition, message) => {
   if (!condition) throw new Error(`[batch1-audit] ${message}`);
 };
 
-// Handler tutup sidebar kategori terhubung (sebelumnya data-action mati).
+// Batch 3: sidebar kategori yatim dihapus (duplikat chip + bottom sheet
+// Kategori mobile + menu header desktop); pemicu sheet tetap ada.
 const index = read("index.html");
-expect(index.includes("bindAll('[data-action=\"close-category\"]', () => closeCategorySidebar());"),
-  "close-category handler bound");
+expect(!index.includes('id="category-sidebar"'), "sidebar yatim dihapus");
+expect(index.includes('data-action="open-category-sheet"'), "tombol Kategori mobile ada");
 expect(index.includes('id="modal-qty" value="1" min="1" readonly aria-label="Jumlah produk"'),
   "modal-qty aria-label");
 expect(index.includes('<label for="customer-name"') && index.includes('id="customer-name-error"'),

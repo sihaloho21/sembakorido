@@ -191,14 +191,14 @@ class PromotionalBannerCarousel {
                     ${hasLink ? `<a href="${safeLink}" class="promo-banner-link">` : ''}
                         <div class="promo-banner-image-container lazy-image-wrapper">
                             <div class="skeleton skeleton-banner"></div>
-                            <img src="${optimizedImage}" alt="${safeTitle || 'Banner Promosi'}" class="promo-banner-image" loading="${imageLoading}" fetchpriority="${fetchPriority}" decoding="async" width="${imageWidth}" height="400" data-fallback-src="https://placehold.co/1200x400?text=Banner+Promosi" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
+                            <img src="${optimizedImage}" alt="${safeTitle || 'Kebutuhan harian keluarga — Paket Sembako'}" class="promo-banner-image" loading="${imageLoading}" fetchpriority="${fetchPriority}" decoding="async" width="${imageWidth}" height="400" data-fallback-src="https://placehold.co/1200x400?text=Banner+Promosi" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
                         </div>
                         ${hasCaption ? `
                         <div class="promo-banner-caption">
-                            <span class="promo-banner-eyebrow">PROMO PILIHAN</span>
+                            <span class="promo-banner-eyebrow">PAKET SEMBAKO</span>
                             ${banner.title ? `<h3 class="promo-banner-title">${safeTitle}</h3>` : ''}
                             ${banner.subtitle ? `<p class="promo-banner-subtitle">${safeSubtitle}</p>` : ''}
-                            ${banner.cta_text && hasLink ? `<button class="promo-cta-button">${safeCtaText}</button>` : ''}
+                            ${banner.cta_text && hasLink ? `<span class="promo-cta-button">${safeCtaText}</span>` : ''}
                         </div>
                         ` : ''}
                     ${hasLink ? `</a>` : ''}

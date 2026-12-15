@@ -392,14 +392,29 @@
                 <p id="category-results-count" class="category-page-results-count" role="status" aria-live="polite" aria-atomic="true">Memuat produk…</p>
                 <p id="category-results-message" class="category-page-results-message" aria-live="polite" hidden></p>
                 <button id="category-page-retry" class="category-page-retry" type="button" hidden>Coba lagi</button>
+                <div id="category-empty-actions" hidden style="flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+                    <a href="/#katalog" style="padding:0.65rem 1.25rem;border-radius:0.75rem;background:#16a34a;color:#fff;font-size:0.875rem;font-weight:700;text-decoration:none;">Lihat Katalog</a>
+                    <a href="https://wa.me/628993370200" target="_blank" rel="noopener noreferrer" style="padding:0.65rem 1.25rem;border-radius:0.75rem;border:1px solid #16a34a;color:#15803d;font-size:0.875rem;font-weight:700;text-decoration:none;">Tanya via WhatsApp</a>
+                </div>
             </section>
             <div class="catalog-results-heading" aria-labelledby="catalog-results-title">
                 <div>
                     <p class="catalog-results-eyebrow">PILIHAN HARIAN</p>
                     <h2 id="catalog-results-title">Katalog Produk</h2>
-                    <p class="catalog-results-copy">Temukan kebutuhan rumah tangga dengan harga promo yang jelas dan mudah dibandingkan.</p>
+                    <p class="catalog-results-copy">Temukan kebutuhan rumah tangga, bandingkan harga, dan cek stok yang tersedia.</p>
+                    <p id="catalog-results-count" role="status" aria-live="polite" aria-atomic="true" style="font-size:0.85rem;color:#6b7280;margin-top:0.25rem;">Memuat produk…</p>
                 </div>
-                <span class="catalog-results-note">Stok diperbarui berkala</span>
+                <div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end;">
+                    <span class="catalog-results-note">Stok diperbarui berkala</span>
+                    <label for="catalog-sort" style="font-size:0.8rem;font-weight:600;color:#374151;">Urutkan
+                        <select id="catalog-sort" aria-label="Urutkan produk" style="margin-left:0.35rem;padding:0.4rem 0.6rem;border:1px solid #d1d5db;border-radius:0.6rem;font-size:0.85rem;background:#fff;color:#111827;">
+                            <option value="relevan" selected>Paling relevan</option>
+                            <option value="harga-asc">Harga terendah</option>
+                            <option value="harga-desc">Harga tertinggi</option>
+                            <option value="nama-az">Nama A–Z</option>
+                        </select>
+                    </label>
+                </div>
             </div>
             <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-6">
                 <!-- Products will be loaded here -->
@@ -688,7 +703,7 @@
     <!-- Lightbox Modal for zoomed images -->
     <div id="lightbox-modal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-[60] hidden flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Tampilan gambar" tabindex="-1" data-modal>
         <div class="relative w-full h-full flex items-center justify-center p-4">
-            <img id="lightbox-image" class="max-w-full max-h-full object-contain transition-transform duration-300 cursor-zoom-in" src="" alt="Product Image" data-fallback-src="https://placehold.co/600x600?text=Produk">
+            <img id="lightbox-image" class="max-w-full max-h-full object-contain transition-transform duration-300 cursor-zoom-in" src="" alt="Foto produk" width="800" height="800" decoding="async" data-fallback-src="assets/img/product-placeholder.svg">
             <button class="absolute top-6 right-6 text-white hover:text-gray-300 transition" data-action="close-lightbox" aria-label="Tutup">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
@@ -973,7 +988,7 @@
                         <div class="text-center space-y-3">
                             <p class="text-xs font-bold text-gray-700">[CONTOH] QRIS belum final — jangan bayar sebelum konfirmasi via WhatsApp 0899-3370-200</p>
                             <div class="bg-gray-50 p-3 rounded-xl">
-                                <img src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp" alt="QRIS Paket Sembako" loading="lazy" decoding="async" class="mx-auto max-w-[200px] w-full" data-fallback-src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp">
+                                <img src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp" alt="Kode QRIS Paket Sembako" loading="lazy" decoding="async" width="200" height="200" class="mx-auto max-w-[200px] w-full" data-fallback-src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp">
                             </div>
                             <a href="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp" download="QRIS_Paket_Sembako.webp" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-4 rounded-lg transition">
                                 <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
@@ -1111,7 +1126,7 @@
                 </button>
             </div>
             <div class="bg-white p-2  rounded-xl mb-4">
-                <img src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp" alt="QRIS Paket Sembako" loading="lazy" decoding="async" class="mx-auto" data-fallback-src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp">
+                <img src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp" alt="Kode QRIS Paket Sembako" loading="lazy" decoding="async" width="200" height="200" class="mx-auto" data-fallback-src="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp">
             </div>
             <p class="text-xs text-gray-600 mb-4">Silakan screenshot atau scan langsung QRIS di atas untuk melakukan pembayaran.</p>
             <a href="https://ik.imagekit.io/gosembako/BAHAN%20POKOK/QRIS-GOSEMBAKO.webp" download="QRIS_Paket_Sembako.webp" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-4 rounded-lg transition">
@@ -1732,42 +1747,6 @@
         </div>
     </nav>
 
-    <!-- Category Sidebar -->
-    <aside id="category-sidebar" class="fixed top-0 left-0 h-full w-80 bg-white shadow-2xl transform -translate-x-full transition-transform duration-300 z-[60] overflow-y-auto">
-        <!-- Header -->
-        <div class="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white p-4 flex justify-between items-center z-10">
-            <div class="flex items-center gap-2">
-                <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-                <h4 class="text-xl font-bold">Kategori</h4>
-            </div>
-            <button type="button" data-action="close-category" class="p-2 hover:bg-white/20 rounded-lg transition" aria-label="Tutup menu kategori">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-            </button>
-        </div>
-        
-        <!-- Category List -->
-        <ul id="sidebar-category-list" class="p-4">
-            <!-- Categories will be dynamically loaded here -->
-            <li class="border-b border-gray-100 last:border-0">
-                <button type="button" data-action="select-sidebar-category" data-category="Semua" class="flex items-center gap-3 py-3 px-2 hover:bg-green-50 rounded-lg transition group" aria-label="Semua Produk">
-                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition">
-                        <svg aria-hidden="true" class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"/>
-                        </svg>
-                    </div>
-                    <span class="font-semibold text-gray-700 group-hover:text-green-700">Semua Produk</span>
-                </button>
-            </li>
-        </ul>
-    </aside>
-
-    <!-- Sidebar Overlay -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-[55]" data-action="close-category" role="button" tabindex="0" aria-label="Tutup menu kategori" onkeydown="if(event.key === 'Enter' || event.key === ' ') closeCategorySidebar()"></div>
-
     <!-- Footer -->
     <footer class="bg-slate-900 text-white py-12 mb-16 md:mb-0">
         <div class="container mx-auto px-4">
@@ -1971,8 +1950,8 @@
     <script src="assets/js/paylater-logic.js"></script>
     <script src="assets/js/tiered-pricing-logic.js"></script>
     <script src="assets/js/image-slider.js?v=20260424a"></script>
-    <script src="assets/js/promo-banner-carousel.js"></script>
-    <script src="assets/js/category-showcase.js?v=20261118a"></script>
+    <script src="assets/js/promo-banner-carousel.js?v=20261215c"></script>
+    <script src="assets/js/category-showcase.js?v=20261215c"></script>
     <script src="assets/js/sanitize.min.js"></script>
     <!-- Modal Detail Pesanan -->
     <div id="order-detail-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-[9999]" role="dialog" aria-modal="true" aria-labelledby="order-detail-title" tabindex="-1" data-modal>
@@ -1988,7 +1967,7 @@
             </div>
         </div>
     </div>
-    <script src="assets/js/script.js?v=20261215b"></script>
+    <script src="assets/js/script.js?v=20261215c"></script>
     <script src="assets/js/transaction-badge.js"></script>
 
     <script>
@@ -2064,7 +2043,6 @@
             });
             bindAll('[data-action="logo-click"]', () => handleLogoClick());
             bindAll('[data-action="open-cart"]', () => openCartModal());
-            bindAll('[data-action="close-category"]', () => closeCategorySidebar());
             bindAll('[data-action="open-reward"]', () => openRewardModal());
             bindAll('[data-action="close-reward"]', () => closeRewardModal());
             bindAll('[data-action="close-cart"]', () => closeCartModal());

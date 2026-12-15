@@ -34,8 +34,8 @@ assert.deepEqual(JSON.parse(JSON.stringify(normalize({ enabled: true, categories
     enabled: true,
     background_color: '#f0fdf4',
     categories: [
-        { category: 'Minyak Goreng', enabled: true, sort_order: 2, max_products: 10, image_url: '', image_alt: 'Promo kategori produk Minyak Goreng', theme_color: '#f0fdf4' },
-        { category: 'Mie Instan', enabled: false, sort_order: 4, max_products: 5, image_url: '', image_alt: 'Promo kategori produk Mie Instan', theme_color: '#f0fdf4' }
+        { category: 'Minyak Goreng', enabled: true, sort_order: 2, max_products: 10, image_url: '', image_alt: 'Kategori produk Minyak Goreng', theme_color: '#f0fdf4' },
+        { category: 'Mie Instan', enabled: false, sort_order: 4, max_products: 5, image_url: '', image_alt: 'Kategori produk Mie Instan', theme_color: '#f0fdf4' }
     ]
 });
 

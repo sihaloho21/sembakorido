@@ -44,6 +44,7 @@ let cart = JSON.parse(localStorage.getItem('sembako_cart')) || [];
 let allProducts = [];
 let allCategories = [];
 let currentCategory = 'Semua';
+let currentSort = 'relevan';
 let currentPage = 1;
 const itemsPerPage = 12;
 let filteredProducts = [];
@@ -531,13 +532,19 @@ function showCategoryPageLoading() {
 function updateCategoryPageResults(query, count) {
     const countElement = document.getElementById('category-results-count');
     if (countElement) countElement.textContent = formatCategoryResultsCount(count);
+    const emptyActions = document.getElementById('category-empty-actions');
     if (count > 0) {
         setCategoryPageMessage('', false);
+        if (emptyActions) { emptyActions.hidden = true; emptyActions.style.display = 'none'; }
         return;
     }
+    // Kategori dikenal tetapi kosong (mis. Promo / Paket Sembako yang
+    // isinya masih [CONTOH] stok 0): jujur, beri jalan keluar, jangan
+    // berpura-pura ada promo/paket final.
     setCategoryPageMessage(query
-        ? 'Produk tidak ditemukan. Coba kata kunci lain.'
-        : 'Belum ada produk tersedia di kategori ini.', false);
+        ? 'Produk tidak ditemukan. Coba kata kunci lain, atau hapus pencarian untuk melihat semua isi kategori ini.'
+        : `Belum ada produk tersedia di kategori ${categoryPageCategory || 'ini'} saat ini. Lihat katalog lain, atau tanya ketersediaan via WhatsApp 0899-3370-200.`, false);
+    if (emptyActions) { emptyActions.hidden = false; emptyActions.style.display = 'flex'; }
 }
 
 function initializeCategoryPageShell() {
@@ -592,7 +599,7 @@ function resolveCategoryPageRoute() {
     const params = new URLSearchParams(window.location.search || '');
     const requestedId = String(params.get('category_id') || '').trim();
     const activeCategories = Array.isArray(allCategories) ? allCategories.filter((item) => item && item.active !== false) : [];
-    const resolvedName = resolveCategoryNameFromRoute(getDisplayCategories(), categoryPageRequestedSlug, categoryPageRequestedName);
+    const resolvedName = resolveCategoryNameFromRoute(getAllCategoryNames(), categoryPageRequestedSlug, categoryPageRequestedName);
     const category = (requestedId && activeCategories.find((item) => item.id === requestedId)) ||
         activeCategories.find((item) => item.name.replace(/\s+/g, ' ').toLocaleLowerCase('id') === String(resolvedName).replace(/\s+/g, ' ').toLocaleLowerCase('id')) || null;
     const categoryName = category ? category.name : resolvedName;
@@ -666,7 +673,10 @@ function deriveCategoriesFromProducts() {
     return Array.from(categoriesSet).sort((a, b) => a.localeCompare(b, 'id'));
 }
 
-function getDisplayCategories() {
+function getAllCategoryNames() {
+    // Semua kategori dikenal (sheet + produk), termasuk yang kosong.
+    // Dipakai resolusi rute agar URL kategori kosong menampilkan keadaan
+    // kosong yang jujur, bukan "tidak ditemukan".
     const fromProducts = deriveCategoriesFromProducts();
     const fromSheet = (Array.isArray(allCategories) ? allCategories : [])
         .filter((item) => item && item.active !== false)
@@ -683,6 +693,32 @@ function getDisplayCategories() {
     fromSheet.forEach(pushUnique);
     fromProducts.forEach(pushUnique);
     return merged;
+}
+
+function getDisplayCategories() {
+    // Chip/menu/sheet hanya kategori yang benar-benar punya produk
+    // tersedia (tidak disembunyikan, stok > 0). Kategori kosong seperti
+    // Promo dan Paket Sembako/Parsel (bundle [CONTOH] stok 0) tidak
+    // ditampilkan agar tidak membingungkan; urutan sheet dipertahankan.
+    const availableKeys = new Set();
+    const availableIds = new Set();
+    (Array.isArray(allProducts) ? allProducts : []).forEach((product) => {
+        if (!product || product.isHidden === true || !hasProductAvailableStock(product)) return;
+        const key = normalizeCategoryLabel(product.category || product.kategori).toLocaleLowerCase('id');
+        if (key) availableKeys.add(key);
+        const id = String(product.kategori_id || product.category_id || product.categoryId || '').trim();
+        if (id) availableIds.add(id);
+    });
+    const sheetByKey = new Map();
+    (Array.isArray(allCategories) ? allCategories : [])
+        .filter((item) => item && item.active !== false)
+        .forEach((item) => sheetByKey.set(normalizeCategoryLabel(item.name).toLocaleLowerCase('id'), item));
+    return getAllCategoryNames().filter((name) => {
+        const key = name.toLocaleLowerCase('id');
+        if (availableKeys.has(key)) return true;
+        const record = sheetByKey.get(key);
+        return Boolean(record && record.id && availableIds.has(String(record.id).trim()));
+    });
 }
 
 async function fetchCategories() {
@@ -2208,7 +2244,7 @@ function getP2MiniCard(product) {
     const discount = getProductDiscountPercent(product);
     return `<article class="p2-mini-card">
         <button type="button" data-action="quick-view" data-product-id="${escapeHtml(id)}" class="p2-mini-card__image" aria-label="Lihat cepat ${escapeHtml(product.nama)}">
-            <img src="${image}" alt="${escapeHtml(product.nama)}" loading="lazy" data-fallback-src="assets/img/product-placeholder.svg">
+            <img src="${image}" alt="Foto produk ${escapeHtml(product.nama)}" loading="lazy" decoding="async" width="320" height="240" data-fallback-src="assets/img/product-placeholder.svg">
             ${discount > 0 ? `<span class="p2-mini-card__discount">-${discount}%</span>` : ''}
         </button>
         <div class="p2-mini-card__body">
@@ -2266,7 +2302,7 @@ function openQuickView(product) {
     const id = String(product.productId || product.id || product.sku || product.slug || '');
     const safeImage = optimizeImageUrl(sanitizeUrl((product.gambar || '').split(',')[0], 'assets/img/product-placeholder.svg'), 640, 480);
     const discount = getProductDiscountPercent(product);
-    content.innerHTML = `<div class="p2-quick-view__media"><img src="${safeImage}" alt="${escapeHtml(product.nama)}" data-fallback-src="assets/img/product-placeholder.svg"></div><div class="p2-quick-view__body"><p class="p2-product-rail__eyebrow">QUICK VIEW</p><h2 id="quick-view-title">${escapeHtml(product.nama)}</h2><div class="p2-quick-view__price"><strong>Rp ${getProductPrice(product).toLocaleString('id-ID')}</strong>${discount ? `<span>-${discount}%</span>` : ''}</div><p class="p2-quick-view__description">${escapeHtml(product.deskripsi || 'Produk pilihan Paket Sembako untuk kebutuhan harian Anda.')}</p><div class="p3-share-actions"><button type="button" data-action="share-product" data-product-id="${escapeHtml(id)}" class="p3-share-action">Bagikan produk</button></div><div class="p2-quick-view__actions"><button type="button" data-action="show-detail" data-product-id="${escapeHtml(id)}" class="p2-quick-view__secondary">Detail lengkap</button><button type="button" data-action="add-to-cart" data-product-id="${escapeHtml(id)}" class="p2-quick-view__primary">Tambah ke keranjang</button></div></div>`;
+    content.innerHTML = `<div class="p2-quick-view__media"><img src="${safeImage}" alt="Foto produk ${escapeHtml(product.nama)}" width="640" height="480" decoding="async" data-fallback-src="assets/img/product-placeholder.svg"></div><div class="p2-quick-view__body"><p class="p2-product-rail__eyebrow">QUICK VIEW</p><h2 id="quick-view-title">${escapeHtml(product.nama)}</h2><div class="p2-quick-view__price"><strong>Rp ${getProductPrice(product).toLocaleString('id-ID')}</strong>${discount ? `<span>-${discount}%</span>` : ''}</div><p class="p2-quick-view__description">${escapeHtml(product.deskripsi || 'Produk pilihan Paket Sembako untuk kebutuhan harian Anda.')}</p><div class="p3-share-actions"><button type="button" data-action="share-product" data-product-id="${escapeHtml(id)}" class="p3-share-action">Bagikan produk</button></div><div class="p2-quick-view__actions"><button type="button" data-action="show-detail" data-product-id="${escapeHtml(id)}" class="p2-quick-view__secondary">Detail lengkap</button><button type="button" data-action="add-to-cart" data-product-id="${escapeHtml(id)}" class="p2-quick-view__primary">Tambah ke keranjang</button></div></div>`;
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('p2-quick-view-open');
@@ -2292,7 +2328,21 @@ function renderProducts(products) {
             if (pagination) pagination.innerHTML = '';
             return;
         }
-        grid.innerHTML = '<p class="text-center col-span-full text-gray-500 py-10">Tidak ada produk yang ditemukan.</p>';
+        const searchEl = document.getElementById('search-input');
+        const activeQuery = searchEl ? searchEl.value.trim() : '';
+        const emptyTitle = activeQuery
+            ? `Tidak ada hasil untuk "${activeQuery}"`
+            : (currentCategory !== 'Semua'
+                ? `Belum ada produk tersedia di kategori ${currentCategory}`
+                : 'Belum ada produk tersedia');
+        grid.innerHTML = `<div class="col-span-full text-center py-10 px-4" role="status">
+            <p class="font-bold text-gray-700 mb-2">${escapeHtml(emptyTitle)}</p>
+            <p class="text-sm text-gray-500 mb-5">Coba kata kunci yang lebih umum (mis. beras, minyak, gula), pilih kategori lain, atau tanya ketersediaan via WhatsApp.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" data-action="reset-catalog" class="px-5 py-2.5 rounded-xl bg-green-600 text-white text-sm font-bold hover:bg-green-700 transition">Lihat Semua Produk</button>
+                <a href="https://wa.me/628993370200" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-green-600 text-green-700 text-sm font-bold hover:bg-green-50 transition">Tanya via WhatsApp</a>
+            </div>
+        </div>`;
         document.getElementById('pagination-container').innerHTML = '';
         return;
     }
@@ -2379,7 +2429,7 @@ function renderProducts(products) {
 	                    <div class="lazy-image-wrapper bg-white relative" style="aspect-ratio: 4 / 3;">
                             <div class="skeleton skeleton-product-image"></div>
                             ${!isHiddenProd ? `<button type="button" data-action="quick-view" data-product-id="${productId}" class="p2-quick-view-trigger" aria-label="Lihat cepat ${escapeHtml(p.nama)}" title="Lihat cepat"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.4-5 9.5-5 9.5 5 9.5 5-3.4 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>` : ''}
-                            <img src="${optimizedImage}" alt="${escapeHtml(p.nama)}" ${imageActionAttrs} class="product-card-image w-full h-full object-contain object-center bg-white transition-opacity ${imageInteractiveClass}" loading="lazy" decoding="async" width="1024" height="1024" data-fallback-src="assets/img/product-placeholder.svg" onload="this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');" onerror="this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');">
+                            <img src="${optimizedImage}" alt="Foto produk ${escapeHtml(p.nama)}" ${imageActionAttrs} class="product-card-image w-full h-full object-contain object-center bg-white transition-opacity ${imageInteractiveClass}" loading="lazy" decoding="async" width="720" height="540" data-fallback-src="assets/img/product-placeholder.svg" onload="this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');" onerror="if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='1';this.src='assets/img/product-placeholder.svg';} this.classList.add('loaded'); this.closest('.lazy-image-wrapper')?.querySelector('.skeleton-product-image')?.style.setProperty('display','none');">
 	                    ${!isHiddenProd && !hasVariations ? `
 	                    <div class="product-card-cart-slot product-card-cart-slot--overlay" data-product-cart-slot data-product-id="${productId}" data-cart-mode="${inlineCartState.mode}" data-cart-qty="${inlineCartState.quantity}">
 	                        ${renderProductCardCartControl(p)}
@@ -2437,14 +2487,48 @@ function sortProductsByAvailability(products) {
         .map(({ product }) => product);
 }
 
+function sortCatalogProducts(products, sortValue) {
+    const list = Array.isArray(products) ? [...products] : [];
+    const priceOf = (product) => {
+        const price = Number(product && product.harga);
+        return Number.isFinite(price) && price > 0 ? price : null;
+    };
+    if (sortValue === 'harga-asc' || sortValue === 'harga-desc') {
+        const direction = sortValue === 'harga-asc' ? 1 : -1;
+        return list
+            .map((product, index) => ({ product, index }))
+            .sort((a, b) => {
+                const priceA = priceOf(a.product);
+                const priceB = priceOf(b.product);
+                if (priceA === null && priceB === null) return a.index - b.index;
+                if (priceA === null) return 1; // harga tak valid selalu terakhir
+                if (priceB === null) return -1;
+                return (priceA - priceB) * direction || a.index - b.index;
+            })
+            .map(({ product }) => product);
+    }
+    if (sortValue === 'nama-az') {
+        return list.sort((a, b) => String(a && a.nama || '').localeCompare(String(b && b.nama || ''), 'id'));
+    }
+    return list; // 'relevan': urutan ketersediaan + urutan katalog
+}
+
+function updateCatalogResultsCount(count) {
+    const countElement = document.getElementById('catalog-results-count');
+    if (!countElement) return;
+    const safeCount = Math.max(0, Number(count) || 0);
+    const scope = currentCategory !== 'Semua' ? ` di kategori ${currentCategory}` : '';
+    countElement.textContent = `Menampilkan ${safeCount.toLocaleString('id-ID')} produk${scope}`;
+}
+
 function filterProducts() {
     if (categoryPageMode) {
         if (!categoryPageReady) return;
         const categorySearchInput = document.getElementById('category-product-search');
         const categoryQuery = categorySearchInput ? normalizeSearch(categorySearchInput.value) : '';
-        filteredProducts = sortProductsByAvailability(
+        filteredProducts = sortCatalogProducts(sortProductsByAvailability(
             getCategoryPageProducts(allProducts, categoryPageCategory, categoryQuery)
-        );
+        ), currentSort);
         currentPage = 1;
         renderProducts(filteredProducts);
         renderPagination(filteredProducts.length);
@@ -2465,10 +2549,11 @@ function filterProducts() {
         return matchesSearch && matchesCategory;
     });
 
-    filteredProducts = sortProductsByAvailability(filteredProducts);
+    filteredProducts = sortCatalogProducts(sortProductsByAvailability(filteredProducts), currentSort);
     currentPage = 1; // Reset to first page on filter
     renderProducts(filteredProducts);
     renderPagination(filteredProducts.length);
+    updateCatalogResultsCount(filteredProducts.length);
     renderSearchSuggestions(query);
 }
 
@@ -2489,7 +2574,7 @@ function matchesQuery(product, query, includeVariations = false) {
     const variationNames = includeVariations && Array.isArray(product.variations)
         ? product.variations.map((variation) => variation && variation.nama).filter(Boolean).join(' ')
         : '';
-    const name = normalizeSearch(`${product.nama || ''} ${variationNames}`);
+    const name = normalizeSearch(`${product.nama || ''} ${product.category || product.kategori || ''} ${variationNames}`);
     const desc = normalizeSearch(product.deskripsi || '');
     const haystack = `${name} ${desc}`.trim();
     const compactQuery = query.replace(/\s+/g, '');
@@ -2558,7 +2643,7 @@ function closeSearchSuggestions() {
 function getSearchSuggestions(query, limit = 6) {
     const tokens = tokenize(query);
     if (tokens.length === 0) return [];
-    const scored = allProducts.map((product) => {
+    const scored = allProducts.filter((product) => product && product.isHidden !== true && hasProductAvailableStock(product)).map((product) => {
         const nameTokens = tokenize(product.nama);
         const descTokens = tokenize(product.deskripsi || '');
         const pool = [...nameTokens, ...descTokens];
@@ -3521,7 +3606,7 @@ function updateCartUI() {
         return `
             <article class="cart-item">
                 <div class="cart-item__media">
-                    <img src="${safeImage}" alt="${safeProductName}" data-fallback-src="https://placehold.co/100x100?text=Produk">
+                    <img src="${safeImage}" alt="Foto produk ${safeProductName}" loading="lazy" decoding="async" width="100" height="100" data-fallback-src="assets/img/product-placeholder.svg">
                 </div>
                 <div class="cart-item__content">
                     <div class="cart-item__topline">
@@ -4730,7 +4815,7 @@ function renderModalRelatedProducts(product) {
             <article class="detail-related-card">
                 <div class="detail-related-media">
                     ${hasDiscount ? `<span class="detail-related-badge">${discountPercent}%</span>` : ''}
-                    <img src="${mainImage}" alt="${escapeHtml(item.nama)}" data-fallback-src="https://placehold.co/300x300?text=Produk">
+                    <img src="${mainImage}" alt="Foto produk ${escapeHtml(item.nama)}" loading="lazy" decoding="async" width="300" height="300" data-fallback-src="assets/img/product-placeholder.svg">
                 </div>
                 <div class="detail-related-body">
                     <p class="detail-related-category">${escapeHtml(item.category || item.kategori || 'Produk')}</p>
@@ -5658,7 +5743,7 @@ function renderOrderSummary() {
 
         photosHtml += `
             <div class="relative w-12 h-12 rounded-lg border border-gray-200 overflow-hidden bg-white">
-                <img src="${safeImage}" alt="${escapeHtml(item.nama)}" class="w-full h-full object-cover">
+                <img src="${safeImage}" alt="Foto produk ${escapeHtml(item.nama)}" loading="lazy" decoding="async" width="400" height="400" data-fallback-src="assets/img/product-placeholder.svg" class="w-full h-full object-cover">
                 ${isLastVisible ? `
                     <div class="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-xs font-bold">
                         +${items.length - (maxVisible - 1)}
@@ -5691,7 +5776,7 @@ function renderOrderSummary() {
 
             return `
                 <div class="flex gap-3 items-center border-b border-gray-100 pb-3 last:border-0">
-                    <img src="${safeImage}" class="w-16 h-16 rounded-lg object-cover border border-gray-100" alt="${escapeHtml(item.nama)}">
+                    <img src="${safeImage}" class="w-16 h-16 rounded-lg object-cover border border-gray-100" alt="Foto produk ${escapeHtml(item.nama)}" loading="lazy" decoding="async" width="64" height="64" data-fallback-src="assets/img/product-placeholder.svg">
                     <div class="flex-1 min-w-0">
                         <p class="font-bold text-gray-800 text-sm truncate">${escapeHtml(item.nama)}${item.selectedVariation ? ' (' + escapeHtml(item.selectedVariation.nama) + ')' : ''}</p>
                         <p class="text-xs text-gray-500">${item.qty} x ${formatOrderCurrency(entry.effectivePrice)}</p>
@@ -5853,13 +5938,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const sidebarCategoryList = document.getElementById('sidebar-category-list');
-    if (sidebarCategoryList) {
-        sidebarCategoryList.addEventListener('click', (event) => {
-            const actionEl = event.target.closest('[data-action="select-sidebar-category"]');
-            if (!actionEl) return;
-            const category = actionEl.getAttribute('data-category');
-            if (category) selectSidebarCategory(category);
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-action="reset-catalog"]')) return;
+        ['search-input', 'search-input-header', 'category-product-search'].forEach((id) => {
+            const input = document.getElementById(id);
+            if (input) input.value = '';
+        });
+        closeSearchSuggestions();
+        if (categoryPageMode) filterProducts();
+        else setCategory('Semua');
+    });
+
+    const sortSelect = document.getElementById('catalog-sort');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+            currentSort = sortSelect.value || 'relevan';
+            filterProducts();
         });
     }
 
@@ -7855,116 +7949,8 @@ function updatePaymentMethodInfo(method) {
 }
 
 
-// ============ CATEGORY SIDEBAR FUNCTIONS ============
-
-/**
- * Open category sidebar with animation
- */
-function openCategorySidebar() {
-    const sidebar = document.getElementById('category-sidebar');
-    const overlay = document.getElementById('sidebar-overlay');
-    
-    if (sidebar && overlay) {
-        // Show overlay first
-        overlay.classList.remove('hidden');
-        
-        // Then slide in sidebar
-        setTimeout(() => {
-            sidebar.classList.remove('-translate-x-full');
-            sidebar.classList.add('translate-x-0');
-        }, 10);
-        
-        // Prevent body scroll
-        document.body.style.overflow = 'hidden';
-        
-        // Load categories if not already loaded
-        loadSidebarCategories();
-    }
-}
-
-/**
- * Close category sidebar with animation
- */
-function closeCategorySidebar() {
-    const sidebar = document.getElementById('category-sidebar');
-    const overlay = document.getElementById('sidebar-overlay');
-    
-    if (sidebar && overlay) {
-        // Slide out sidebar
-        sidebar.classList.remove('translate-x-0');
-        sidebar.classList.add('-translate-x-full');
-        
-        // Hide overlay after animation
-        setTimeout(() => {
-            overlay.classList.add('hidden');
-        }, 300);
-        
-        // Re-enable body scroll
-        document.body.style.overflow = '';
-    }
-}
-
-/**
- * Load categories dynamically from products into sidebar
- */
-function loadSidebarCategories() {
-    const categoryList = document.getElementById('sidebar-category-list');
-    if (!categoryList) return;
-    
-    // Use merged categories (sheet categories + fallback from products)
-    const categories = [{ value: 'Semua', label: 'Semua Produk' }]
-        .concat(getDisplayCategories().map((name) => ({ value: name, label: name })));
-
-    categoryList.innerHTML = categories.map((item) => {
-        const iconSvg = getCategoryIcon(item.label);
-        const safeCategory = escapeHtml(item.value);
-        const safeLabel = escapeHtml(item.label);
-        const isActive = item.value === currentCategory;
-        const buttonClass = isActive
-            ? 'flex items-center gap-3 py-3 px-2 rounded-lg transition group bg-green-50'
-            : 'flex items-center gap-3 py-3 px-2 hover:bg-green-50 rounded-lg transition group';
-        const iconClass = isActive
-            ? 'w-12 h-12 bg-green-200 rounded-lg flex items-center justify-center transition'
-            : 'w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition';
-        const labelClass = isActive
-            ? 'font-semibold text-green-700'
-            : 'font-semibold text-gray-700 group-hover:text-green-700';
-
-        return `
-            <li class="border-b border-gray-100 last:border-0">
-                <button type="button" data-action="select-sidebar-category" data-category="${safeCategory}" class="${buttonClass}">
-                    <div class="${iconClass}">
-                        ${iconSvg}
-                    </div>
-                    <span class="${labelClass}">${safeLabel}</span>
-                </button>
-            </li>
-        `;
-    }).join('');
-}
-
-/**
- * Get icon SVG for category (simple fallback icons)
- */
-function getCategoryIcon(category) {
-    // Default icon
-    return `
-        <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"/>
-        </svg>
-    `;
-}
-
-/**
- * Select category from sidebar and filter products
- */
-function selectSidebarCategory(category) {
-    // Set category and filter products
-    setCategory(category);
-    
-    // Close sidebar
-    closeCategorySidebar();
-}
+// Sidebar kategori lama dihapus (Batch 3): duplikat chip filter +
+// bottom sheet Kategori di mobile + menu kategori header di desktop.
 
 /**
  * Sync mobile cart count with header cart count
