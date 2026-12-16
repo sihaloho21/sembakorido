@@ -5,7 +5,7 @@ const path = require("path");
 const { spawn } = require("child_process");
 
 const root = path.resolve(__dirname, "..");
-const netlify = fs.readFileSync(path.join(root, "netlify.toml"), "utf8");
+const headers = fs.readFileSync(path.join(root, "_headers"), "utf8");
 const port = 19000 + Math.floor(Math.random() * 1000);
 
 const requiredHeaders = [
@@ -17,9 +17,9 @@ const requiredHeaders = [
   "referrer-policy"
 ];
 
-assert(netlify.includes("Content-Security-Policy-Report-Only"), "Netlify CSP Report-Only missing");
-assert(netlify.includes("Strict-Transport-Security"), "Netlify HSTS missing");
-assert(netlify.includes("Permissions-Policy"), "Netlify Permissions Policy missing");
+assert(headers.includes("Content-Security-Policy-Report-Only"), "Cloudflare CSP Report-Only missing");
+assert(headers.includes("Strict-Transport-Security"), "Cloudflare HSTS missing");
+assert(headers.includes("Permissions-Policy"), "Cloudflare Permissions Policy missing");
 
 const child = spawn(process.execPath, ["server.js"], {
   cwd: root,

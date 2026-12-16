@@ -1,7 +1,9 @@
 # Cloudflare Pages — paketsembako.com
 
-Produksi pindah dari Netlify (kredit deploy habis 15 Des 2026) ke
-Cloudflare Pages gratis. `netlify.toml` dipertahankan untuk rollback.
+Produksi di Cloudflare Pages gratis. Netlify diputus total 16 Des 2026
+(keputusan RIDO): `netlify.toml` dihapus, proyek Netlify tidak lagi
+terhubung ke repo. Rollback tersisa: riwayat deploy Cloudflare Pages
+dan Railway.
 
 ## Pengaturan proyek Pages
 
@@ -18,10 +20,10 @@ sebagai lapis kedua bila output salah konfigurasi.
 
 ## Padanan aturan
 
-- `_redirects`: semua redirect `netlify.toml`; force-404 → 301 `/404.html`;
+- `_redirects`: semua redirect; blokir source → 301 `/404.html`;
   `/admin` → `/admin/index.html` 308; halaman yatim → `/#katalog` 301.
 - `_headers`: header keamanan `/*` dan cache `/assets/*` 7 hari +
-  stale-while-revalidate, sama persis dengan Netlify.
+  stale-while-revalidate.
 - www → apex: ditangani DNS/Cloudflare (redirect domain-level tidak
   didukung `_redirects`). Domain apex Pages mensyaratkan zona Cloudflare;
   subdomain bisa CNAME eksternal.

@@ -52,9 +52,10 @@ ok(uiux.includes("wirePinToggles")&&uiux.includes("Tampilkan PIN"),"toggle pin")
 for(const f of ["promo_katalog.html","admin_katalog.html","product-card-structured-tailwind.html"])
   ok(!fs.existsSync(path.join(root,f)),f+" dihapus");
 ok(!fs.existsSync(path.join(root,"produk")),"produk lama dihapus");
-const toml=read("netlify.toml");
+const redirects=read("_redirects");
 for(const from of ["/produk/*","/promo_katalog.html","/admin_katalog.html","/product-card-structured-tailwind.html"])
-  ok(toml.includes(`from = "${from}"`),"redirect "+from);
+  ok(redirects.includes(from+" "),"redirect "+from);
+ok(!fs.existsSync(path.join(root,"netlify.toml")),"netlify.toml dihapus");
 ok(!read("sitemap-pages.xml").includes("promo_katalog"),"sitemap tanpa promo");
 ok(index.includes('href="mailto:online@paketsembako.com"'),"mailto footer");
 console.log("p0p1_audit_test: OK");

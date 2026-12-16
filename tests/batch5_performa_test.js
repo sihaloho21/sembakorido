@@ -8,7 +8,7 @@ const fs = require('node:fs');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const script = fs.readFileSync('assets/js/script.js', 'utf8');
-const toml = fs.readFileSync('netlify.toml', 'utf8');
+const headers = fs.readFileSync('_headers', 'utf8');
 
 // Satu h1 di beranda (judul maintenance turun jadi h2).
 assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'beranda harus tepat satu h1');
@@ -38,7 +38,7 @@ assert.ok(!html.includes('text-[10px] text-gray-400'), 'teks 10px gray-400 kontr
 assert.ok(html.includes('text-[10px] text-gray-600'), 'teks 10px gray-600');
 
 // Cache header aset statis, HTML tidak ikut ter-cache lama.
-assert.ok(toml.includes('for = "/assets/*"'), 'cache header /assets/*');
-assert.ok(toml.includes('max-age=604800'), 'cache aset 7 hari');
+assert.ok(headers.includes('/assets/*'), 'cache header /assets/*');
+assert.ok(headers.includes('max-age=604800'), 'cache aset 7 hari');
 
 console.log('batch5_performa_test: OK');

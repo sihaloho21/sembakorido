@@ -13,7 +13,6 @@ const index = read('index.html');
 const faq = read('faq.html');
 const build = read('scripts/build-cloudflare.mjs');
 const redirects = read('_redirects');
-const toml = read('netlify.toml');
 
 // Biaya kemasan gratis, tanpa label basi, tidak menambah total.
 assert.ok(index.includes('>Biaya Kemasan</span>'), 'label Biaya Kemasan bersih');
@@ -59,6 +58,6 @@ assert.ok(faq.includes('Checkout tamu tersedia'), 'FAQ menyebut checkout tamu');
 assert.ok(build.includes("'catalogs',"), 'build memblokir assets/catalogs');
 assert.ok(build.includes("'assets/catalogs'"), 'build memverifikasi catalogs tidak di dist');
 assert.ok(redirects.includes('/assets/catalogs/* /404.html 301'), '_redirects memblokir catalogs');
-assert.ok(toml.includes('from = "/assets/catalogs/*"'), 'netlify.toml memblokir catalogs');
+assert.ok(!fs.existsSync('netlify.toml'), 'netlify.toml sudah dihapus (Netlify diputus)');
 
 console.log('label_basi_test: OK');

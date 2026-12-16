@@ -1,11 +1,10 @@
-# Cloudflare Pages redirects — padanan netlify.toml (Netlify tetap untuk rollback).
+# Cloudflare Pages redirects. Netlify diputus 16 Des 2026; produksi Cloudflare Pages.
 # Cloudflare tidak mendukung rewrite status 404; aturan blokir source dialihkan
 # 301 ke /404.html. Redirect Pages selalu diikuti walau file ada, dan build
 # dist (scripts/build-cloudflare.mjs) juga mengeluarkan file-file itu dari output.
 # www -> apex ditangani DNS/Cloudflare, bukan file ini (domain-level tidak didukung).
 
 /admin /admin/index.html 308
-/netlify/* /404.html 301
 /server.js /404.html 301
 /assets/catalogs/* /404.html 301
 /tests/* /404.html 301

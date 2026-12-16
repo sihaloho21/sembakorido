@@ -4,14 +4,14 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-const toml = fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8');
 const redirects = fs.readFileSync(path.join(root, '_redirects'), 'utf8');
 const headers = fs.readFileSync(path.join(root, '_headers'), 'utf8');
 
-// Setiap redirect netlify.toml punya padanan _redirects; force-404 menjadi
-// 301 ke /404.html karena Cloudflare tidak mendukung rewrite status 404.
-const tomlRules = [...toml.matchAll(/from = "([^"]+)"\s*\n\s*to = "([^"]+)"\s*\n\s*status = (\d+)/g)];
-assert.ok(tomlRules.length >= 40, 'aturan netlify.toml terbaca');
+// Netlify diputus 16 Des 2026: netlify.toml tidak boleh ada lagi.
+assert.ok(!fs.existsSync(path.join(root, 'netlify.toml')), 'netlify.toml sudah dihapus');
+
+// Aturan _redirects Cloudflare valid; blokir source berupa 301 ke /404.html
+// karena Cloudflare tidak mendukung rewrite status 404.
 const cfRules = new Map();
 for (const line of redirects.split('\n')) {
   const t = line.trim();
@@ -22,17 +22,14 @@ for (const line of redirects.split('\n')) {
   assert.ok(line.length <= 1000, 'baris _redirects <= 1000 karakter');
   cfRules.set(src, `${dst} ${code}`);
 }
-for (const [, src, dst, code] of tomlRules) {
-  const expected = `${dst} ${code === '404' ? '301' : code}`;
-  assert.equal(cfRules.get(src), expected, `padanan Cloudflare untuk ${src}`);
-}
+assert.ok(cfRules.size >= 40, 'aturan _redirects terbaca');
 assert.equal(cfRules.get('/admin'), '/admin/index.html 308');
 assert.equal(cfRules.get('/server.js'), '/404.html 301');
 assert.equal(cfRules.get('/produk/*'), '/#katalog 301');
 
-// Header keamanan + cache sama persis dengan netlify.toml.
-for (const m of toml.matchAll(/^\s*((?:Content-Security|Permissions|Strict|X-|Referrer|Cache)[\w-]*) = "([^"]*)"/gm)) {
-  assert.ok(headers.includes(`  ${m[1]}: ${m[2]}`), `header ${m[1]} sama dengan netlify.toml`);
+// Header keamanan + cache di _headers.
+for (const h of ['Content-Security-Policy-Report-Only', 'Strict-Transport-Security', 'Permissions-Policy', 'X-Content-Type-Options', 'Referrer-Policy']) {
+  assert.ok(headers.includes(h), `header ${h} ada`);
 }
 assert.ok(headers.includes('/*\n'), 'blok header /* ada');
 assert.ok(headers.includes('/assets/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400'));
