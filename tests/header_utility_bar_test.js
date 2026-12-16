@@ -23,6 +23,6 @@ assert.ok(
 );
 assert.ok(css.includes('#main-header .header-top-strip .flex{align-items:center;height:100%}'), 'grup utility bar sejajar tengah');
 assert.ok(minCss.includes('.header-top-strip button') && minCss.includes('min-height:0'), 'css min memuat perbaikan');
-assert.ok(index.includes('uiux-20261215.min.css?v=20261216a'), 'versi css di-bump');
+assert.ok(index.includes('uiux-20261215.min.css?v=20261216b'), 'versi css di-bump');
 
 console.log('header_utility_bar_test: OK');
