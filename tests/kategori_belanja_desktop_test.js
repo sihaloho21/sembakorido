@@ -28,7 +28,7 @@ assert(!js.includes('window.innerWidth >= 768) return'),'Lihat Semua berfungsi d
 assert(html.includes('data-action="open-category-sheet"'),'tombol Lihat Semua ada');
 assert(minJs.includes('data-klik-category'),'script min memuat handler kartu');
 // Versi cache di-bump
-assert(html.includes('uiux-20261215.min.css?v=20261215x'),'versi css');
+assert(html.includes('uiux-20261215.min.css?v=20261216a'),'versi css');
 assert(html.includes('script.min.js?v=20261215s'),'versi script');
 assert(html.includes('id="main-header"'),'header tetap');
 console.log('kategori_belanja_desktop_test OK');
