@@ -3,7 +3,7 @@ const fs = require('fs');
 const assert = require('assert');
 const read = (p) => fs.readFileSync(p, 'utf8');
 
-for (const f of ['_headers', 'netlify.toml']) {
+for (const f of ['_headers']) {
   const t = read(f);
   assert.ok(t.includes('https://c.alfagift.id'), `${f} img-src alfagift`);
   assert.ok(t.includes('https://image.astronauts.cloud'), `${f} img-src astronauts`);

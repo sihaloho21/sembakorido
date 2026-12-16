@@ -3,11 +3,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const toml = fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8');
+const redirects = fs.readFileSync(path.join(root, '_redirects'), 'utf8');
 
-// Publish root = repo root: source/internal paths must be force-404'd.
+// Netlify diputus 16 Des 2026 (keputusan RIDO): tidak ada konfigurasi
+// Netlify tersisa di repo; produksi Cloudflare Pages.
+assert.ok(!fs.existsSync(path.join(root, 'netlify.toml')), 'netlify.toml sudah dihapus');
+assert.ok(!fs.existsSync(path.join(root, 'netlify')), 'folder netlify tidak ada');
+
+// Build dist mengeluarkan source; _redirects lapis kedua memblokir
+// path source/internal ke /404.html.
 const blocked = [
-    '/netlify/*', '/server.js', '/tests/*', '/scripts/*', '/docs/*',
+    '/server.js', '/tests/*', '/scripts/*', '/docs/*',
     '/reports/*', '/audits/*', '/sql/*', '/package.json', '/package-lock.json',
     '/railway.json', '/tailwind.config.js', '/fix_loyalty_points.js',
     '/Procfile', '/nginx.conf', '/README.md',
@@ -15,32 +21,20 @@ const blocked = [
     '/Paket%20Sembako%20-%20tukar_poin.csv'
 ];
 for (const p of blocked) {
-    const rule = new RegExp(
-        '\\[\\[redirects\\]\\]\\s*\\n\\s*from = "' +
-        p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
-        '"\\s*\\n\\s*to = "/404\\.html"\\s*\\n\\s*status = 404\\s*\\n\\s*force = true'
-    );
-    assert.match(toml, rule, `netlify.toml harus force-404 ${p}`);
+    assert.ok(redirects.includes(`${p} /404.html 301`), `_redirects harus memblokir ${p}`);
 }
 
 // /api/products retired 15 Dec 2026: no rewrite/function may remain, and
 // the retired client/proxy files must stay deleted.
-assert.ok(!toml.includes('from = "/api/products"'), 'rewrite /api/products harus sudah dihapus');
-assert.ok(!toml.includes('/.netlify/functions/'), 'tidak boleh ada function endpoint tersisa');
-for (const gone of ['netlify/functions/products.mjs', 'assets/js/public-catalog-api.js', 'tests/netlify_proxy_test.js']) {
+assert.ok(!redirects.includes('/api/products'), 'rewrite /api/products harus sudah dihapus');
+for (const gone of ['assets/js/public-catalog-api.js', 'tests/netlify_proxy_test.js']) {
     assert.ok(!fs.existsSync(path.join(root, gone)), `${gone} harus sudah dihapus`);
 }
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 assert.ok(!server.includes('/api/products'), 'proxy server.js harus sudah dihapus');
 
-// /admin must land on the dashboard file. Netlify normalises trailing
-// slashes when matching redirects, so to="/admin/" loops on /admin/ itself.
-assert.match(
-    toml,
-    /\[\[redirects\]\]\s*\n\s*from = "\/admin"\s*\n\s*to = "\/admin\/index\.html"\s*\n\s*status = 308\s*\n\s*force = true/,
-    'redirect /admin harus ke /admin/index.html'
-);
-assert.ok(!toml.includes('to = "/admin/"'), 'redirect ke /admin/ menyebabkan loop, jangan dipakai');
+// /admin must land on the dashboard file (308, tanpa loop trailing slash).
+assert.ok(redirects.includes('/admin /admin/index.html 308'), 'redirect /admin harus ke /admin/index.html');
 
 // 404 page exists and is not indexable.
 const notFound = fs.readFileSync(path.join(root, '404.html'), 'utf8');
