@@ -196,6 +196,45 @@
         track.classList.toggle('has-overflow', overflow && !atEnd);
     }
 
+    // Drag-to-scroll mouse desktop untuk rail kategori. Sentuh memakai
+    // geser native; klik sesudah drag ditahan agar detail tidak terbuka.
+    function enableTrackDrag(track) {
+        if (!track || track.dataset.railDragBound === 'true') return;
+        track.dataset.railDragBound = 'true';
+        let startX = 0;
+        let startScroll = 0;
+        let moved = false;
+        track.addEventListener('dragstart', (event) => event.preventDefault());
+        track.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'mouse' || event.button !== 0) return;
+            startX = event.clientX;
+            startScroll = track.scrollLeft;
+            moved = false;
+            try { track.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
+        });
+        track.addEventListener('pointermove', (event) => {
+            if (event.pointerType !== 'mouse' || !(event.buttons & 1)) return;
+            const delta = event.clientX - startX;
+            if (!moved && Math.abs(delta) > 6) {
+                moved = true;
+                track.classList.add('is-dragging');
+            }
+            if (moved) {
+                event.preventDefault();
+                track.scrollLeft = startScroll - delta;
+            }
+        });
+        const endDrag = () => { track.classList.remove('is-dragging'); updateControls(track); };
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
+        track.addEventListener('click', (event) => {
+            if (!moved) return;
+            moved = false;
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
+    }
+
     function render(config) {
         const host = document.getElementById('category-showcase');
         if (!host) return;
@@ -239,6 +278,7 @@
         host.innerHTML = sections;
         host.classList.toggle('hidden', !sections);
         host.querySelectorAll('.category-showcase-track').forEach((track) => {
+            enableTrackDrag(track);
             track.addEventListener('scroll', () => updateControls(track), { passive: true });
             track.addEventListener('keydown', (event) => {
                 if (event.key === 'ArrowLeft') { event.preventDefault(); scrollShowcase(track.id, 'left'); }
