@@ -50,6 +50,7 @@ class PromotionalBannerCarousel {
         ensureImageFallbackHandler();
         this.render();
         this.setupEventListeners();
+        this.enableAutoRotate();
     }
 
     async fetchBanners() {
@@ -140,7 +141,9 @@ class PromotionalBannerCarousel {
                 
                 <div class="promo-carousel-track-container">
                     <div class="promo-carousel-track" id="promo-carousel-track">
+                        ${showNavigation ? this.renderBannerSlide(this.banners[this.banners.length - 1], this.banners.length - 1, true) : ''}
                         ${this.banners.map((banner, index) => this.renderBannerSlide(banner, index)).join('')}
+                        ${showNavigation ? this.renderBannerSlide(this.banners[0], 0, true) : ''}
                     </div>
                 </div>
                 
@@ -164,52 +167,36 @@ class PromotionalBannerCarousel {
             ` : ''}
         `;
 
-        this.updateCarousel();
+        // Posisikan slide pertama di tengah rail tanpa animasi.
+        requestAnimationFrame(() => this.updateCarousel('auto'));
     }
 
-    renderBannerSlide(banner, index) {
+    renderBannerSlide(banner, index, isClone = false) {
         const hasLink = (banner.cta_url && banner.cta_url.trim() !== '') || /paket hemat ceria|paket super lengkap/i.test(banner.title || '');
-        const hasCaption = (banner.title && banner.title.trim() !== '') || 
-                          (banner.subtitle && banner.subtitle.trim() !== '') || 
-                          (banner.cta_text && banner.cta_text.trim() !== '');
         const isLegacyPackage = /paket hemat ceria|paket super lengkap/i.test(banner.title || '');
         const safeTitle = escapeHtml((banner.title || '') + (isLegacyPackage ? ' [CONTOH]' : ''));
-        const safeSubtitle = escapeHtml(isLegacyPackage
-            ? 'Contoh paket — isi dan harga belum final, belum dijual. Lihat kartu paket contoh di atas.'
-            : (banner.subtitle || ''));
-        const safeCtaText = escapeHtml(isLegacyPackage ? 'Lihat Paket Contoh' : (banner.cta_text || ''));
         const safeLink = isLegacyPackage ? '#paket-contoh' : sanitizeUrl(banner.cta_url, '#');
         const safeImage = sanitizeUrl(banner.image_url, 'https://placehold.co/1200x400?text=Banner+Promosi');
-        const usesCriticalLocalAsset = index === 0 && safeImage.includes(CRITICAL_PROMO_SOURCE_TOKEN);
+        const usesCriticalLocalAsset = !isClone && index === 0 && safeImage.includes(CRITICAL_PROMO_SOURCE_TOKEN);
         const optimizedImage = usesCriticalLocalAsset
             ? CRITICAL_PROMO_LOCAL_ASSET
             : optimizePromoImageUrl(safeImage, 1200, 400);
         const imageWidth = usesCriticalLocalAsset ? 711 : 1200;
-        const imageLoading = index === 0 ? 'eager' : 'lazy';
-        const fetchPriority = index === 0 ? 'high' : 'low';
-        
-        // Log deep link detection for debugging
-        if (hasLink && typeof banner.cta_url === 'string' && banner.cta_url.startsWith('#produk-')) {
-            console.log(`[Banner] Creating deep link for: ${banner.title || 'Untitled'} -> ${banner.cta_url}`);
-        }
-        
+        const imageLoading = index === 0 && !isClone ? 'eager' : 'lazy';
+        const fetchPriority = index === 0 && !isClone ? 'high' : 'low';
+        const ariaLabel = safeTitle || 'Banner promosi Paket Sembako';
+
+        // Gambar saja (keputusan RIDO 2026-12-16): tanpa label/judul/
+        // keterangan/tombol overlay. Seluruh banner bisa diklik;
+        // judul slide hanya jadi aria-label aksesibilitas.
         return `
-            <div class="promo-carousel-slide" data-index="${index}">
+            <div class="promo-carousel-slide" data-index="${index}"${isClone ? ' data-clone="true" aria-hidden="true"' : ''}>
                 <div class="promo-banner-card promo-banner-card--p1">
-                    ${hasLink ? `<a href="${safeLink}" class="promo-banner-link">` : ''}
-                        <span class="promo-banner-ornament" aria-hidden="true">${escapeHtml(banner.ornament || '🛒')}</span>
+                    ${hasLink ? `<a href="${safeLink}" class="promo-banner-link" aria-label="${ariaLabel}"${isClone ? ' tabindex="-1"' : ''}>` : `<div class="promo-banner-link" role="img" aria-label="${ariaLabel}">`}
                         ${banner.image_url ? `<div class="promo-banner-image-container lazy-image-wrapper">` : '<div class="promo-banner-image-container promo-banner-image-container--empty" aria-hidden="true">'}
-                            ${banner.image_url ? `<div class="skeleton skeleton-banner"></div><img src="${optimizedImage}" alt="${safeTitle || 'Kebutuhan harian keluarga — Paket Sembako'}" class="promo-banner-image" loading="${imageLoading}" fetchpriority="${fetchPriority}" decoding="async" width="${imageWidth}" height="400" data-fallback-src="https://placehold.co/1200x400?text=Banner+Promosi" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">` : ''}
+                            ${banner.image_url ? `<div class="skeleton skeleton-banner"></div><img src="${optimizedImage}" alt="" class="promo-banner-image" loading="${imageLoading}" fetchpriority="${fetchPriority}" decoding="async" width="${imageWidth}" height="400" data-fallback-src="https://placehold.co/1200x400?text=Banner+Promosi" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">` : ''}
                         </div>
-                        ${hasCaption ? `
-                        <div class="promo-banner-caption">
-                            <span class="promo-banner-eyebrow">PAKET SEMBAKO</span>
-                            ${banner.title ? `<h3 class="promo-banner-title">${safeTitle}</h3>` : ''}
-                            ${banner.subtitle ? `<p class="promo-banner-subtitle">${safeSubtitle}</p>` : ''}
-                            ${banner.cta_text && hasLink ? `<span class="promo-cta-button">${safeCtaText}</span>` : ''}
-                        </div>
-                        ` : ''}
-                    ${hasLink ? `</a>` : ''}
+                    ${hasLink ? `</a>` : `</div>`}
                 </div>
             </div>
         `;
@@ -245,38 +232,26 @@ class PromotionalBannerCarousel {
             });
         });
 
-        // Touch/swipe support
+        // Rail scroll-snap native: geser mengikuti banner aktif tengah,
+        // titik indikator mengikuti; clone ujung melompat ke slide asli.
         const track = document.getElementById('promo-carousel-track');
         if (track) {
-            let startX = 0;
-            let currentX = 0;
-            let isDragging = false;
-
-            track.addEventListener('touchstart', (e) => {
-                startX = e.touches[0].clientX;
-                isDragging = true;
-                this.stopAutoRotate();
-            });
-
-            track.addEventListener('touchmove', (e) => {
-                if (!isDragging) return;
-                currentX = e.touches[0].clientX;
-            });
-
-            track.addEventListener('touchend', () => {
-                if (!isDragging) return;
-                isDragging = false;
-                
-                const diff = startX - currentX;
-                if (Math.abs(diff) > 50) {
-                    if (diff > 0) {
-                        this.next();
-                    } else {
-                        this.prev();
-                    }
+            let scrollTimer = null;
+            track.addEventListener('scroll', () => {
+                const nearest = this.nearestSlideIndex(track);
+                if (nearest !== null && nearest !== this.currentIndex) {
+                    this.currentIndex = nearest;
+                    this.updateDots();
                 }
-                
-                this.enableAutoRotate();
+                clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(() => this.settleClone(track), 140);
+            }, { passive: true });
+            ['pointerdown', 'touchstart', 'wheel'].forEach((eventName) => {
+                track.addEventListener(eventName, () => {
+                    this.stopAutoRotate();
+                    clearTimeout(this.resumeTimer);
+                    this.resumeTimer = setTimeout(() => this.enableAutoRotate(), 4000);
+                }, { passive: true });
             });
         }
 
@@ -293,25 +268,72 @@ class PromotionalBannerCarousel {
         }
     }
 
-    updateCarousel() {
-        const track = document.getElementById('promo-carousel-track');
-        const dots = document.querySelectorAll('.promo-carousel-dot');
-        const prevBtn = document.getElementById('promo-carousel-prev');
-        const nextBtn = document.getElementById('promo-carousel-next');
+    slideChildren(track) {
+        return Array.from(track.querySelectorAll('.promo-carousel-slide'));
+    }
 
-        if (!track) return;
+    // Indeks anak rail untuk slide asli (clone terakhir di awal bila >1).
+    childIndexFor(index) {
+        return this.banners.length > 1 ? index + 1 : index;
+    }
 
-        // Calculate offset (100% per slide for full-width banners)
-        const offset = -(this.currentIndex * 100);
-        track.style.transform = `translateX(${offset}%)`;
+    scrollToChild(track, childIndex, behavior = 'smooth') {
+        const child = this.slideChildren(track)[childIndex];
+        if (!child) return;
+        const left = child.offsetLeft - (track.clientWidth - child.clientWidth) / 2;
+        track.scrollTo({ left, behavior });
+    }
 
-        // Update dots
-        dots.forEach((dot, index) => {
+    nearestChildIndex(track) {
+        const children = this.slideChildren(track);
+        if (!children.length) return null;
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let best = 0;
+        let bestDistance = Infinity;
+        children.forEach((child, i) => {
+            const distance = Math.abs(child.offsetLeft + child.clientWidth / 2 - center);
+            if (distance < bestDistance) { bestDistance = distance; best = i; }
+        });
+        return best;
+    }
+
+    nearestSlideIndex(track) {
+        const childIndex = this.nearestChildIndex(track);
+        if (childIndex === null) return null;
+        if (this.banners.length <= 1) return 0;
+        if (childIndex === 0) return this.banners.length - 1;
+        if (childIndex === this.banners.length + 1) return 0;
+        return childIndex - 1;
+    }
+
+    // Setelah berhenti di clone ujung, lompat diam-diam ke slide asli.
+    settleClone(track) {
+        if (this.banners.length <= 1) return;
+        const childIndex = this.nearestChildIndex(track);
+        if (childIndex === 0) {
+            this.currentIndex = this.banners.length - 1;
+            this.scrollToChild(track, this.childIndexFor(this.currentIndex), 'auto');
+            this.updateDots();
+        } else if (childIndex === this.banners.length + 1) {
+            this.currentIndex = 0;
+            this.scrollToChild(track, this.childIndexFor(0), 'auto');
+            this.updateDots();
+        }
+    }
+
+    updateDots() {
+        document.querySelectorAll('.promo-carousel-dot').forEach((dot, index) => {
             dot.classList.toggle('active', index === this.currentIndex);
         });
+    }
 
-        // Panah selalu kontras penuh: carousel berputar (wrap), jadi
-        // tidak ada ujung yang perlu diredupkan.
+    updateCarousel(behavior = 'smooth') {
+        const track = document.getElementById('promo-carousel-track');
+        if (!track) return;
+        this.scrollToChild(track, this.childIndexFor(this.currentIndex), behavior);
+        this.updateDots();
+        const prevBtn = document.getElementById('promo-carousel-prev');
+        const nextBtn = document.getElementById('promo-carousel-next');
         if (prevBtn && nextBtn) {
             prevBtn.style.opacity = '1';
             nextBtn.style.opacity = '1';
@@ -319,46 +341,36 @@ class PromotionalBannerCarousel {
     }
 
     next() {
-        if (this.isTransitioning) return;
-        
+        if (this.banners.length <= 1) return;
+        const track = document.getElementById('promo-carousel-track');
         if (this.currentIndex >= this.banners.length - 1) {
+            // Geser ke clone slide pertama, lalu settleClone melompat balik.
             this.currentIndex = 0;
+            if (track) this.scrollToChild(track, this.banners.length + 1);
+            this.updateDots();
         } else {
             this.currentIndex++;
+            this.updateCarousel();
         }
-
-        this.isTransitioning = true;
-        this.updateCarousel();
-        setTimeout(() => {
-            this.isTransitioning = false;
-        }, 500);
     }
 
     prev() {
-        if (this.isTransitioning) return;
-        
+        if (this.banners.length <= 1) return;
+        const track = document.getElementById('promo-carousel-track');
         if (this.currentIndex <= 0) {
             this.currentIndex = this.banners.length - 1;
+            if (track) this.scrollToChild(track, 0);
+            this.updateDots();
         } else {
             this.currentIndex--;
+            this.updateCarousel();
         }
-
-        this.isTransitioning = true;
-        this.updateCarousel();
-        setTimeout(() => {
-            this.isTransitioning = false;
-        }, 500);
     }
 
     goToSlide(index) {
-        if (this.isTransitioning || index === this.currentIndex) return;
-        
+        if (index === this.currentIndex) return;
         this.currentIndex = index;
-        this.isTransitioning = true;
         this.updateCarousel();
-        setTimeout(() => {
-            this.isTransitioning = false;
-        }, 500);
     }
 
     startAutoRotate() {
@@ -424,7 +436,7 @@ window.addEventListener('resize', () => {
     clearTimeout(promoResizeTimeout);
     promoResizeTimeout = setTimeout(() => {
         if (promoBannerCarousel) {
-            promoBannerCarousel.updateCarousel();
+            promoBannerCarousel.updateCarousel('auto');
         }
     }, 250);
 });
