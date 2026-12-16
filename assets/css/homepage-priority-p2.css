@@ -1,12 +1,18 @@
 /* Homepage P2 — recommendations and fast product preview. */
 .p2-product-rail__eyebrow { margin: 0 0 .22rem; color:#15803d; font-size:.6rem; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
-.p2-personalized-sections { display:grid; gap:1rem; margin-bottom:1.35rem; }
-.p2-product-rail { padding:1rem; border:1px solid #e1f3e5; border-radius:1.15rem; background:linear-gradient(135deg,#f8fffa,#fff); }
+.p2-personalized-sections { display:grid; gap:1rem; margin-bottom:1.35rem; min-width:0; max-width:100%; }
+.p2-product-rail { padding:1rem; border:1px solid #e1f3e5; border-radius:1.15rem; background:linear-gradient(135deg,#f8fffa,#fff); min-width:0; max-width:100%; }
 .p2-product-rail__head { margin-bottom:.75rem; }
 .p2-product-rail__head h2 { margin:0; color:#123524; font-size:1rem; font-weight:850; letter-spacing:-.02em; }
 .p2-product-rail__head p:last-child { margin:.25rem 0 0; color:#64748b; font-size:.68rem; }
-.p2-product-rail__grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.65rem; }
-.p2-mini-card { min-width:0; overflow:hidden; border:1px solid #ecf3ee; border-radius:.8rem; background:#fff; transition:transform .18s ease,box-shadow .18s ease; }
+/* Rail geser kiri-kanan semua ukuran. min-width:0 di induk wajib: tanpa itu
+   item flex/grid melebar selebar isi, terpotong overflow-x:clip halaman,
+   dan rail tidak punya overflow internal untuk digeser. */
+.p2-product-rail__grid { display:flex; overflow-x:auto; gap:.65rem; min-width:0; max-width:100%; padding-bottom:.25rem; scroll-snap-type:x proximity; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; cursor:grab; }
+.p2-product-rail__grid::-webkit-scrollbar { display:none; }
+.p2-product-rail__grid.is-dragging { cursor:grabbing; scroll-snap-type:none; }
+.p2-product-rail__grid img { -webkit-user-drag:none; user-select:none; }
+.p2-mini-card { flex:0 0 calc((100% - 5 * .65rem) / 6.35); min-width:0; overflow:hidden; border:1px solid #ecf3ee; border-radius:.8rem; background:#fff; scroll-snap-align:start; transition:transform .18s ease,box-shadow .18s ease; }
 .p2-mini-card:hover { box-shadow:0 9px 18px rgba(15,64,35,.11); transform:translateY(-2px); }
 .p2-mini-card__image { position:relative; display:block; width:100%; aspect-ratio:1/1; overflow:hidden; background:#f8fafc; }
 .p2-mini-card__image img { width:100%; height:100%; object-fit:contain; padding:.3rem; }

@@ -56,7 +56,7 @@ let categoryPageCategory = '';
 let categoryPageCategoryRecord = null;
 let categorySearchDebounceTimer = null;
 const P2_RECENTLY_VIEWED_KEY = 'sembako_recently_viewed_v1';
-const P2_RECENTLY_VIEWED_LIMIT = 6;
+const P2_RECENTLY_VIEWED_LIMIT = 12;
 let storeClosed = CONFIG.isStoreClosed();
 let selectedVariation = null;
 let currentModalProduct = null;
@@ -2126,6 +2126,42 @@ function getP2MiniCard(product) {
     </article>`;
 }
 
+// Drag-to-scroll desktop untuk rail Pilihan/Rekomendasi + Terakhir Dilihat.
+// Sentuh memakai geser native; klik sesudah drag ditahan agar detail tidak
+// terbuka tidak sengaja.
+function enableP2RailDrag(grid) {
+    if (!grid || grid.dataset.railDragBound === 'true') return;
+    grid.dataset.railDragBound = 'true';
+    let startX = 0;
+    let startScroll = 0;
+    let moved = false;
+    grid.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        startX = event.clientX;
+        startScroll = grid.scrollLeft;
+        moved = false;
+    });
+    grid.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse' || !(event.buttons & 1)) return;
+        const delta = event.clientX - startX;
+        if (!moved && Math.abs(delta) > 6) {
+            moved = true;
+            grid.classList.add('is-dragging');
+            try { grid.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
+        }
+        if (moved) grid.scrollLeft = startScroll - delta;
+    });
+    const endDrag = () => grid.classList.remove('is-dragging');
+    grid.addEventListener('pointerup', endDrag);
+    grid.addEventListener('pointercancel', endDrag);
+    grid.addEventListener('click', (event) => {
+        if (!moved) return;
+        moved = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+}
+
 function renderP2PersonalizedSections() {
     const recommendation = document.getElementById('recommendation-section');
     const recently = document.getElementById('recently-viewed-section');
@@ -2140,7 +2176,7 @@ function renderP2PersonalizedSections() {
             const aMatch = viewedCategories.has(normalizeCategoryLabel(a.category || a.kategori));
             const bMatch = viewedCategories.has(normalizeCategoryLabel(b.category || b.kategori));
             return Number(bMatch) - Number(aMatch) || getProductDiscountPercent(b) - getProductDiscountPercent(a);
-        }).slice(0, 6);
+        }).slice(0, 12);
     if (!viewed.length || !recommendations.length) {
         recommendation.classList.add('hidden');
         recommendation.innerHTML = '';
@@ -2158,6 +2194,7 @@ function renderP2PersonalizedSections() {
         recently.classList.add('hidden');
         recently.innerHTML = '';
     }
+    document.querySelectorAll('.p2-product-rail__grid').forEach(enableP2RailDrag);
 }
 
 function scheduleP2PersonalizedSections() {
