@@ -2135,11 +2135,15 @@ function enableP2RailDrag(grid) {
     let startX = 0;
     let startScroll = 0;
     let moved = false;
+    grid.addEventListener('dragstart', (event) => event.preventDefault());
     grid.addEventListener('pointerdown', (event) => {
         if (event.pointerType !== 'mouse' || event.button !== 0) return;
         startX = event.clientX;
         startScroll = grid.scrollLeft;
         moved = false;
+        // Capture sejak awal: tanpa ini, drag gambar/tautan bawaan browser
+        // mengambil alih gerakan dan pointermove berhenti sampai ke rail.
+        try { grid.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
     });
     grid.addEventListener('pointermove', (event) => {
         if (event.pointerType !== 'mouse' || !(event.buttons & 1)) return;
@@ -2147,9 +2151,11 @@ function enableP2RailDrag(grid) {
         if (!moved && Math.abs(delta) > 6) {
             moved = true;
             grid.classList.add('is-dragging');
-            try { grid.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
         }
-        if (moved) grid.scrollLeft = startScroll - delta;
+        if (moved) {
+            event.preventDefault();
+            grid.scrollLeft = startScroll - delta;
+        }
     });
     const endDrag = () => grid.classList.remove('is-dragging');
     grid.addEventListener('pointerup', endDrag);
@@ -4808,6 +4814,7 @@ function showDetail(p) {
     const modal = document.getElementById('detail-modal');
     if (!modal) return;
 
+    rememberRecentlyViewed(p);
     currentModalProduct = p;
     modal.dataset.productId = String(p.productId || p.id || p.sku || p.slug || '');
 
