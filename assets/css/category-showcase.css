@@ -70,6 +70,21 @@
   display: none;
 }
 
+.category-showcase-track {
+  cursor: grab;
+}
+
+.category-showcase-track.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+
+.category-showcase-track img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 /* Clip card contents to the shared rounded corners inside the carousel. */
 .category-showcase-track > .product-card-shell {
   flex: 0 0 min(46vw, 11.5rem);
