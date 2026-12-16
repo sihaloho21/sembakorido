@@ -33,7 +33,7 @@ assert.ok(css.includes('linear-gradient(120deg,#14532d,#16a34a)'), 'gradasi bann
 // CSS min + versi + pendaftaran tes.
 assert.ok(minCss.includes('#promo-banner-carousel-container{margin-top:.85rem!important}'), 'css min memuat margin mobile rapat');
 assert.ok(minCss.includes('#katalog{padding-top:1rem}'), 'css min memuat padding desktop');
-assert.ok(index.includes('uiux-20261215.min.css?v=20261216a'), 'versi css di-bump');
+assert.ok(index.includes('uiux-20261215.min.css?v=20261216b'), 'versi css di-bump');
 assert.ok(pkg.scripts.test.includes('tests/jarak_header_banner_test.js'), 'test terdaftar di npm test');
 
 console.log('jarak_header_banner_test: OK');

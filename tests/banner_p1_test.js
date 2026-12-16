@@ -8,13 +8,15 @@ assert(js.includes('Paket Sembako [CONTOH]')&&js.includes('belum final, belum di
 assert(js.includes('COD, transfer, QRIS, e-wallet')&&js.includes('Bayar Gajian syarat belum final [CONTOH]'),'slide pembayaran jujur');
 assert(js.includes('promo-banner-card--p1')&&js.includes('promo-banner-ornament'),'render P1 + ornamen');
 assert(css.includes('linear-gradient(120deg,#14532d,#16a34a)'),'gradasi hijau P1');
-assert(css.includes('.promo-banner-card--p1 .promo-cta-button')&&css.includes('background:#facc15'),'CTA pill kuning');
+assert(css.includes('.promo-banner-card--p1 .promo-cta-button')&&css.includes('background:#fff;color:#14532d'),'tombol kecil putih kiri bawah');
+assert(css.includes('background:#facc15;color:#713f12'),'label kecil kuning');
 assert(css.includes('.promo-carousel-dot.active{background:#16a34a}'),'titik aktif hijau');
 assert(index.includes('Gratis Ongkir Radius 500 Meter')&&index.includes('promo-banner-card--p1'),'fallback statis P1');
 assert(index.includes('promo-banner-carousel.min.js?v=20261215t'),'versi banner di-bump');
 const promoCss=fs.readFileSync('assets/css/promo-banner-carousel.css','utf8');
-assert(css.includes('padding:1.4rem 4.75rem 1.5rem'),'caption desktop aman dari panah');
-assert(css.includes('padding:1.1rem 3.75rem 1.2rem'),'caption mobile aman dari panah');
+assert(css.includes('padding:0 0 .85rem 1.15rem'),'caption kecil kiri bawah desktop');
+assert(css.includes('padding:0 0 .65rem .8rem'),'caption kecil kiri bawah mobile');
+assert(css.includes('.promo-carousel-prev{left:auto;right:3.9rem}'),'panah pojok kanan atas tidak menimpa teks');
 assert(css.includes('.promo-carousel-nav{width:44px;height:44px;min-height:44px;opacity:1!important'),'panah 44px kontras penuh');
 assert(css.includes('.promo-carousel-dot{width:8px;height:8px;min-height:0'),'titik kecil seragam lepas min-height tombol global');
 assert(css.includes('.promo-carousel-dot.active{width:24px;height:8px}'),'titik aktif pill wajar');
