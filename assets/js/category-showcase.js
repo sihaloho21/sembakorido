@@ -210,7 +210,8 @@
             startX = event.clientX;
             startScroll = track.scrollLeft;
             moved = false;
-            try { track.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
+            // JANGAN capture di pointerdown: capture mengalihkan target klik
+            // berikutnya ke rail, klik biasa tidak mencapai tombol kartu.
         });
         track.addEventListener('pointermove', (event) => {
             if (event.pointerType !== 'mouse' || !(event.buttons & 1)) return;
@@ -218,6 +219,8 @@
             if (!moved && Math.abs(delta) > 6) {
                 moved = true;
                 track.classList.add('is-dragging');
+                // Capture baru setelah ambang drag terlampaui.
+                try { track.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
             }
             if (moved) {
                 event.preventDefault();

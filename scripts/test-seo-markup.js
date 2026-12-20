@@ -33,8 +33,21 @@ for (const file of productPages) {
 }
 
 const homepage = fs.readFileSync(path.join(root, "index.html"), "utf8");
-if (!homepage.includes('"@type": "Organization"') || !homepage.includes('https://paketsembako.com/assets/img/logo-optimized.webp')) {
-  fail("homepage Organization schema or absolute logo is missing");
+// 2026-12-17: schema beranda naik Organization -> GroceryStore (LocalBusiness)
+// memakai data bisnis final RIDO 2026-12-15: alamat, jam buka, pembayaran.
+const homeSchema = [...homepage.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  .map((match) => JSON.parse(match[1]))
+  .find((data) => data["@type"] === "GroceryStore");
+if (!homeSchema || !homepage.includes('https://paketsembako.com/assets/img/logo-optimized.webp')) {
+  fail("homepage GroceryStore schema or absolute logo is missing");
+}
+if (homeSchema.address?.streetAddress !== "Jl. Raya Ciruas, Kaserangan"
+  || homeSchema.address?.addressLocality !== "Kota Serang") {
+  fail("homepage GroceryStore address does not match final store address");
+}
+if (homeSchema.openingHoursSpecification?.opens !== "06:30"
+  || homeSchema.openingHoursSpecification?.closes !== "22:00") {
+  fail("homepage GroceryStore opening hours do not match final store hours");
 }
 
 console.log("SEO-02 markup passed (stale product pages removed, homepage schema ok)");

@@ -27,6 +27,6 @@ assert(js.includes('document.querySelectorAll(\'.p2-product-rail__grid\').forEac
 assert(js.includes('data-action="show-detail"'),'klik kartu membuka detail tetap');
 // Versi bump + min sinkron
 assert(index.includes('homepage-priority-p2.min.css?v=20261216d'),'versi css p2 di-bump');
-assert(index.includes('script.min.js?v=20261216e'),'versi script di-bump');
+assert(index.includes('script.min.js?v=20261216f'),'versi script di-bump');
 assert(min.includes('overflow-x:auto')&&min.includes('min-width:0'),'css min memuat rail geser');
 console.log('rail_pilihan_rekomendasi_test ok');
