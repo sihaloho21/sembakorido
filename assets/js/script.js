@@ -2141,9 +2141,10 @@ function enableP2RailDrag(grid) {
         startX = event.clientX;
         startScroll = grid.scrollLeft;
         moved = false;
-        // Capture sejak awal: tanpa ini, drag gambar/tautan bawaan browser
-        // mengambil alih gerakan dan pointermove berhenti sampai ke rail.
-        try { grid.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
+        // JANGAN capture di pointerdown: capture mengalihkan target klik
+        // berikutnya ke rail, sehingga klik biasa tidak pernah mencapai
+        // tombol kartu (closest('[data-action]') kosong). Drag gambar
+        // bawaan browser sudah dicegah handler dragstart di atas.
     });
     grid.addEventListener('pointermove', (event) => {
         if (event.pointerType !== 'mouse' || !(event.buttons & 1)) return;
@@ -2151,6 +2152,9 @@ function enableP2RailDrag(grid) {
         if (!moved && Math.abs(delta) > 6) {
             moved = true;
             grid.classList.add('is-dragging');
+            // Capture baru setelah ambang drag terlampaui: gerakan drag
+            // tetap terlacak walau pointer keluar rail, klik biasa utuh.
+            try { grid.setPointerCapture(event.pointerId); } catch (error) { /* abaikan */ }
         }
         if (moved) {
             event.preventDefault();
