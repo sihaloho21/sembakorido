@@ -33,8 +33,11 @@
     products: 'products',
     categories: 'categories',
     banners: 'banners',
-    tukar_poin: 'reward_catalog'
+    tukar_poin: 'reward_catalog',
+    blog_posts: 'blog_posts',
+    notifications: 'notifications'
   };
+  var SHEET_KONTEN = { blog_posts: true, notifications: true };
   var STATUS_SEMBUNYI = ['sembunyikan', 'sembunyi', 'hidden', 'inactive',
     'nonaktif', 'tidak aktif', 'draft'];
 
@@ -208,7 +211,21 @@
       delete: gas.delete.bind(gas), saveCategory: gas.saveCategory && gas.saveCategory.bind(gas),
       deleteCategory: gas.deleteCategory && gas.deleteCategory.bind(gas),
       bulkUpdateWithFallback: gas.bulkUpdateWithFallback && gas.bulkUpdateWithFallback.bind(gas) };
-    function keFirestore(sheet) { return saklarNyala() && Boolean(KOLEKSI[sheet]); }
+    function saklarKontenNyala() {
+      // Cutover konten 2026-12-22: bawaan NYALA, rollback =false/'0'.
+      if (global.PAKET_FIRESTORE_CONTENT === false) return false;
+      try {
+        if (typeof localStorage !== 'undefined' &&
+          localStorage.getItem('paket_firestore_content') === '0') return false;
+      } catch (e) { /* abaikan, bawaan nyala */ }
+      return true;
+    }
+    function keFirestore(sheet) {
+      if (!KOLEKSI[sheet]) return false;
+      // Blog/notifikasi gelombang tersendiri, cutover nyala; katalog
+      // mengikuti saklar katalog yang sudah cutover.
+      return SHEET_KONTEN[sheet] ? saklarKontenNyala() : saklarNyala();
+    }
     gas.create = function (sheet, data) {
       if (!keFirestore(sheet)) return asli.create(sheet, data);
       return tulis(sheet, data && data.id, data);
