@@ -126,6 +126,7 @@ let referralFilterStatus = 'all';
 let referralSearch = '';
 let selectedProductIds = new Set();
 let productBulkSearchQuery = '';
+let productLowStockOnly = false;
 let productBulkBusy = false;
 let productBulkEditMode = false;
 let productBulkEditDrafts = {};
@@ -134,35 +135,39 @@ function showSection(sectionId) {
     stopPaylaterSchedulerAutoRefresh();
     document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
     document.getElementById(`section-${sectionId}`).classList.remove('hidden');
-    document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
-    document.getElementById(`nav-${sectionId}`).classList.add('active');
+    document.querySelectorAll('.sidebar-item').forEach(item => { item.classList.remove('active'); item.removeAttribute('aria-current'); });
+    const activeNav = document.getElementById(`nav-${sectionId}`);
+    if (activeNav) { activeNav.classList.add('active'); activeNav.setAttribute('aria-current', 'page'); }
+    if (window.location.hash !== `#${sectionId}`) {
+        history.replaceState(null, '', `#${sectionId}`);
+    }
 
     closeSidebarOnMobile();
     
     const titles = {
-        dashboard: 'Dashboard',
+        dashboard: 'Dasbor',
         produk: 'Produk',
-        bundle: 'Bundle Builder',
+        bundle: 'Pembuat Paket',
         pembelian: 'Pembelian',
         suppliers: 'Supplier',
-        biaya: 'Biaya Operasional',
+        biaya: 'Biaya',
         kategori: 'Kategori',
         pesanan: 'Pesanan',
         notifikasi: 'Notifikasi',
         referrals: 'Referral',
-        'credit-accounts': 'Credit Accounts',
-        'credit-invoices': 'Credit Invoices',
-        'credit-ledger': 'Credit Ledger',
+        'credit-accounts': 'Akun Kredit',
+        'credit-invoices': 'Tagihan Kredit',
+        'credit-ledger': 'Buku Besar Kredit',
         'tukar-poin': 'Tukar Poin',
         banners: 'Banner Promosi',
         'user-points': 'Poin Pengguna',
-        'tiered-pricing': 'Harga Grosir Bertingkat',
+        'tiered-pricing': 'Harga Grosir',
         pengaturan: 'Pengaturan'
     };
     document.getElementById('section-title').innerText = titles[sectionId];
 
     if (sectionId === 'kategori') fetchCategories();
-    if (sectionId === 'produk') fetchAdminProducts();
+    if (sectionId === 'produk') { fetchAdminProducts(); if (allCategories.length === 0) fetchCategories(); }
     if (sectionId === 'bundle') {
         if (allProducts.length === 0 || allCategories.length === 0) {
             fetchAdminProducts();
@@ -1686,7 +1691,7 @@ async function payCreditInvoice(invoiceId, amount) {
 }
 
 async function applyCreditPenaltyAllOverdue() {
-    if (!(await AdminDialog.ask('Terapkan penalty untuk semua invoice overdue saat ini?'))) return;
+    if (!(await AdminDialog.ask('Terapkan denda untuk semua tagihan yang sudah jatuh tempo saat ini?'))) return;
     try {
         const result = await GASActions.applyCreditInvoicePenalty({
             apply_all_overdue: true,
@@ -2365,10 +2370,10 @@ function renderSuppliersTable() {
             <td class="px-6 py-4 text-sm text-gray-600">${safeAddress}</td>
             <td class="px-6 py-4 text-sm text-gray-600">${safeNotes}</td>
             <td class="px-6 py-4 text-right flex justify-end gap-2">
-                <button data-action="edit-supplier" data-id="${escapeAttr(s.id)}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition">
+                <button data-action="edit-supplier" data-id="${escapeAttr(s.id)}" aria-label="Ubah supplier" title="Ubah" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                 </button>
-                <button data-action="delete-supplier" data-id="${escapeAttr(s.id)}" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
+                <button data-action="delete-supplier" data-id="${escapeAttr(s.id)}" aria-label="Hapus supplier" title="Hapus" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
             </td>
@@ -2395,7 +2400,9 @@ function openEditSupplier(id) {
 }
 
 async function handleDeleteSupplier(id) {
-    if (!(await AdminDialog.ask('Hapus supplier ini?'))) return;
+    const supplier = allSuppliers.find(x => String(x.id) === String(id));
+    const nama = supplier ? (supplier.nama || supplier.name || id) : id;
+    if (!(await AdminDialog.ask(`Hapus supplier "${nama}"? Tindakan ini tidak bisa dibatalkan.`))) return;
     try {
         const result = await GASActions.delete(SUPPLIERS_SHEET, id);
         if (result.deleted > 0) {
@@ -2485,10 +2492,10 @@ function renderMonthlyCostsTable() {
             <td class="px-6 py-4 text-sm text-gray-600">${status}</td>
             <td class="px-6 py-4 text-sm text-gray-600">${notes}</td>
             <td class="px-6 py-4 text-right flex justify-end gap-2">
-                <button data-action="edit-cost" data-id="${escapeAttr(c.id)}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition">
+                <button data-action="edit-cost" data-id="${escapeAttr(c.id)}" aria-label="Ubah cost" title="Ubah" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                 </button>
-                <button data-action="delete-cost" data-id="${escapeAttr(c.id)}" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
+                <button data-action="delete-cost" data-id="${escapeAttr(c.id)}" aria-label="Hapus cost" title="Hapus" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
             </td>
@@ -2515,7 +2522,9 @@ function openEditMonthlyCost(id) {
 }
 
 async function handleDeleteMonthlyCost(id) {
-    if (!(await AdminDialog.ask('Hapus biaya ini?'))) return;
+    const cost = allMonthlyCosts.find(x => String(x.id) === String(id));
+    const nama = cost ? (cost.nama || cost.name || id) : id;
+    if (!(await AdminDialog.ask(`Hapus biaya "${nama}"? Tindakan ini tidak bisa dibatalkan.`))) return;
     try {
         const result = await GASActions.delete(MONTHLY_COST_SHEET, id);
         if (result.deleted > 0) {
@@ -3383,7 +3392,7 @@ async function submitNotificationForm() {
 }
 
 async function handleDeleteNotification(id) {
-    if (!(await AdminDialog.ask('Hapus notifikasi publik ini?'))) return;
+    if (!(await AdminDialog.ask(`Hapus notifikasi publik "${id}"? Tindakan ini tidak bisa dibatalkan.`))) return;
     try {
         const result = await GASActions.delete(NOTIFICATIONS_SHEET, id);
         if (result && (result.success || result.deleted > 0)) {
@@ -3585,7 +3594,7 @@ function renderCategoryTable() {
                 <button data-action="edit-category" data-id="${escapeAttr(c.id)}" data-name="${escapeAttr(c.nama)}" data-description="${escapeAttr(c.deskripsi || '')}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                 </button>
-                <button data-action="delete-category" data-id="${escapeAttr(c.id)}" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
+                <button data-action="delete-category" data-id="${escapeAttr(c.id)}" aria-label="Hapus category" title="Hapus" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
             </td>
@@ -3631,7 +3640,9 @@ async function handleEditCategory(id, nama, deskripsi) {
 }
 
 async function handleDeleteCategory(id) {
-    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus kategori ini?'))) return;
+    const kategori = (allCategories || []).find(x => String(x.id) === String(id));
+    const nama = kategori ? (kategori.nama || id) : id;
+    if (!(await AdminDialog.ask(`Hapus kategori "${nama}"? Tindakan ini tidak bisa dibatalkan.`))) return;
     try {
         const result = await GASActions.deleteCategory(id);
         if (result && result.success) {
@@ -3723,8 +3734,11 @@ function getProductRecordId(product) {
 function getFilteredAdminProducts() {
     const products = Array.isArray(allProducts) ? allProducts : [];
     const query = String(productBulkSearchQuery || '').trim().toLowerCase();
-    if (!query) return products;
-    return products.filter((product) => {
+    const base = productLowStockOnly
+        ? products.filter((product) => (parseInt(product.stok, 10) || 0) <= 5)
+        : products;
+    if (!query) return base;
+    return base.filter((product) => {
         const fields = [
             product.id,
             product.nama,
@@ -4598,10 +4612,10 @@ function renderAdminTable() {
         const marginThreshold = CONFIG.getMarginAlertThreshold ? CONFIG.getMarginAlertThreshold() : 10;
         const isLowMargin = avgCost > 0 && marginPercent < marginThreshold;
         const editActionClass = hasValidId && !isEditableRow
-            ? 'p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition'
+            ? 'p-2.5 text-blue-600 hover:bg-blue-50 rounded-lg transition'
             : 'p-2 text-gray-300 cursor-not-allowed';
         const deleteActionClass = hasValidId && !isEditableRow
-            ? 'p-2 text-red-600 hover:bg-red-50 rounded-lg transition'
+            ? 'p-2.5 text-red-600 hover:bg-red-50 rounded-lg transition'
             : 'p-2 text-gray-300 cursor-not-allowed';
         const selectedCategoryValue = String((draft && draft.kategori) || p.kategori || '').trim();
         const hasKnownCategoryOption = Array.isArray(allCategories) && allCategories.some((cat) => (
@@ -4681,10 +4695,10 @@ function renderAdminTable() {
                 `}
             </td>
             <td class="px-6 py-4 text-right flex justify-end gap-2" data-label="Aksi">
-                <button data-action="edit-product" data-id="${escapeAttr(productId)}" class="${editActionClass}" ${hasValidId && !isEditableRow ? '' : 'disabled aria-disabled="true"'}>
+                <button data-action="edit-product" data-id="${escapeAttr(productId)}" aria-label="Ubah produk ${safeNameAttr}" title="Ubah" class="${editActionClass}" ${hasValidId && !isEditableRow ? '' : 'disabled aria-disabled="true"'}>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                 </button>
-                <button data-action="delete-product" data-id="${escapeAttr(productId)}" class="${deleteActionClass}" ${hasValidId && !isEditableRow ? '' : 'disabled aria-disabled="true"'}>
+                <button data-action="delete-product" data-id="${escapeAttr(productId)}" aria-label="Hapus produk ${safeNameAttr}" title="Hapus" class="${deleteActionClass}" ${hasValidId && !isEditableRow ? '' : 'disabled aria-disabled="true"'}>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
             </td>
@@ -4695,6 +4709,7 @@ function renderAdminTable() {
 }
 
 function openAddModal() {
+    if (allCategories.length === 0) fetchCategories(); else updateCategoryDropdown();
     document.getElementById('modal-title').innerText = 'Tambah Produk';
     document.getElementById('product-id').value = '';
     document.getElementById('product-form').reset();
@@ -4705,6 +4720,7 @@ function openAddModal() {
 function openEditModal(id) {
     const p = allProducts.find(prod => prod.id == id);
     if (!p) return;
+    if (allCategories.length === 0) fetchCategories().then(() => { document.getElementById('form-category').value = p.kategori || ''; }); else updateCategoryDropdown();
 
     document.getElementById('modal-title').innerText = 'Edit Produk';
     document.getElementById('product-id').value = p.id;
@@ -4782,7 +4798,9 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
 });
 
 async function handleDelete(id) {
-    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus produk ini?'))) return;
+    const produk = getProductById(id);
+    const nama = produk ? (produk.nama || id) : id;
+    if (!(await AdminDialog.ask(`Hapus produk "${nama}"? Tindakan ini tidak bisa dibatalkan.`))) return;
     try {
         const result = await GASActions.delete(PRODUCTS_SHEET, id);
         if (result.deleted > 0) {
@@ -4847,7 +4865,7 @@ function renderPurchaseTable() {
             <td class="px-6 py-4 text-sm text-gray-600">Rp ${Math.round(cost || 0).toLocaleString('id-ID')}</td>
             <td class="px-6 py-4 text-sm text-gray-700 font-bold">Rp ${Math.round(total || 0).toLocaleString('id-ID')}</td>
             <td class="px-6 py-4 text-right">
-                <button data-action="delete-purchase" data-id="${escapeAttr(p.id)}" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
+                <button data-action="delete-purchase" data-id="${escapeAttr(p.id)}" aria-label="Hapus purchase" title="Hapus" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
             </td>
@@ -4857,7 +4875,7 @@ function renderPurchaseTable() {
 }
 
 async function handleDeletePurchase(id) {
-    if (!(await AdminDialog.ask('Hapus data pembelian ini?'))) return;
+    if (!(await AdminDialog.ask(`Hapus data pembelian "${id}"? Tindakan ini tidak bisa dibatalkan.`))) return;
     try {
         const result = await GASActions.delete(PURCHASES_SHEET, id);
         if (result.deleted > 0) {
@@ -5076,10 +5094,10 @@ function renderTukarPoinTable() {
             <td class="px-6 py-4 text-sm text-gray-700" data-label="Quota Harian">${quotaText}</td>
             <td class="px-6 py-4 text-sm text-gray-600" data-label="Deskripsi">${safeDesc}</td>
             <td class="px-6 py-4 text-right flex justify-end gap-2" data-label="Aksi">
-                <button data-action="edit-tukar-poin" data-id="${escapeAttr(p.id)}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit">
+                <button data-action="edit-tukar-poin" data-id="${escapeAttr(p.id)}" aria-label="Ubah tukar-poin" title="Ubah" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                 </button>
-                <button data-action="delete-tukar-poin" data-id="${escapeAttr(p.id)}" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                <button data-action="delete-tukar-poin" data-id="${escapeAttr(p.id)}" aria-label="Hapus tukar-poin" title="Hapus" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                 </button>
             </td>
@@ -5131,7 +5149,9 @@ function closeTukarPoinModal() {
 }
 
 async function handleDeleteTukarPoin(id) {
-    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus produk tukar poin ini?'))) return;
+    const item = (allTukarPoin || []).find(x => String(x.id) === String(id));
+    const nama = item ? (item.nama || item.name || id) : id;
+    if (!(await AdminDialog.ask(`Hapus produk tukar poin "${nama}"? Tindakan ini tidak bisa dibatalkan.`))) return;
     
     try {
         const result = await GASActions.delete(TUKAR_POIN_SHEET, id);
@@ -5819,7 +5839,7 @@ async function saveSettings() {
         } catch (fallbackErr) {
             console.warn('Fallback create settings failed:', fallbackErr);
             showAdminToast('Gagal menyimpan pengaturan ke sheet. Perubahan belum tersimpan — coba lagi.', 'error');
-            alert('❌ Pengaturan GAGAL disimpan ke sheet.\n\nPerubahan belum tersimpan. Periksa koneksi lalu coba lagi.');
+            showAdminToast('Pengaturan GAGAL disimpan. Perubahan belum tersimpan. Periksa koneksi lalu coba lagi.', 'error');
             return;
         }
     }
@@ -5831,7 +5851,7 @@ async function saveSettings() {
     
     // Show detailed success message
     const successMsg = `✅ Pengaturan Berhasil Disimpan!\n\n📡 Main API: ${mainApi.substring(0, 40)}...\n🔧 Admin API: ${adminApi.substring(0, 40)}...\n🗑️ Cache cleared\n\n⏳ Reloading...`;
-    alert(successMsg);
+    showAdminToast(successMsg, 'success');
     
     showAdminToast('Pengaturan berhasil disimpan! Halaman akan reload...', 'success');
     setTimeout(() => location.reload(), 1500);
@@ -5921,6 +5941,8 @@ function showAdminToast(message, type = 'info') {
         container = document.createElement('div');
         container.id = 'admin-toast-container';
         container.className = 'fixed bottom-8 right-8 z-[100] flex flex-col gap-3';
+        container.setAttribute('role', 'status');
+        container.setAttribute('aria-live', 'polite');
         document.body.appendChild(container);
     }
 
@@ -5945,7 +5967,7 @@ function showAdminToast(message, type = 'info') {
     toast.innerHTML = `
         <div class="flex-shrink-0">${icons[type] || icons.info}</div>
         <div class="flex-1 font-medium text-sm">${escapeHtml(message)}</div>
-        <button data-action="dismiss-admin-toast" class="flex-shrink-0 hover:bg-white/20 p-1 rounded-lg transition">
+        <button data-action="dismiss-admin-toast" aria-label="Tutup pemberitahuan" class="flex-shrink-0 hover:bg-white/20 p-2 rounded-lg transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
     `;
@@ -5988,7 +6010,15 @@ function bindAdminActions() {
         const action = trigger.dataset.action;
 
         if (action === 'show-section') {
+            if (trigger.dataset.section !== 'produk') productLowStockOnly = false;
             showSection(trigger.dataset.section);
+            return;
+        }
+
+        if (action === 'show-low-stock') {
+            productLowStockOnly = true;
+            showSection('produk');
+            showAdminToast('Menampilkan produk dengan stok 5 atau kurang.', 'info');
             return;
         }
 
@@ -6526,7 +6556,13 @@ function bindAdminImageFallbackHandler() {
 
 // ============ INITIALIZATION ============
 document.addEventListener('DOMContentLoaded', () => {
-    showSection('dashboard');
+    const hashSection = String(window.location.hash || '').replace('#', '');
+    const knownSections = ['dashboard','produk','bundle','pembelian','suppliers','biaya','kategori','pesanan','notifikasi','referrals','credit-accounts','credit-invoices','credit-ledger','tukar-poin','banners','user-points','tiered-pricing','pengaturan'];
+    showSection(knownSections.includes(hashSection) ? hashSection : 'dashboard');
+    window.addEventListener('hashchange', () => {
+        const next = String(window.location.hash || '').replace('#', '');
+        if (knownSections.includes(next)) showSection(next);
+    });
     bindAdminActions();
     bindAdminImageFallbackHandler();
 
@@ -6840,7 +6876,7 @@ function updateCacheCount() {
  */
 async function clearApiCache() {
     if (typeof ApiService === 'undefined') {
-        alert('ApiService tidak tersedia.');
+        showAdminToast('ApiService tidak tersedia.', 'error');
         return;
     }
     
@@ -6849,7 +6885,7 @@ async function clearApiCache() {
     }
     
     const cleared = ApiService.clearCache();
-    alert(`✅ Cache berhasil dihapus!\n\n${cleared} entries dihapus.`);
+    showAdminToast(`Cache berhasil dihapus. ${cleared} entri dihapus.`, 'success');
     updateCacheCount();
 }
 
@@ -6858,7 +6894,7 @@ async function clearApiCache() {
  */
 function viewCacheStats() {
     if (typeof ApiService === 'undefined') {
-        alert('ApiService tidak tersedia.');
+        showAdminToast('ApiService tidak tersedia.', 'error');
         return;
     }
     
@@ -6882,7 +6918,7 @@ function viewCacheStats() {
         message += `Tidak ada cache tersimpan.`;
     }
     
-    alert(message);
+    showAdminToast(message, 'info');
 }
 
 // Update cache count on page load and when switching to settings
