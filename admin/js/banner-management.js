@@ -180,7 +180,7 @@ function editBanner(banner) {
 function editBannerById(bannerId) {
     const banner = bannerCache.find(item => String(item.id) === String(bannerId));
     if (!banner) {
-        alert('Banner tidak ditemukan.');
+        showAdminToast('Banner tidak ditemukan.', 'error');
         return;
     }
     editBanner(banner);
@@ -222,7 +222,9 @@ function bindBannerActions() {
  * Delete banner
  */
 async function deleteBanner(bannerId) {
-    if (!(await AdminDialog.ask('Apakah Anda yakin ingin menghapus banner ini?'))) {
+    const banner = bannerCache.find(item => String(item.id) === String(bannerId));
+    const nama = banner ? (banner.title || bannerId) : bannerId;
+    if (!(await AdminDialog.ask(`Hapus banner "${nama}"? Tindakan ini tidak bisa dibatalkan.`))) {
         return;
     }
 
@@ -232,13 +234,13 @@ async function deleteBanner(bannerId) {
         await GASActions.delete('banners', bannerId);
 
         console.log('✅ [BANNER-ADMIN] Banner deleted successfully');
-        alert('Banner berhasil dihapus!');
+        showAdminToast('Banner berhasil dihapus!', 'success');
         
         // Refresh list
         await fetchBanners();
     } catch (error) {
         console.error('❌ [BANNER-ADMIN] Error deleting banner:', error);
-        alert('Gagal menghapus banner: ' + error.message);
+        showAdminToast('Gagal menghapus banner: ' + error.message, 'error');
     }
 }
 
@@ -278,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     await GASActions.update('banners', currentBannerEdit.id, bannerData);
 
                     console.log('✅ [BANNER-ADMIN] Banner updated successfully');
-                    alert('Banner berhasil diperbarui!');
+                    showAdminToast('Banner berhasil diperbarui!', 'success');
                 } else {
                     // Create new banner - ensure ID is present
                     if (!bannerId) {
@@ -289,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     await GASActions.create('banners', bannerData);
 
                     console.log('✅ [BANNER-ADMIN] Banner created successfully');
-                    alert('Banner berhasil ditambahkan!');
+                    showAdminToast('Banner berhasil ditambahkan!', 'success');
                 }
 
                 // Close modal and refresh
@@ -298,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } catch (error) {
                 console.error('❌ [BANNER-ADMIN] Error saving banner:', error);
-                alert('Gagal menyimpan banner: ' + error.message);
+                showAdminToast('Gagal menyimpan banner: ' + error.message, 'error');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = originalText;

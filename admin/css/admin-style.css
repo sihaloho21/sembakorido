@@ -3,12 +3,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helv
     background-color: #16a34a; /* green-600 */
     color: white;
 }
-#nav-tukar-poin.active {
-    background-color: #d97706; /* amber-600 */
-    color: white;
-}
 .sidebar-item:not(.active):hover {
-    background-color: #1e293b; /* slate-800 */
+    background-color: #166534; /* green-800 */
+}
+.sidebar-group-label {
+    padding: 14px 16px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #86efac;
+}
+aside .sidebar-item { min-height: 44px; }
+/* Tombol ikon aksi tabel: target klik nyaman + label aria di markup */
+td button[data-action^="edit-"], td button[data-action^="delete-"] {
+    min-width: 40px; min-height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
 }
 .status-badge {
     padding: 4px 12px;
