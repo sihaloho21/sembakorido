@@ -726,7 +726,9 @@ function getDisplayCategories() {
 
 async function fetchCategories() {
     try {
-        const rows = await ApiService.get('?sheet=categories', { cacheDuration: 5 * 60 * 1000 });
+        const rows = await FirestoreCatalog.withFallback(
+            () => FirestoreCatalog.fetchCategories(),
+            () => ApiService.get('?sheet=categories', { cacheDuration: 5 * 60 * 1000 }));
         return Array.isArray(rows) ? rows : [];
     } catch (error) {
         console.warn('Categories endpoint unavailable, fallback ke kategori produk:', error);
@@ -860,9 +862,11 @@ async function fetchProducts() {
     try {
         // Use ApiService with caching (5 minutes)
         const [products, categories] = await Promise.all([
-            ApiService.get('?sheet=products', {
-                cacheDuration: 5 * 60 * 1000 // 5 minutes cache
-            }),
+            FirestoreCatalog.withFallback(
+                () => FirestoreCatalog.fetchProducts(),
+                () => ApiService.get('?sheet=products', {
+                    cacheDuration: 5 * 60 * 1000 // 5 minutes cache
+                })),
             fetchCategories()
         ]);
         allCategories = normalizeFlatCategories(categories);
@@ -7194,9 +7198,11 @@ async function fetchTukarPoin() {
 
     try {
         // Use ApiService with caching (3 minutes)
-        const rewards = await ApiService.get('?sheet=tukar_poin', {
-            cacheDuration: 3 * 60 * 1000 // 3 minutes cache
-        });
+        const rewards = await FirestoreCatalog.withFallback(
+            () => FirestoreCatalog.fetchRewards(),
+            () => ApiService.get('?sheet=tukar_poin', {
+                cacheDuration: 3 * 60 * 1000 // 3 minutes cache
+            }));
         renderRewardItems(rewards);
     } catch (error) {
         console.error('Error fetching reward items:', error);

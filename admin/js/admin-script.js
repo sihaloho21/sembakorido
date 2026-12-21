@@ -29,6 +29,7 @@ function clearAdminAuthStorage() {
         'sembako_api_token',
         'gos_admin_token',
         'gos_api_token',
+        'paket_firestore_admin_session_v1',
         'sembako_admin_role',
         'admin_role',
         'sembako_role'
@@ -67,7 +68,9 @@ function hasAdminToken() {
 
 function ensureAdminAuthOrRedirect() {
     const session = readAdminSession();
-    if (!session || !hasAdminToken()) {
+    const firebaseOk = session && session.auth === 'firebase' &&
+        window.FirestoreAdmin && FirestoreAdmin.enabled() && FirestoreAdmin.currentUser();
+    if (!session || (!hasAdminToken() && !firebaseOk)) {
         clearAdminAuthStorage();
         window.location.href = 'login.html';
         return null;
@@ -81,6 +84,7 @@ function ensureAdminAuthOrRedirect() {
 }
 
 function logout() {
+    if (window.FirestoreAdmin) FirestoreAdmin.signOut();
     clearAdminAuthStorage();
     window.location.href = 'login.html';
 }

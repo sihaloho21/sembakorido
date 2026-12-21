@@ -59,13 +59,15 @@ class PromotionalBannerCarousel {
             const apiUrl = CONFIG.getMainApiUrl();
             console.log('🔄 [PROMO-BANNER] Fetching banners from:', apiUrl);
             
-            const response = await fetch(`${apiUrl}?sheet=banners`);
-            
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-            
-            const allBanners = await response.json();
+            const allBanners = await FirestoreCatalog.withFallback(
+                () => FirestoreCatalog.fetchBanners(),
+                async () => {
+                    const response = await fetch(`${apiUrl}?sheet=banners`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                });
             
             // Filter banner yang aktif dan dalam rentang tanggal yang valid
             const now = new Date();
