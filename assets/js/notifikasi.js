@@ -371,7 +371,10 @@
                 const payload = parseApiSuccess(await apiGet(`?action=public_user_notifications${buildSessionQuery(user)}`));
                 rows = Array.isArray(payload.notifications) ? payload.notifications : [];
             } catch (endpointError) {
-                const fallback = parseRows(await apiGet('?sheet=notifications', { maxRetries: 1 }));
+                const fallback = (typeof FirestoreContent !== 'undefined')
+                    ? await FirestoreContent.denganFallback('notifikasi', async () =>
+                        parseRows(await apiGet('?sheet=notifications', { maxRetries: 1 })))
+                    : parseRows(await apiGet('?sheet=notifications', { maxRetries: 1 }));
                 if (!fallback.length) throw endpointError;
                 rows = fallback;
             }
