@@ -178,3 +178,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// --- Login superadmin Firestore (cutover katalog, saklar bawaan nyala) ---
+document.addEventListener('DOMContentLoaded', () => {
+    if (!window.FirestoreAdmin || !FirestoreAdmin.enabled()) return;
+    const form = document.getElementById('firebase-login-form');
+    if (!form) return;
+    form.classList.remove('hidden');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = document.getElementById('firebase-email').value;
+        const password = document.getElementById('firebase-password').value;
+        const err = document.getElementById('firebase-error');
+        const btn = document.getElementById('firebase-login-button');
+        err.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Memverifikasi...';
+        try {
+            await FirestoreAdmin.signIn(email, password);
+            const now = Date.now();
+            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
+                role: 'superadmin', auth: 'firebase',
+                issued_at: now, expires_at: now + ADMIN_SESSION_TTL_MS
+            }));
+            sessionStorage.setItem('sembako_admin_role', 'superadmin');
+            window.location.href = '/admin/index.html';
+        } catch (e) {
+            err.textContent = e.message || 'Login Firebase gagal.';
+            err.classList.remove('hidden');
+        } finally { btn.disabled = false; btn.textContent = 'Masuk Firestore'; }
+    });
+});
