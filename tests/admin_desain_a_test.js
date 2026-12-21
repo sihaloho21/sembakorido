@@ -8,6 +8,12 @@ const blog = fs.readFileSync('admin/blog-manager.html', 'utf8');
 
 // Sidebar Desain A: hijau tua, grup benar berurutan, satu pintu produk/kategori
 assert(html.includes('bg-[#14532d]'), 'sidebar hijau tua');
+// CSS responsif tidak boleh menimpa hijau tua sidebar dengan slate lama
+for (const f of ['admin/css/admin-mobile.css', 'admin/css/hamburger.css', 'admin/css/admin-mobile.min.css', 'admin/css/hamburger.min.css']) {
+  const c = fs.readFileSync(f, 'utf8');
+  assert(!/background-color:\s*#1e293b/i.test(c), `${f} tidak menimpa sidebar dengan slate`);
+  assert(/background-color:\s*#14532d/i.test(c), `${f} sidebar hijau tua`);
+}
 const groups = ['Ringkasan', 'Katalog', 'Penjualan', 'Kredit & Poin', 'Konten', 'Pengaturan'];
 let last = -1;
 for (const g of groups) {
