@@ -142,6 +142,43 @@ const FA = require('../admin/js/firestore-admin.js');
   // UI defensif tidak menampilkan NaN lagi
   assert.ok(adminSrc.includes('u.whatsapp'), 'render alias whatsapp');
   assert.ok(!adminSrc.includes('parseFloat(u.points).toFixed(1)'), 'tidak ada NaN Poin');
+  // Reproduksi persis ORD-036237 (2026-12-22): poin snapshot 0,
+  // total Rp10.500, telepon 62, dokumen orders ada tanpa marker,
+  // ledger/user_points belum ada, commit pertama bentrok 409
+  // ABORTED -> wajib retry sekali dan saldo uji masuk 1.
+  let commitCount = 0; const seen5 = [];
+  const mock5 = async (url, opt) => {
+    seen5.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx'+commitCount})};
+    if (url.includes('/orders/ORD-036237')) return {ok:true,status:200,json:async()=>({fields:{status:{stringValue:'Terima'},total:{integerValue:'10500'},poin_estimasi:{integerValue:'1'}}})};
+    if (url.includes(':commit')) {
+      commitCount++;
+      if (commitCount === 1) return {ok:false,status:409,json:async()=>({error:{status:'ABORTED',message:'transaction aborted'}})};
+      return {ok:true,status:200,json:async()=>({})};
+    }
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const r5 = await FA.awardOrderPoints(
+    {id:'ORD-036237', phone:'6281234567890', poin:0, total:10500}, mock5);
+  assert.strictEqual(commitCount, 2, 'commit bentrok diulang sekali');
+  assert.strictEqual(r5.awarded, 1, 'poin 0 tidak menghalangi hitung total');
+  assert.strictEqual(r5.balance, 1);
+  const commit5 = seen5.filter(x=>x.url.includes(':commit'))[1];
+  assert.strictEqual(commit5.body.writes.length, 3, 'ledger+saldo+marker');
+  assert.ok(commit5.body.writes[1].update.name.endsWith('user_points/081234567890'));
+  assert.strictEqual(commit5.body.writes[1].update.fields.points.integerValue, '1');
+  // Commit ditolak rules (403) tidak diulang, pesan Firestore tampil.
+  let commit403 = 0;
+  const mock6 = async (url) => {
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx6'})};
+    if (url.includes(':commit')) { commit403++;
+      return {ok:false,status:403,json:async()=>({error:{status:'PERMISSION_DENIED',message:'Missing or insufficient permissions.'}})}; }
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  await assert.rejects(
+    () => FA.awardOrderPoints({id:'ORD-036237',phone:'081234567890',poin:1}, mock6),
+    /PERMISSION_DENIED|Missing or insufficient/);
+  assert.strictEqual(commit403, 1, '403 tidak diulang');
   // scheduler manual: kandidat saja, wajib konfirmasi
   const jobs = FA.manualCreditJobs({now:'2026-12-22T00:00:00Z', settings:{freeze_days:7,lock_days:30,default_days:90,notify_days_before:3},
     invoices:[{id:'INV1',phone:'08',status:'unpaid',due_date:'2026-12-01'},
