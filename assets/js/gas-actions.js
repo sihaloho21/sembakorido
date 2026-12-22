@@ -612,3 +612,12 @@ const GASActions = {
         });
     }
 };
+
+// `const` di script klasik TIDAK menjadi properti window, padahal
+// firestore-admin.js memasang router Firestore lewat
+// global.GASActions. Tanpa baris ini router tidak pernah terpasang
+// di browser: semua tulis admin (termasuk Edit Poin user_points)
+// diam-diam tetap ke GAS/spreadsheet, dan baris yang hanya ada di
+// Firestore menghasilkan affected=0 (bug live 2026-12-22: saldo
+// 081234567890 tidak bisa direset ke 0).
+if (typeof window !== 'undefined') window.GASActions = GASActions;

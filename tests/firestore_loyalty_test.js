@@ -331,6 +331,77 @@ const FA = require('../admin/js/firestore-admin.js');
     award: async () => ({duplicate:false, awarded:1, balance:1}) });
   assert.strictEqual(hasil.jejak.hasil, 'masuk', 'award sukses berjejak');
   assert.strictEqual(hasil.jejak.phone, '081234567890');
+  // Reproduksi Edit Poin live 2026-12-22: reset saldo
+  // 081234567890 1 -> 0 tidak berlaku diam-diam. Akar: GASActions
+  // dideklarasikan `const` di script klasik sehingga TIDAK menjadi
+  // window.GASActions; firestore-admin gagal memasang router,
+  // tulis Edit Poin nyasar ke GAS/spreadsheet (baris uji hanya ada
+  // di Firestore -> affected=0), dan editUserPoints tidak punya
+  // cabang else sehingga kegagalan senyap.
+  const gasSrc = require('fs').readFileSync('assets/js/gas-actions.js','utf8');
+  assert.ok(gasSrc.includes('window.GASActions = GASActions'),
+    'GASActions diekspos ke window agar router terpasang');
+  // Router terpasang: update user_points points=0 benar-benar PATCH
+  // Firestore, alias poin lama ikut 0 (tidak menutupi reset).
+  const seenEdit = [];
+  global.fetch = async (url, opt) => {
+    seenEdit.push({url, method: opt && opt.method,
+      body: opt && opt.body ? JSON.parse(opt.body) : null});
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
+    if (url.includes('/user_points/081234567890')) return {ok:true,status:200,
+      json:async()=>({fields:{id:{stringValue:'081234567890'},
+        phone:{stringValue:'081234567890'},points:{integerValue:'1'},
+        poin:{integerValue:'1'}}})};
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const gasEdit = { create: async()=>({created:1}),
+    update: async()=>{ throw new Error('tidak boleh ke GAS'); },
+    delete: async()=>({affected:1}) };
+  FA.installRouter(gasEdit);
+  const editRes = await gasEdit.update('user_points', '081234567890',
+    {points:0, last_updated:'2026-12-22T08:00:00.000Z'});
+  assert.strictEqual(editRes.affected, 1, 'reset 0 affected=1');
+  const patchEdit = seenEdit.find(x=>x.method==='PATCH');
+  assert.ok(patchEdit.url.includes('/user_points/081234567890'),
+    'PATCH dokumen Firestore yang benar');
+  assert.strictEqual(patchEdit.body.fields.points.integerValue, '0',
+    'points=0 tertulis (bukan falsy terbuang)');
+  assert.strictEqual(patchEdit.body.fields.poin.integerValue, '0',
+    'alias poin lama ikut 0');
+  delete global.fetch;
+  // editUserPoints: 0 diteruskan, affected=0/error tampil jelas,
+  // input invalid ditolak sebelum tulis.
+  const editMulai = adminSrc.indexOf('async function editUserPoints(');
+  const editAkhir = adminSrc.indexOf('// ============ CATEGORY SHOWCASE');
+  assert.ok(editMulai > 0 && editAkhir > editMulai, 'fungsi Edit Poin ditemukan');
+  const editFnSrc = adminSrc.slice(editMulai, editAkhir);
+  async function jalankanEdit(skenario) {
+    const toasts = []; const updates = [];
+    global.AdminDialog = { input: async () => skenario.input };
+    global.fetchLoyaltyRows = async () => [{id:'081234567890',
+      phone:'081234567890', points:1}];
+    global.normalizePhone = (p) => String(p||'').replace(/\D/g,'').replace(/^62/,'0');
+    global.showAdminToast = (m,t) => toasts.push([m,t]);
+    global.fetchUserPoints = () => {};
+    global.GASActions = { update: async (s,id,d) => {
+      updates.push([s,id,d]); return skenario.result; } };
+    const fn = eval('(' + editFnSrc.replace('async function editUserPoints',
+      'async function') + ')');
+    await fn('081234567890', 1);
+    return { toasts, updates };
+  }
+  let editHasil = await jalankanEdit({input:'0', result:{affected:1}});
+  assert.strictEqual(editHasil.updates.length, 1, 'input 0 diteruskan ke tulis');
+  assert.strictEqual(editHasil.updates[0][2].points, 0, 'saldo baru tepat 0');
+  assert.ok(editHasil.toasts.some(([m,t])=>t==='success'), 'sukses dilaporkan');
+  editHasil = await jalankanEdit({input:'0', result:{affected:0}});
+  assert.ok(editHasil.toasts.some(([m,t])=>t==='error' && m.includes('TIDAK berubah')),
+    'affected=0 tampil error, tidak senyap');
+  editHasil = await jalankanEdit({input:'abc', result:{affected:1}});
+  assert.strictEqual(editHasil.updates.length, 0, 'bukan angka ditolak sebelum tulis');
+  assert.ok(editHasil.toasts.some(([m,t])=>t==='error'), 'invalid tampil error');
+  editHasil = await jalankanEdit({input:'-1', result:{affected:1}});
+  assert.strictEqual(editHasil.updates.length, 0, 'negatif ditolak sebelum tulis');
   delete globalThis.PAKET_FIRESTORE_LOYALTY;
   assert.strictEqual(FA.loyaltyEnabled(), true);
   console.log('firestore_loyalty_test: OK');

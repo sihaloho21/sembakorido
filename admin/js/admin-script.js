@@ -5467,30 +5467,43 @@ async function fetchUserPoints() {
 
 async function editUserPoints(phone, currentPoints) {
     const newPoints = (await AdminDialog.input(`Masukkan saldo poin baru untuk ${phone}:`, currentPoints));
-    if (newPoints === null || newPoints === "") return;
-    
+    if (newPoints === null) return;
+    // Saldo 0 sah (reset poin uji): jangan perlakukan falsy/kosong
+    // sama, dan tolak bukan-angka/negatif dengan pesan jelas.
+    const saldoBaru = Number(String(newPoints).trim().replace(',', '.'));
+    if (String(newPoints).trim() === '' || !Number.isFinite(saldoBaru) || saldoBaru < 0) {
+        showAdminToast('Saldo poin harus angka 0 atau lebih.', 'error');
+        return;
+    }
+
     try {
         // First, get the user data to find the ID
         const allUsers = await fetchLoyaltyRows('user_points');
         const user = (Array.isArray(allUsers) ? allUsers : [])
             .find(u => normalizePhone(u.phone || u.whatsapp || u.id) === normalizePhone(phone));
-        
+
         if (!user || !user.id) {
             showAdminToast('User tidak ditemukan!', 'error');
             return;
         }
-        
-        const result = await GASActions.update('user_points', user.id, { 
-            points: parseFloat(newPoints),
-            last_updated: new Date().toLocaleString('id-ID')
+
+        const result = await GASActions.update('user_points', user.id, {
+            points: saldoBaru,
+            last_updated: new Date().toISOString()
         });
-        if (result.affected > 0) {
+        if (result && result.affected > 0) {
             showAdminToast('Saldo poin diperbarui!', 'success');
             fetchUserPoints();
+        } else {
+            // affected=0 dulu diam saja: saldo tidak berubah tanpa
+            // penjelasan (mis. tulis nyasar ke spreadsheet padahal
+            // baris hanya ada di Firestore).
+            showAdminToast('Saldo poin TIDAK berubah (tidak ada baris yang ' +
+                'diperbarui). Periksa login Firebase/saklar loyalitas, lalu coba lagi.', 'error');
         }
     } catch (error) {
         console.error(error);
-        showAdminToast('Gagal memperbarui poin.', 'error');
+        showAdminToast('Gagal memperbarui poin: ' + (error.message || error), 'error');
     }
 }
 
