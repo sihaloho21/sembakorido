@@ -126,7 +126,7 @@ const updates = [
     assert.equal((adminScript.match(/bulkUpdateWithFallback/g) || []).length, 2,
         'saveBulkEditedProducts + applyBulkProductUpdate memakai helper');
     assert.match(adminIndex, /gas-actions\.js\?v=20261215-batch4/);
-    assert.match(adminIndex, /admin-script\.js\?v=20261222k/);
+    assert.match(adminIndex, /admin-script\.js\?v=20261222l/);
     assert.match(gasActionsSrc, /action: 'bulk_update'/);
 
     // --- Statis: patch GAS aditif & sesuai batasan ---
