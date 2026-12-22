@@ -7135,12 +7135,21 @@ async function sendToWA(skipDeliveryAddressConfirmation = false) {
         poin: pointsEarned,
         point_processed: 'No',
         payment_method: paymentMeta.sheetCode,
+        items: receiptItems,
+        subtotal: subtotal,
+        shipping_fee: shippingFee,
+        shipping_method: shipMeta.label,
+        delivery_address: deliveryAddress,
         ...paylaterOrderMeta
     };
 
     // Log order to GAS using FormData (no CORS preflight)
     try {
-        await logOrderToGAS(orderData);
+        if (window.FirestoreOrders) {
+            await FirestoreOrders.withFallback(orderData, logOrderToGAS);
+        } else {
+            await logOrderToGAS(orderData);
+        }
         console.log('✅ Order logged to spreadsheet successfully');
 
         if (waWindow && !waWindow.closed) {
