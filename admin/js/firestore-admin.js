@@ -474,6 +474,49 @@
    * saldo user_points, dan orders.point_processed='Yes' sekaligus.
    * Sudah diproses / transaksi bentrok = tidak ada poin ganda.
    */
+  // Keputusan award murni untuk caller status: transisi APA PUN ke
+  // Terima (termasuk Dibatalkan->Terima) wajib award. Marker
+  // point_processed di pesanan TIDAK lagi jadi gerbang skip di
+  // caller: penanda anti-dobel otoritatif hanya ledger
+  // point_transactions/order_{id}. Marker 'Yes' tanpa ledger
+  // (commit parsial/jalur lama) harus sembuh sendiri, bukan
+  // mengunci poin selamanya secara diam-diam (bug live 2026-12-22:
+  // Dibatalkan->Terima->Dikirim->Terima poin tetap tidak ada dan
+  // tidak ada laporan alasan).
+  function keputusanAward(order, newStatus) {
+    if (String(newStatus || '') !== 'Terima') {
+      return { perlu: false, alasan: 'status-bukan-terima' };
+    }
+    var phone = String((order && order.phone) || '').replace(/\D/g, '');
+    if (phone.indexOf('62') === 0) phone = '0' + phone.slice(2);
+    else if (phone.indexOf('8') === 0) phone = '0' + phone;
+    var poin = Number(order &&
+      (order.poin !== undefined && order.poin !== null
+        ? order.poin : order.poin_estimasi)) || 0;
+    if (!(poin > 0)) poin = Math.floor((Number(order && order.total) || 0) / 10000);
+    if (!phone) return { perlu: false, alasan: 'telepon-kosong', poin: poin };
+    if (!(poin > 0)) return { perlu: false, alasan: 'poin-nol', phone: phone };
+    return { perlu: true, alasan: 'terima', phone: phone, poin: poin,
+      markerLama: !!(order && order.point_processed === 'Yes') };
+  }
+  // Jejak hasil award terakhir agar kegagalan/skip tidak hilang
+  // bersama toast 5 detik; ditampilkan di Poin Pengguna.
+  var AWARD_TERAKHIR_KEY = 'paket_award_terakhir_v1';
+  function catatAwardTerakhir(hasil) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(AWARD_TERAKHIR_KEY, JSON.stringify(
+          Object.assign({ waktu: new Date().toISOString() }, hasil || {})));
+      }
+    } catch (e) { /* jejak best-effort */ }
+    return hasil;
+  }
+  function awardTerakhir() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      return JSON.parse(localStorage.getItem(AWARD_TERAKHIR_KEY) || 'null');
+    } catch (e) { return null; }
+  }
   async function awardSekali(order, fetchImpl) {
     if (!saklarLoyalitasNyala()) throw new Error('Saklar loyalitas mati; poin tetap GAS.');
     var id = String((order && (order.id || order.order_id)) || '');
@@ -505,7 +548,12 @@
     if (orderDoc) Object.keys(orderDoc.fields || {}).forEach(function (k) {
       orderData[k] = decodeValue(orderDoc.fields[k]); });
     var ledgerDoc = await getDoc('point_transactions', 'order_' + id);
-    if (orderData.point_processed === 'Yes' || ledgerDoc) {
+    // Anti-dobel HANYA ledger. Marker point_processed='Yes' tanpa
+    // ledger = commit parsial/jalur lama: lanjutkan award agar
+    // saldo benar-benar masuk (precondition ledger tetap menjaga
+    // tidak ada poin ganda).
+    var markerTanpaLedger = orderData.point_processed === 'Yes' && !ledgerDoc;
+    if (ledgerDoc) {
       await doFetch(base + ':rollback', { method: 'POST', headers: headers,
         body: JSON.stringify({ transaction: tx }) });
       return { success: true, awarded: 0, duplicate: true, id: id };
@@ -560,7 +608,8 @@
       err.firestoreStatus = errBody.error && errBody.error.status;
       throw err;
     }
-    return { success: true, awarded: poin, duplicate: false, id: id, balance: saldo + poin };
+    return { success: true, awarded: poin, duplicate: false, id: id,
+      balance: saldo + poin, healedMarker: markerTanpaLedger };
   }
   // Transaksi bentrok/aborted (409/ABORTED) aman diulang sekali:
   // ledger precondition + point_processed menjaga anti-dobel.
@@ -636,6 +685,9 @@
     listCollection: listCollection,
     readLoyaltyWithFallback: readLoyaltyWithFallback,
     awardOrderPoints: awardOrderPoints,
+    keputusanAward: keputusanAward,
+    catatAwardTerakhir: catatAwardTerakhir,
+    awardTerakhir: awardTerakhir,
     normalizeUserPointsRow: normalisasiBarisPoin,
     manualCreditJobs: manualCreditJobs,
     applyManualCreditJob: applyManualCreditJob
