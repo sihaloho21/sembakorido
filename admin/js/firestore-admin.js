@@ -11,8 +11,11 @@
  * sheet lain (pesanan/pengaturan/blog/notifikasi/poin/kredit) tetap GAS.
  *
  * Login memakai Firebase Authentication REST email/kata sandi.
- * Sesi (idToken+refreshToken) hanya di sessionStorage tab ini,
- * tidak pernah localStorage, dan dihapus saat keluar.
+ * Penyatuan login 2026-12-22: sesi persisten di localStorage
+ * (setara persistensi LOCAL Firebase SDK) agar tidak hilang saat
+ * tab/browser ditutup; sesi lama sessionStorage dimigrasi.
+ * Dihapus total saat keluar. Rollback: saklar katalog mati =
+ * login token legacy seperti semula.
  * Keamanan tulis dijaga Security Rules: hanya UID superadmin.
  */
 (function (global) {
@@ -82,22 +85,32 @@
     return true;
   }
 
-  function storage() {
-    try { return typeof sessionStorage !== 'undefined' ? sessionStorage : null; }
-    catch (e) { return null; }
+  function storages() {
+    var out = [];
+    try { if (typeof localStorage !== 'undefined') out.push(localStorage); } catch (e) {}
+    try { if (typeof sessionStorage !== 'undefined') out.push(sessionStorage); } catch (e) {}
+    return out;
   }
 
   function bacaSesi() {
-    var s = storage(); if (!s) return null;
-    try {
-      var sesi = JSON.parse(s.getItem(SESSION_KEY) || 'null');
-      if (!sesi || !sesi.idToken || !sesi.uid) return null;
-      return sesi;
-    } catch (e) { return null; }
+    var daftar = storages();
+    for (var i = 0; i < daftar.length; i++) {
+      try {
+        var sesi = JSON.parse(daftar[i].getItem(SESSION_KEY) || 'null');
+        if (sesi && sesi.idToken && sesi.uid) {
+          if (i > 0) simpanSesi(sesi); // migrasi sessionStorage -> persisten
+          return sesi;
+        }
+      } catch (e) { /* coba storage berikut */ }
+    }
+    return null;
   }
 
   function simpanSesi(sesi) {
-    var s = storage(); if (s) s.setItem(SESSION_KEY, JSON.stringify(sesi));
+    var daftar = storages();
+    if (daftar.length) daftar[0].setItem(SESSION_KEY, JSON.stringify(sesi));
+    // Satu sumber kebenaran: hapus salinan tab lama.
+    for (var i = 1; i < daftar.length; i++) daftar[i].removeItem(SESSION_KEY);
   }
 
   async function signIn(email, password, fetchImpl) {
@@ -121,7 +134,7 @@
   }
 
   function signOut() {
-    var s = storage(); if (s) s.removeItem(SESSION_KEY);
+    storages().forEach(function (s) { s.removeItem(SESSION_KEY); });
   }
 
   // Token segar: refresh bila <5 menit lagi kedaluwarsa.
@@ -437,7 +450,14 @@
   async function readLoyaltyWithFallback(sheet, gasFn, fetchImpl) {
     if (!saklarLoyalitasNyala()) return gasFn();
     try { return await listCollection(sheet, fetchImpl); }
-    catch (e) { return gasFn(); }
+    catch (e) {
+      // Sesi Firebase aktif: JANGAN diam-diam tampil data spreadsheet
+      // basi (membingungkan, bug 2026-12-22). Fallback hanya mode token.
+      if (bacaSesi()) throw new Error('Gagal membaca ' + sheet +
+        ' dari Firestore (' + (e.message || e) + '). Data spreadsheet ' +
+        'tidak ditampilkan agar tidak basi; periksa koneksi/login Firebase.');
+      return gasFn();
+    }
   }
   function namaDokumen(koleksi, id) {
     return 'projects/' + CONFIG.projectId + '/databases/(default)/documents/' +

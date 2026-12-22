@@ -39,6 +39,7 @@ function persistAdminSession(token, role) {
     };
 
     sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(sessionPayload));
+    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(sessionPayload));
     sessionStorage.setItem('sembako_admin_write_token', token);
     sessionStorage.setItem('sembako_admin_api_token', token);
     sessionStorage.setItem('sembako_admin_role', role);
@@ -49,7 +50,13 @@ function persistAdminSession(token, role) {
 }
 
 function hasValidSession() {
-    const raw = String(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').trim();
+    // Penyatuan login: sesi Firebase persisten = login utama, cukup
+    // sendirian. Token legacy hanya untuk aksi GAS yang masih butuh.
+    if (window.FirestoreAdmin && FirestoreAdmin.enabled() && FirestoreAdmin.currentUser()) {
+        return true;
+    }
+    const raw = String(sessionStorage.getItem(ADMIN_SESSION_KEY) ||
+        localStorage.getItem(ADMIN_SESSION_KEY) || '').trim();
     if (!raw) return false;
     try {
         const parsed = JSON.parse(raw);
@@ -181,8 +188,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- Login superadmin Firestore (cutover katalog, saklar bawaan nyala) ---
 document.addEventListener('DOMContentLoaded', () => {
-    if (!window.FirestoreAdmin || !FirestoreAdmin.enabled()) return;
     const form = document.getElementById('firebase-login-form');
+    if (!window.FirestoreAdmin || !FirestoreAdmin.enabled()) {
+        // Rollback saklar mati: login token legacy kembali utama.
+        if (form) form.classList.add('hidden');
+        const legacy = document.querySelector('details');
+        if (legacy) legacy.open = true;
+        return;
+    }
     if (!form) return;
     form.classList.remove('hidden');
     form.addEventListener('submit', async (event) => {
@@ -195,15 +208,18 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await FirestoreAdmin.signIn(email, password);
             const now = Date.now();
-            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
+            const marker = JSON.stringify({
                 role: 'superadmin', auth: 'firebase',
                 issued_at: now, expires_at: now + ADMIN_SESSION_TTL_MS
-            }));
+            });
+            sessionStorage.setItem(ADMIN_SESSION_KEY, marker);
+            localStorage.setItem(ADMIN_SESSION_KEY, marker);
             sessionStorage.setItem('sembako_admin_role', 'superadmin');
+            localStorage.setItem('sembako_admin_role', 'superadmin');
             window.location.href = '/admin/index.html';
         } catch (e) {
             err.textContent = e.message || 'Login Firebase gagal.';
             err.classList.remove('hidden');
-        } finally { btn.disabled = false; btn.textContent = 'Masuk Firestore'; }
+        } finally { btn.disabled = false; btn.textContent = 'Masuk'; }
     });
 });

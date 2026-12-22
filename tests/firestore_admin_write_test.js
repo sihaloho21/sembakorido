@@ -1,7 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 
-// Penyimpanan sesi mock (sessionStorage saja; localStorage saklar).
+// Penyimpanan mock: sesi persisten localStorage (penyatuan login 2026-12-22).
 const sesi = new Map(), lokal = new Map();
 global.sessionStorage = { getItem: k => sesi.get(k) ?? null, setItem: (k, v) => sesi.set(k, String(v)), removeItem: k => sesi.delete(k) };
 global.localStorage = { getItem: k => lokal.get(k) ?? null, setItem: (k, v) => lokal.set(k, String(v)), removeItem: k => lokal.delete(k) };
@@ -43,7 +43,7 @@ admin.installRouter(gas);
   await gas.update('orders', 'o1', { status: 'x' });
   assert.deepStrictEqual(gasCalls[1], ['update', 'orders'], 'pesanan tetap GAS');
 
-  // Login mock -> sesi hanya sessionStorage.
+  // Login mock -> sesi persisten localStorage, bukan sessionStorage.
   const calls = [];
   const mockFetch = async (url, opts = {}) => {
     calls.push({ url, method: opts.method || 'GET', headers: opts.headers || {}, body: opts.body });
@@ -59,8 +59,8 @@ admin.installRouter(gas);
   global.fetch = mockFetch;
   const user = await admin.signIn('super@contoh.id', 'kata-sandi-uji', mockFetch);
   assert.strictEqual(user.uid, 'uid-super');
-  assert(sesi.has(admin.sessionKey), 'sesi di sessionStorage');
-  assert.strictEqual(lokal.has(admin.sessionKey), false, 'sesi tidak di localStorage');
+  assert(lokal.has(admin.sessionKey), 'sesi persisten di localStorage');
+  assert.strictEqual(sesi.has(admin.sessionKey), false, 'sesi tidak di sessionStorage');
 
   // Tulis produk/kategori/banner/hadiah + sembunyi + hapus lewat router.
   await gas.create('products', { id: 'p2', nama: 'Baru', harga: 1000, status: 'tampil' });
