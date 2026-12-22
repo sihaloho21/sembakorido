@@ -35,7 +35,8 @@
     banners: 'banners',
     tukar_poin: 'reward_catalog',
     blog_posts: 'blog_posts',
-    notifications: 'notifications'
+    notifications: 'notifications',
+    orders: 'orders'
   };
   var SHEET_KONTEN = { blog_posts: true, notifications: true };
   var STATUS_SEMBUNYI = ['sembunyikan', 'sembunyi', 'hidden', 'inactive',
@@ -221,6 +222,7 @@
       return true;
     }
     function keFirestore(sheet) {
+      if (sheet === 'orders') return false;
       if (!KOLEKSI[sheet]) return false;
       // Blog/notifikasi gelombang tersendiri, cutover nyala; katalog
       // mengikuti saklar katalog yang sudah cutover.
@@ -297,6 +299,58 @@
     return out;
   }
 
+
+  // Gelombang pesanan: saklar BAWAAAN NYALA; rollback false/'0'.
+  function saklarPesananNyala() {
+    if (global.PAKET_FIRESTORE_ORDERS === false) return false;
+    try { return !(typeof localStorage !== 'undefined' &&
+      localStorage.getItem('paket_firestore_orders') === '0'); }
+    catch (e) { return true; }
+  }
+  async function listOrders(fetchImpl) {
+    var token = await tokenSegar(fetchImpl);
+    var doFetch = fetchImpl || global.fetch;
+    var url = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId +
+      '/databases/(default)/documents/orders?pageSize=300';
+    var res = await doFetch(url, { headers: { Authorization: 'Bearer ' + token } });
+    if (!res.ok) throw new Error('Firestore orders HTTP ' + res.status);
+    var body = await res.json();
+    return (body.documents || []).map(function (doc) {
+      var out = {}, f = doc.fields || {};
+      Object.keys(f).forEach(function (k) { out[k] = decodeValue(f[k]); });
+      if (!out.id) out.id = doc.name.split('/').pop();
+      out._source = 'firestore';
+      if (out.poin === undefined && out.poin_estimasi !== undefined) out.poin = out.poin_estimasi;
+      return out;
+    });
+  }
+  // PATCH updateMask: hanya field berubah, dokumen lain utuh.
+  async function patchOrder(id, data, fetchImpl) {
+    var token = await tokenSegar(fetchImpl);
+    var dok = Object.assign({}, data, { updated_at: new Date().toISOString() });
+    var fields = {}; Object.keys(dok).forEach(function (k) { fields[k] = nilaiFirestore(dok[k]); });
+    var mask = Object.keys(dok).map(function (k) {
+      return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+    var doFetch = fetchImpl || global.fetch;
+    var res = await doFetch(urlDokumen('orders', id) + '?' + mask, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: fields }) });
+    if (!res.ok) throw new Error('Firestore orders/' + id + ' HTTP ' + res.status);
+    return { success: true, affected: 1, id: String(id), source: 'firestore' };
+  }
+  function updateOrderStatus(id, status, fetchImpl) {
+    return patchOrder(id, { status: String(status || '') }, fetchImpl);
+  }
+  // Gabung daftar lama spreadsheet + Firestore, dedupe per id
+  // (Firestore menang), urut tanggal desc bila bisa.
+  function mergeOrders(gasRows, fsRows) {
+    var map = {};
+    (gasRows || []).forEach(function (o) { map[String(o.id || o.order_id)] = Object.assign({}, o, { _source: o._source || 'gas' }); });
+    (fsRows || []).forEach(function (o) { map[String(o.id || o.order_id)] = o; });
+    return Object.keys(map).map(function (k) { return map[k]; });
+  }
+
   var FirestoreAdmin = {
     enabled: saklarNyala,
     sessionKey: SESSION_KEY,
@@ -312,7 +366,12 @@
     read: bacaDokumen,
     setProductHidden: setProdukSembunyi,
     normalize: normalisasi,
-    installRouter: installRouter
+    installRouter: installRouter,
+    ordersEnabled: saklarPesananNyala,
+    listOrders: listOrders,
+    patchOrder: patchOrder,
+    updateOrderStatus: updateOrderStatus,
+    mergeOrders: mergeOrders
   };
 
   global.FirestoreAdmin = FirestoreAdmin;

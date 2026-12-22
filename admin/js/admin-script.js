@@ -2705,6 +2705,14 @@ async function fetchOrders() {
     
     try {
         allOrders = await fetchSheetRows(ORDERS_SHEET);
+        if (window.FirestoreAdmin && FirestoreAdmin.ordersEnabled()) {
+            try {
+                const fsOrders = await FirestoreAdmin.listOrders();
+                allOrders = FirestoreAdmin.mergeOrders(allOrders, fsOrders);
+            } catch (fsError) {
+                console.warn('Pesanan Firestore gagal dimuat, tampil spreadsheet saja:', fsError);
+            }
+        }
         renderOrderTable();
         updateOrderStats();
     } catch (error) {
@@ -2861,7 +2869,9 @@ async function updateOrderStatus(id, newStatus, selectElement) {
             return;
         }
 
-        const result = await GASActions.update(ORDERS_SHEET, id, { status: newStatus });
+        const result = order._source === 'firestore'
+            ? await FirestoreAdmin.updateOrderStatus(id, newStatus)
+            : await GASActions.update(ORDERS_SHEET, id, { status: newStatus });
         
         if (result.affected > 0) {
             const normalizedStatus = String(newStatus || '').toLowerCase();
@@ -2919,7 +2929,11 @@ async function updateOrderStatus(id, newStatus, selectElement) {
                     }
 
                     if (pointUpdateSuccess) {
-                        await GASActions.update(ORDERS_SHEET, id, { point_processed: 'Yes' });
+                        if (order._source === 'firestore') {
+                            await FirestoreAdmin.patchOrder(id, { point_processed: 'Yes' });
+                        } else {
+                            await GASActions.update(ORDERS_SHEET, id, { point_processed: 'Yes' });
+                        }
                         
 
                         
