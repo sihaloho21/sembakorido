@@ -517,6 +517,25 @@
       return JSON.parse(localStorage.getItem(AWARD_TERAKHIR_KEY) || 'null');
     } catch (e) { return null; }
   }
+  // Teks jejak untuk banner PERSISTEN di Poin Pengguna. Sebelumnya
+  // jejak hanya toast 5 detik di fetchUserPoints: mudah terlewat
+  // screenshot/pemeriksaan dan dikira tidak ada (live pasca-PR #87).
+  function formatAwardTerakhir(j) {
+    if (!j) return '';
+    var teks = 'Award poin terakhir: ' + (j.order_id || '-') +
+      ' — hasil: ' + (j.hasil || '-');
+    if (j.awarded !== undefined && j.awarded !== null) {
+      teks += ', +' + j.awarded + ' poin';
+    }
+    if (j.phone) teks += ' ke ' + j.phone;
+    if (j.saldo !== undefined && j.saldo !== null) {
+      teks += ', saldo ' + j.saldo;
+    }
+    if (j.alasan) teks += ' (' + j.alasan + ')';
+    if (j.error) teks += ' — error: ' + j.error;
+    if (j.waktu) teks += ' [' + j.waktu + ']';
+    return teks;
+  }
   async function awardSekali(order, fetchImpl) {
     if (!saklarLoyalitasNyala()) throw new Error('Saklar loyalitas mati; poin tetap GAS.');
     var id = String((order && (order.id || order.order_id)) || '');
@@ -688,6 +707,7 @@
     keputusanAward: keputusanAward,
     catatAwardTerakhir: catatAwardTerakhir,
     awardTerakhir: awardTerakhir,
+    formatAwardTerakhir: formatAwardTerakhir,
     normalizeUserPointsRow: normalisasiBarisPoin,
     manualCreditJobs: manualCreditJobs,
     applyManualCreditJob: applyManualCreditJob

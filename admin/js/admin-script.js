@@ -2947,10 +2947,23 @@ async function updateOrderStatus(id, newStatus, selectElement) {
     if (!newStatus) return;
     if (!selectElement) return;
     selectElement.disabled = true;
+    // Jejak award ditulis untuk SEMUA hasil transisi Terima,
+    // termasuk gagal status/affected=0/order hilang. Sebelumnya
+    // catatAward hanya di dalam result.affected>0, jadi kegagalan
+    // status tidak meninggalkan jejak apa pun (live pasca-PR #87).
+    const catatAwardAwal = (hasil) => {
+        if (newStatus !== 'Terima') return;
+        if (window.FirestoreAdmin && FirestoreAdmin.catatAwardTerakhir) {
+            FirestoreAdmin.catatAwardTerakhir({ order_id: id, status: newStatus, ...hasil });
+        }
+        console.info('[award-poin]', id, newStatus, hasil);
+    };
+    catatAwardAwal({ hasil: 'memproses' });
 
     try {
         const order = allOrders.find(o => o.id === id);
         if (!order) {
+            catatAwardAwal({ hasil: 'pesanan-tidak-ditemukan' });
             showAdminToast('Pesanan tidak ditemukan!', 'error');
             selectElement.disabled = false;
             return;
@@ -3087,11 +3100,16 @@ async function updateOrderStatus(id, newStatus, selectElement) {
                 updateOrderStats();
             }
         } else {
+            catatAwardAwal({ hasil: 'status-gagal-affected-0',
+                sumber: order._source || 'gas' });
             showAdminToast('Gagal memperbarui status di database.', 'error');
         }
     } catch (e) {
         console.error(e);
-        showAdminToast('Terjadi kesalahan saat memperbarui status.', 'error');
+        catatAwardAwal({ hasil: 'status-error',
+            error: String((e && e.message) || e) });
+        showAdminToast('Terjadi kesalahan saat memperbarui status: ' +
+            ((e && e.message) || e), 'error');
     } finally {
         selectElement.disabled = false;
     }
@@ -5399,12 +5417,21 @@ async function fetchUserPoints() {
         if (saklarMati) {
             showAdminToast('Saklar loyalitas Firestore mati (rollback): tabel ini data spreadsheet, bukan Firestore.', 'warning');
         }
-        if (terakhir) {
-            console.info('[award-poin-terakhir]', terakhir);
-            showAdminToast(`Award terakhir ${terakhir.order_id || ''}: ${terakhir.hasil || ''}` +
-                (terakhir.error ? ' — ' + terakhir.error : '') +
-                (terakhir.alasan ? ' (' + terakhir.alasan + ')' : ''),
-                terakhir.hasil === 'masuk' ? 'success' : 'warning');
+        // Banner persisten, BUKAN toast: toast 5 detik mudah terlewat
+        // dan jejak dikira tidak ada (live pasca-PR #87).
+        const bannerJejak = document.getElementById('award-terakhir-info');
+        if (bannerJejak) {
+            if (terakhir) {
+                console.info('[award-poin-terakhir]', terakhir);
+                bannerJejak.textContent = fa.formatAwardTerakhir
+                    ? fa.formatAwardTerakhir(terakhir)
+                    : `Award poin terakhir: ${terakhir.order_id || '-'} — hasil: ${terakhir.hasil || '-'}`;
+                bannerJejak.classList.remove('hidden');
+            } else {
+                bannerJejak.textContent = 'Award poin terakhir: belum ada jejak di browser ini. ' +
+                    'Pilih status Terima pada pesanan untuk membuat jejak.';
+                bannerJejak.classList.remove('hidden');
+            }
         }
     } catch (e) { /* jejak best-effort */ }
     try {

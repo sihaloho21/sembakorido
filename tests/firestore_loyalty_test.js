@@ -239,6 +239,74 @@ const FA = require('../admin/js/firestore-admin.js');
               {id:'INV3',phone:'08',status:'unpaid',due_date:'2026-12-24'}]});
   assert.deepStrictEqual(jobs.map(j=>j.type), ['freeze','due_reminder']);
   await assert.rejects(() => FA.applyManualCreditJob(jobs[0], false), /konfirmasi/);
+  // Jejak persisten pasca-PR #87: banner elemen, bukan toast 5 detik.
+  const indexSrc = require('fs').readFileSync('admin/index.html','utf8');
+  assert.ok(indexSrc.includes('id="award-terakhir-info"'),
+    'elemen banner jejak ada di Poin Pengguna');
+  assert.ok(adminSrc.includes("getElementById('award-terakhir-info')"),
+    'fetchUserPoints merender banner jejak');
+  assert.ok(!adminSrc.includes('Award terakhir ${terakhir.order_id'),
+    'jejak tidak lagi hanya toast');
+  assert.ok(FA.formatAwardTerakhir({order_id:'ORD-036237',hasil:'error',
+    error:'Firestore commit poin HTTP 403'}).includes('ORD-036237'));
+  assert.ok(FA.formatAwardTerakhir({order_id:'ORD-036237',hasil:'error',
+    error:'HTTP 403'}).includes('error: HTTP 403'));
+  assert.strictEqual(FA.formatAwardTerakhir(null), '');
+  // Reproduksi jalur dropdown persis: ekstrak updateOrderStatus dari
+  // admin-script.js, jalankan dengan stub. Semua hasil Terima wajib
+  // menulis jejak paket_award_terakhir_v1, termasuk affected=0 dan
+  // status error (sebelumnya catat hanya di dalam affected>0).
+  const mulai = adminSrc.indexOf('async function updateOrderStatus(');
+  const akhir = adminSrc.indexOf('// ============ NOTIFICATION FUNCTIONS');
+  assert.ok(mulai > 0 && akhir > mulai, 'fungsi dropdown ditemukan');
+  const fnSrc = adminSrc.slice(mulai, akhir);
+  async function jalankanDropdown(skenario) {
+    const toasts = [];
+    global.window = globalThis;
+    global.allOrders = [{id:'ORD-036237', status:'Dibatalkan',
+      phone:'6281234567890', poin:0, poin_estimasi:1, total:10500,
+      point_processed:'Yes', _source:'firestore'}];
+    global.ORDERS_SHEET = 'orders';
+    global.normalizePhone = (p) => String(p||'').replace(/\D/g,'')
+      .replace(/^62/,'0');
+    global.parseCurrencyValue = (v) => Number(v) || 0;
+    global.showAdminToast = (m,t) => toasts.push([m,t]);
+    global.fetchLoyaltyRows = async () => [];
+    global.ensureOrderStatusNotification = async () => {};
+    global.renderOrderTable = () => {};
+    global.updateOrderStats = () => {};
+    global.GASActions = { update: async () => ({affected:1}),
+      post: async () => ({}), create: async () => ({created:1}) };
+    global.FirestoreAdmin = Object.assign({}, FA, {
+      updateOrderStatus: skenario.status,
+      awardOrderPoints: skenario.award,
+      loyaltyEnabled: () => true });
+    const fn = eval('(' + fnSrc.replace('async function updateOrderStatus',
+      'async function') + ')');
+    await fn('ORD-036237', 'Terima', {disabled:false});
+    return { jejak: FA.awardTerakhir(), toasts };
+  }
+  let hasil = await jalankanDropdown({
+    status: async () => ({affected:0}),
+    award: async () => { throw new Error('tidak boleh dipanggil'); } });
+  assert.strictEqual(hasil.jejak.hasil, 'status-gagal-affected-0',
+    'affected=0 tetap berjejak');
+  hasil = await jalankanDropdown({
+    status: async () => { throw new Error('Firestore orders HTTP 403'); },
+    award: async () => { throw new Error('tidak boleh dipanggil'); } });
+  assert.strictEqual(hasil.jejak.hasil, 'status-error',
+    'status error tetap berjejak');
+  assert.ok(hasil.jejak.error.includes('403'));
+  hasil = await jalankanDropdown({
+    status: async () => ({affected:1}),
+    award: async () => { throw new Error('Firestore commit poin HTTP 403: PERMISSION_DENIED'); } });
+  assert.strictEqual(hasil.jejak.hasil, 'error', 'award error berjejak');
+  assert.ok(hasil.jejak.error.includes('PERMISSION_DENIED'));
+  hasil = await jalankanDropdown({
+    status: async () => ({affected:1}),
+    award: async () => ({duplicate:false, awarded:1, balance:1}) });
+  assert.strictEqual(hasil.jejak.hasil, 'masuk', 'award sukses berjejak');
+  assert.strictEqual(hasil.jejak.phone, '081234567890');
   delete globalThis.PAKET_FIRESTORE_LOYALTY;
   assert.strictEqual(FA.loyaltyEnabled(), true);
   console.log('firestore_loyalty_test: OK');
