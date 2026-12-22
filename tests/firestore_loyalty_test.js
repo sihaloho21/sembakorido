@@ -179,6 +179,59 @@ const FA = require('../admin/js/firestore-admin.js');
     () => FA.awardOrderPoints({id:'ORD-036237',phone:'081234567890',poin:1}, mock6),
     /PERMISSION_DENIED|Missing or insufficient/);
   assert.strictEqual(commit403, 1, '403 tidak diulang');
+  // Reproduksi live pasca-PR #86: Dibatalkan->Terima wajib award,
+  // marker point_processed='Yes' TANPA ledger tidak boleh skip
+  // diam-diam (commit parsial/jalur lama sembuh sendiri), ledger
+  // ada = duplikat. Caller memakai keputusanAward, bukan marker.
+  const ordBatal = {id:'ORD-036237', status:'Dibatalkan', phone:'6281234567890',
+    poin:0, poin_estimasi:1, total:10500, point_processed:'Yes', _source:'firestore'};
+  const kep = FA.keputusanAward(ordBatal, 'Terima');
+  assert.strictEqual(kep.perlu, true, 'Dibatalkan->Terima wajib award');
+  assert.strictEqual(kep.phone, '081234567890');
+  assert.strictEqual(kep.poin, 1);
+  assert.strictEqual(kep.markerLama, true);
+  assert.strictEqual(FA.keputusanAward(ordBatal, 'Dikirim').perlu, false);
+  assert.strictEqual(FA.keputusanAward({...ordBatal, phone:''}, 'Terima').alasan, 'telepon-kosong');
+  assert.strictEqual(FA.keputusanAward({...ordBatal, poin:0, poin_estimasi:0, total:3500}, 'Terima').alasan, 'poin-nol');
+  let commitHeal = 0;
+  const mockHeal = async (url, opt) => {
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'txH'})};
+    if (url.includes('/orders/ORD-036237')) return {ok:true,status:200,json:async()=>({fields:{
+      status:{stringValue:'Terima'}, point_processed:{stringValue:'Yes'},
+      total:{integerValue:'10500'}}})};
+    if (url.includes(':commit')) { commitHeal++;
+      return {ok:true,status:200,json:async()=>({})}; }
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const rHeal = await FA.awardOrderPoints(
+    {id:'ORD-036237', phone:kep.phone, poin:kep.poin}, mockHeal);
+  assert.strictEqual(commitHeal, 1, 'marker tanpa ledger tetap commit');
+  assert.strictEqual(rHeal.awarded, 1, 'poin sembuh masuk');
+  assert.strictEqual(rHeal.healedMarker, true);
+  assert.strictEqual(rHeal.balance, 1);
+  // Ledger ada (marker apa pun) = duplikat, tanpa commit.
+  let commitDup = 0;
+  const mockLedger = async (url) => {
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'txL'})};
+    if (url.includes('/point_transactions/')) return {ok:true,status:200,json:async()=>({fields:{points_delta:{integerValue:'1'}}})};
+    if (url.includes(':commit')) { commitDup++; return {ok:true,status:200,json:async()=>({})}; }
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const rDup = await FA.awardOrderPoints(
+    {id:'ORD-036237', phone:'081234567890', poin:1}, mockLedger);
+  assert.strictEqual(rDup.duplicate, true, 'ledger = anti-dobel otoritatif');
+  assert.strictEqual(commitDup, 0);
+  // Jejak award terakhir tersimpan untuk diagnosis.
+  FA.catatAwardTerakhir({order_id:'ORD-036237', hasil:'masuk', awarded:1});
+  assert.strictEqual(FA.awardTerakhir().hasil, 'masuk');
+  // Caller tidak lagi gerbang marker, selalu keputusan + catat.
+  assert.ok(!adminSrc.includes("newStatus === 'Terima' && order.point_processed !== 'Yes'"),
+    'caller tanpa gerbang marker diam-diam');
+  assert.ok(adminSrc.includes('FirestoreAdmin.keputusanAward(order, newStatus)'),
+    'caller memakai keputusanAward');
+  assert.ok(adminSrc.includes('catatAward('), 'caller mencatat hasil award');
+  assert.ok(adminSrc.includes('Saklar loyalitas Firestore mati'),
+    'saklar mati dilaporkan eksplisit');
   // scheduler manual: kandidat saja, wajib konfirmasi
   const jobs = FA.manualCreditJobs({now:'2026-12-22T00:00:00Z', settings:{freeze_days:7,lock_days:30,default_days:90,notify_days_before:3},
     invoices:[{id:'INV1',phone:'08',status:'unpaid',due_date:'2026-12-01'},

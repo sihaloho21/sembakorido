@@ -2989,61 +2989,83 @@ async function updateOrderStatus(id, newStatus, selectElement) {
             }
 
             let pointsProcessed = false;
-            if (newStatus === 'Terima' && order.point_processed !== 'Yes') {
-                const pointsToAdd = parseFloat(order.poin ?? order.poin_estimasi) ||
-                    Math.floor((parseFloat(order.total) || 0) / 10000);
-                const phone = normalizePhone(order.phone || '');
-                if (phone && pointsToAdd > 0) {
-                    try {
-                        if (window.FirestoreAdmin && FirestoreAdmin.loyaltyEnabled()) {
-                            // Transaksional anti-dobel; wajib sesi Firebase
-                            // superadmin. Gagal = poin BELUM diproses dan
-                            // bisa diulang dengan memilih Terima lagi
-                            // setelah login Firebase (bukan diam-diam hilang).
-                            const award = await FirestoreAdmin.awardOrderPoints(
-                                { ...order, phone, poin: pointsToAdd });
-                            pointsProcessed = true;
-                            showAdminToast(award.duplicate
-                                ? 'Status diperbarui. Poin pesanan ini sudah pernah diberikan.'
-                                : `Status diperbarui & +${award.awarded} poin diberikan ke ${phone}`,
-                                'success');
-                        } else {
-                            const allUsers = await fetchLoyaltyRows('user_points');
-                            const userData = allUsers.filter(u => normalizePhone(u.phone) === phone);
-                            let pointUpdateSuccess = false;
-                            if (userData.length > 0) {
-                                const currentPoints = parseFloat(userData[0].points) || 0;
-                                const updateRes = await GASActions.update('user_points', userData[0].id, {
-                                    points: currentPoints + pointsToAdd,
-                                    last_updated: new Date().toLocaleString('id-ID')
-                                });
-                                if (updateRes.affected > 0) pointUpdateSuccess = true;
-                            } else {
-                                const createRes = await GASActions.create('user_points', {
-                                    id: phone,
-                                    phone: phone,
-                                    points: pointsToAdd,
-                                    last_updated: new Date().toLocaleString('id-ID')
-                                });
-                                if (createRes.created > 0) pointUpdateSuccess = true;
-                            }
-                            if (pointUpdateSuccess) {
-                                await GASActions.update(ORDERS_SHEET, id, { point_processed: 'Yes' });
-                                pointsProcessed = true;
-                                showAdminToast(`Status diperbarui & +${pointsToAdd} poin diberikan ke ${phone}`, 'success');
-                            } else {
-                                showAdminToast('Status diperbarui, tapi gagal update poin.', 'warning');
-                            }
-                        }
-                    } catch (pointError) {
-                        console.error('Poin gagal diberikan:', pointError);
-                        showAdminToast('Status Terima tersimpan, tapi poin belum masuk: ' +
-                            (pointError.message || pointError) +
-                            ' Login Firebase superadmin lalu pilih Terima lagi.', 'warning');
-                    }
-                } else {
-                    showAdminToast('Status pesanan diperbarui!', 'success');
+            // Award WAJIB dipanggil/dilaporkan pada setiap transisi ke
+            // Terima (termasuk Dibatalkan->Terima). Marker
+            // point_processed bukan gerbang skip: anti-dobel otoritatif
+            // ledger Firestore. Setiap hasil/skip/error dicatat sebagai
+            // jejak award terakhir + toast eksplisit, tidak diam-diam.
+            const keputusan = (window.FirestoreAdmin && FirestoreAdmin.keputusanAward)
+                ? FirestoreAdmin.keputusanAward(order, newStatus)
+                : { perlu: newStatus === 'Terima', alasan: 'adapter-tidak-ada' };
+            const catatAward = (hasil) => {
+                if (window.FirestoreAdmin && FirestoreAdmin.catatAwardTerakhir) {
+                    FirestoreAdmin.catatAwardTerakhir({ order_id: id, status: newStatus, ...hasil });
                 }
+                console.info('[award-poin]', id, newStatus, hasil);
+            };
+            if (keputusan.perlu) {
+                const pointsToAdd = keputusan.poin;
+                const phone = keputusan.phone;
+                try {
+                    if (window.FirestoreAdmin && FirestoreAdmin.loyaltyEnabled()) {
+                        const award = await FirestoreAdmin.awardOrderPoints(
+                            { ...order, phone, poin: pointsToAdd });
+                        pointsProcessed = true;
+                        catatAward({ hasil: award.duplicate ? 'duplikat-ledger' : 'masuk',
+                            awarded: award.awarded, phone, saldo: award.balance ?? null,
+                            healedMarker: !!award.healedMarker, sumber: order._source || 'gas' });
+                        showAdminToast(award.duplicate
+                            ? 'Status diperbarui. Poin pesanan ini sudah pernah diberikan (ledger ada).'
+                            : `Status diperbarui & +${award.awarded} poin diberikan ke ${phone}`,
+                            'success');
+                    } else {
+                        // Saklar loyalitas mati = mode rollback spreadsheet.
+                        // Dilaporkan eksplisit agar tidak dikira Firestore.
+                        catatAward({ hasil: 'saklar-loyalitas-mati', phone, poin: pointsToAdd });
+                        showAdminToast('Saklar loyalitas Firestore mati (rollback): poin diproses lewat spreadsheet.', 'warning');
+                        const allUsers = await fetchLoyaltyRows('user_points');
+                        const userData = allUsers.filter(u => normalizePhone(u.phone) === phone);
+                        let pointUpdateSuccess = false;
+                        if (userData.length > 0) {
+                            const currentPoints = parseFloat(userData[0].points) || 0;
+                            const updateRes = await GASActions.update('user_points', userData[0].id, {
+                                points: currentPoints + pointsToAdd,
+                                last_updated: new Date().toLocaleString('id-ID')
+                            });
+                            if (updateRes.affected > 0) pointUpdateSuccess = true;
+                        } else {
+                            const createRes = await GASActions.create('user_points', {
+                                id: phone,
+                                phone: phone,
+                                points: pointsToAdd,
+                                last_updated: new Date().toLocaleString('id-ID')
+                            });
+                            if (createRes.created > 0 || createRes.success) pointUpdateSuccess = true;
+                        }
+                        if (pointUpdateSuccess) {
+                            await GASActions.update(ORDERS_SHEET, id, { point_processed: 'Yes' });
+                            pointsProcessed = true;
+                            catatAward({ hasil: 'masuk-spreadsheet', awarded: pointsToAdd, phone });
+                            showAdminToast(`Status diperbarui & +${pointsToAdd} poin diberikan ke ${phone} (spreadsheet)`, 'success');
+                        } else {
+                            catatAward({ hasil: 'gagal-spreadsheet', phone, poin: pointsToAdd });
+                            showAdminToast('Status diperbarui, tapi gagal update poin spreadsheet.', 'warning');
+                        }
+                    }
+                } catch (pointError) {
+                    console.error('Poin gagal diberikan:', pointError);
+                    catatAward({ hasil: 'error', phone, poin: pointsToAdd,
+                        error: String(pointError.message || pointError) });
+                    showAdminToast('Status Terima tersimpan, tapi poin belum masuk: ' +
+                        (pointError.message || pointError) +
+                        ' Login Firebase superadmin lalu pilih Terima lagi.', 'warning');
+                }
+            } else if (newStatus === 'Terima') {
+                catatAward({ hasil: 'skip', alasan: keputusan.alasan });
+                showAdminToast('Status Terima tersimpan, poin tidak diberikan: ' +
+                    (keputusan.alasan === 'telepon-kosong'
+                        ? 'nomor telepon pesanan kosong.'
+                        : 'poin pesanan 0 (total di bawah Rp10.000).'), 'warning');
             } else {
                 showAdminToast('Status pesanan diperbarui!', 'success');
             }
@@ -5368,6 +5390,23 @@ document.getElementById('tukar-poin-form').addEventListener('submit', async (e) 
 async function fetchUserPoints() {
     const tbody = document.getElementById('user-points-list');
     tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center text-gray-500">Memuat data...</td></tr>';
+    // Jejak award terakhir + mode saklar: kegagalan/skip award tidak
+    // boleh hilang bersama toast (diagnosis live 2026-12-22).
+    try {
+        const fa = window.FirestoreAdmin;
+        const terakhir = fa && fa.awardTerakhir ? fa.awardTerakhir() : null;
+        const saklarMati = fa && !fa.loyaltyEnabled();
+        if (saklarMati) {
+            showAdminToast('Saklar loyalitas Firestore mati (rollback): tabel ini data spreadsheet, bukan Firestore.', 'warning');
+        }
+        if (terakhir) {
+            console.info('[award-poin-terakhir]', terakhir);
+            showAdminToast(`Award terakhir ${terakhir.order_id || ''}: ${terakhir.hasil || ''}` +
+                (terakhir.error ? ' — ' + terakhir.error : '') +
+                (terakhir.alasan ? ' (' + terakhir.alasan + ')' : ''),
+                terakhir.hasil === 'masuk' ? 'success' : 'warning');
+        }
+    } catch (e) { /* jejak best-effort */ }
     try {
         const data = await fetchLoyaltyRows('user_points');
         if (!Array.isArray(data) || data.length === 0) {
