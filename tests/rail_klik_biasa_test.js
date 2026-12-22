@@ -20,6 +20,6 @@ function check(src,name,rail){
 }
 check(js,'p2','grid');
 check(showcase,'kategori','track');
-assert(index.includes('script.min.js?v=20261216f'),'versi script');
+assert(index.includes('script.min.js?v=20261222f'),'versi script');
 assert(index.includes('category-showcase.min.js?v=20261216f'),'versi showcase js');
 console.log('rail_klik_biasa_test ok');

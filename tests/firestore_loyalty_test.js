@@ -53,6 +53,32 @@ const FA = require('../admin/js/firestore-admin.js');
   };
   const d = await FA.awardOrderPoints({id:'ORD-1',phone:'08993370200',poin:15}, dupFetch);
   assert.strictEqual(d.duplicate, true); assert.strictEqual(d.awarded, 0);
+  // Bug 2026-12-22: telepon 62 dinormalisasi, poin dari total bila
+  // field poin kosong, pesanan spreadsheet (tanpa dokumen orders)
+  // tidak membuat dokumen parsial, ledger mencegah dobel.
+  const seen2 = [];
+  const mock2 = async (url, opt) => {
+    seen2.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx3'})};
+    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const r2 = await FA.awardOrderPoints(
+    {id:'ORD-342310', phone:'6281234567890', total:10500}, mock2);
+  assert.strictEqual(r2.awarded, 1, 'Rp10.500 = 1 poin');
+  const commit2 = seen2.find(x=>x.url.includes(':commit'));
+  assert.strictEqual(commit2.body.writes.length, 2, 'tanpa dokumen orders parsial');
+  assert.ok(commit2.body.writes[1].update.name.includes('user_points/081234567890'),
+    'telepon 62 -> 08');
+  // Checkout: poin snapshot dari total, bukan floor per item.
+  const scriptSrc = require('fs').readFileSync('assets/js/script.js','utf8');
+  assert.ok(scriptSrc.includes('const totalPoints = Math.floor(total / pointValue);'),
+    'poin checkout dari total');
+  const adminSrc = require('fs').readFileSync('admin/js/admin-script.js','utf8');
+  assert.ok(adminSrc.includes('FirestoreAdmin.awardOrderPoints('),
+    'admin Terima memanggil awardOrderPoints');
+  assert.ok(adminSrc.includes("fetchLoyaltyRows('user_points')"),
+    'Poin Pengguna baca Firestore');
   // scheduler manual: kandidat saja, wajib konfirmasi
   const jobs = FA.manualCreditJobs({now:'2026-12-22T00:00:00Z', settings:{freeze_days:7,lock_days:30,default_days:90,notify_days_before:3},
     invoices:[{id:'INV1',phone:'08',status:'unpaid',due_date:'2026-12-01'},

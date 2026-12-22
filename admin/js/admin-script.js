@@ -748,8 +748,8 @@ async function runReferralLedgerReconciliation() {
     }
     try {
         const [userRows, ledgerRows] = await Promise.all([
-            fetchSheetRows('user_points'),
-            fetchSheetRows('point_transactions')
+            fetchLoyaltyRows('user_points'),
+            fetchLoyaltyRows('point_transactions')
         ]);
 
         const pointsMap = new Map();
@@ -2699,6 +2699,17 @@ async function fetchSheetRows(sheetName, extraParams) {
     return Array.isArray(payload) ? payload : [];
 }
 
+// Poin/kredit cutover Firestore (saklar nyala): baca dari Firestore,
+// fallback spreadsheet. Tanpa ini Poin Pengguna membaca sheet lama
+// padahal tulis poin sudah ke Firestore (bug uji live 2026-12-22).
+async function fetchLoyaltyRows(sheetName) {
+    if (window.FirestoreAdmin && FirestoreAdmin.loyaltyEnabled()) {
+        return FirestoreAdmin.readLoyaltyWithFallback(sheetName,
+            () => fetchSheetRows(sheetName));
+    }
+    return fetchSheetRows(sheetName);
+}
+
 async function fetchOrders() {
     const tbody = document.getElementById('order-list-body');
     tbody.innerHTML = '<tr><td colspan="8" class="px-6 py-10 text-center text-gray-500">Memuat data pesanan...</td></tr>';
@@ -2901,46 +2912,61 @@ async function updateOrderStatus(id, newStatus, selectElement) {
                 }
             }
 
+            let pointsProcessed = false;
             if (newStatus === 'Terima' && order.point_processed !== 'Yes') {
-                if (order.phone && order.poin) {
-                    const pointsToAdd = parseFloat(order.poin) || 0;
-                    const phone = normalizePhone(order.phone);
-                    
-                    const userRes = await fetch(buildAdminGetUrl('user_points'));
-                    const allUsers = await userRes.json();
-                    const userData = Array.isArray(allUsers) ? allUsers.filter(u => normalizePhone(u.phone) === phone) : [];
-                    
-                    let pointUpdateSuccess = false;
-                    if (Array.isArray(userData) && userData.length > 0) {
-                        const currentPoints = parseFloat(userData[0].points) || 0;
-                        const updateRes = await GASActions.update('user_points', userData[0].id, { 
-                            points: currentPoints + pointsToAdd,
-                            last_updated: new Date().toLocaleString('id-ID')
-                        });
-                        if (updateRes.affected > 0) pointUpdateSuccess = true;
-                    } else {
-                        const createRes = await GASActions.create('user_points', { 
-                            id: Date.now().toString(),
-                            phone: phone,
-                            points: pointsToAdd,
-                            last_updated: new Date().toLocaleString('id-ID')
-                        });
-                        if (createRes.created > 0) pointUpdateSuccess = true;
-                    }
-
-                    if (pointUpdateSuccess) {
-                        if (order._source === 'firestore') {
-                            await FirestoreAdmin.patchOrder(id, { point_processed: 'Yes' });
+                const pointsToAdd = parseFloat(order.poin ?? order.poin_estimasi) ||
+                    Math.floor((parseFloat(order.total) || 0) / 10000);
+                const phone = normalizePhone(order.phone || '');
+                if (phone && pointsToAdd > 0) {
+                    try {
+                        if (window.FirestoreAdmin && FirestoreAdmin.loyaltyEnabled()) {
+                            // Transaksional anti-dobel; wajib sesi Firebase
+                            // superadmin. Gagal = poin BELUM diproses dan
+                            // bisa diulang dengan memilih Terima lagi
+                            // setelah login Firebase (bukan diam-diam hilang).
+                            const award = await FirestoreAdmin.awardOrderPoints(
+                                { ...order, phone, poin: pointsToAdd });
+                            pointsProcessed = true;
+                            showAdminToast(award.duplicate
+                                ? 'Status diperbarui. Poin pesanan ini sudah pernah diberikan.'
+                                : `Status diperbarui & +${award.awarded} poin diberikan ke ${phone}`,
+                                'success');
                         } else {
-                            await GASActions.update(ORDERS_SHEET, id, { point_processed: 'Yes' });
+                            const allUsers = await fetchSheetRows('user_points');
+                            const userData = allUsers.filter(u => normalizePhone(u.phone) === phone);
+                            let pointUpdateSuccess = false;
+                            if (userData.length > 0) {
+                                const currentPoints = parseFloat(userData[0].points) || 0;
+                                const updateRes = await GASActions.update('user_points', userData[0].id, {
+                                    points: currentPoints + pointsToAdd,
+                                    last_updated: new Date().toLocaleString('id-ID')
+                                });
+                                if (updateRes.affected > 0) pointUpdateSuccess = true;
+                            } else {
+                                const createRes = await GASActions.create('user_points', {
+                                    id: phone,
+                                    phone: phone,
+                                    points: pointsToAdd,
+                                    last_updated: new Date().toLocaleString('id-ID')
+                                });
+                                if (createRes.created > 0) pointUpdateSuccess = true;
+                            }
+                            if (pointUpdateSuccess) {
+                                await GASActions.update(ORDERS_SHEET, id, { point_processed: 'Yes' });
+                                pointsProcessed = true;
+                                showAdminToast(`Status diperbarui & +${pointsToAdd} poin diberikan ke ${phone}`, 'success');
+                            } else {
+                                showAdminToast('Status diperbarui, tapi gagal update poin.', 'warning');
+                            }
                         }
-                        
-
-                        
-                        showAdminToast(`Status diperbarui & +${pointsToAdd} poin diberikan ke ${phone}`, 'success');
-                    } else {
-                        showAdminToast('Status diperbarui, tapi gagal update poin.', 'warning');
+                    } catch (pointError) {
+                        console.error('Poin gagal diberikan:', pointError);
+                        showAdminToast('Status Terima tersimpan, tapi poin belum masuk: ' +
+                            (pointError.message || pointError) +
+                            ' Login Firebase superadmin lalu pilih Terima lagi.', 'warning');
                     }
+                } else {
+                    showAdminToast('Status pesanan diperbarui!', 'success');
                 }
             } else {
                 showAdminToast('Status pesanan diperbarui!', 'success');
@@ -2958,7 +2984,7 @@ async function updateOrderStatus(id, newStatus, selectElement) {
             const orderIndex = allOrders.findIndex(o => o.id === id);
             if (orderIndex !== -1) {
                 allOrders[orderIndex].status = newStatus;
-                if (newStatus === 'Terima') allOrders[orderIndex].point_processed = 'Yes';
+                if (pointsProcessed) allOrders[orderIndex].point_processed = 'Yes';
                 renderOrderTable();
                 updateOrderStats();
             }
@@ -5274,9 +5300,8 @@ async function fetchUserPoints() {
     const tbody = document.getElementById('user-points-list');
     tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center text-gray-500">Memuat data...</td></tr>';
     try {
-        const response = await fetch(buildAdminGetUrl('user_points'));
-        const data = await response.json();
-        if (data.length === 0) {
+        const data = await fetchLoyaltyRows('user_points');
+        if (!Array.isArray(data) || data.length === 0) {
             tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center text-gray-500">Belum ada data poin pengguna.</td></tr>';
             return;
         }
@@ -5303,9 +5328,9 @@ async function editUserPoints(phone, currentPoints) {
     
     try {
         // First, get the user data to find the ID
-        const searchRes = await fetch(buildAdminGetUrl('user_points'));
-        const allUsers = await searchRes.json();
-        const user = allUsers.find(u => u.phone === phone);
+        const allUsers = await fetchLoyaltyRows('user_points');
+        const user = (Array.isArray(allUsers) ? allUsers : [])
+            .find(u => normalizePhone(u.phone) === normalizePhone(phone));
         
         if (!user || !user.id) {
             showAdminToast('User tidak ditemukan!', 'error');

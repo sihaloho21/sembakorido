@@ -19,7 +19,7 @@ assert(js.slice(second,second+600).includes('rememberRecentlyViewed(p);'),'showD
 assert(js.includes('const P2_RECENTLY_VIEWED_LIMIT = 12;'),'riwayat maks 12');
 assert(js.includes('.filter((item) => item !== id)'),'riwayat tanpa duplikat');
 // Versi bump
-assert(index.includes('script.min.js?v=20261216f'),'versi script');
+assert(index.includes('script.min.js?v=20261222f'),'versi script');
 assert(index.includes('category-showcase.min.js?v=20261216f'),'versi showcase js');
 assert(index.includes('category-showcase.min.css?v=20261216f'),'versi showcase css');
 console.log('rail_drag_riwayat_test ok');

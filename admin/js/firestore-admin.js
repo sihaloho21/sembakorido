@@ -432,7 +432,11 @@
     if (!saklarLoyalitasNyala()) throw new Error('Saklar loyalitas mati; poin tetap GAS.');
     var id = String((order && (order.id || order.order_id)) || '');
     var phone = String((order && order.phone) || '').replace(/\D/g, '');
+    if (phone.indexOf('62') === 0) phone = '0' + phone.slice(2);
+    else if (phone.indexOf('8') === 0) phone = '0' + phone;
     var poin = Number(order && (order.poin !== undefined ? order.poin : order.poin_estimasi)) || 0;
+    // Pesanan lama tanpa field poin: hitung dari total (Rp10.000 = 1).
+    if (!(poin > 0)) poin = Math.floor((Number(order && order.total) || 0) / 10000);
     if (!id || !phone || !(poin > 0)) throw new Error('Pesanan/poin tidak valid.');
     var token = await tokenSegar(fetchImpl);
     var doFetch = fetchImpl || global.fetch;
@@ -454,7 +458,8 @@
     var orderData = {};
     if (orderDoc) Object.keys(orderDoc.fields || {}).forEach(function (k) {
       orderData[k] = decodeValue(orderDoc.fields[k]); });
-    if (orderData.point_processed === 'Yes') {
+    var ledgerDoc = await getDoc('point_transactions', 'order_' + id);
+    if (orderData.point_processed === 'Yes' || ledgerDoc) {
       await doFetch(base + ':rollback', { method: 'POST', headers: headers,
         body: JSON.stringify({ transaction: tx }) });
       return { success: true, awarded: 0, duplicate: true, id: id };
@@ -472,11 +477,15 @@
         currentDocument: { exists: false } },
       { update: { name: namaDokumen('user_points', phone),
           fields: fieldsDari({ id: phone, phone: phone, points: saldo + poin,
-            last_updated: now }) } },
+            last_updated: now }) } }
+    ];
+    // Tandai pesanan hanya bila dokumennya memang ada di Firestore;
+    // pesanan lama spreadsheet tidak boleh jadi dokumen parsial.
+    // Anti-dobel tetap dijaga ledger point_transactions/order_{id}.
+    if (orderDoc) writes.push(
       { update: { name: namaDokumen('orders', id),
           fields: fieldsDari({ point_processed: 'Yes', updated_at: now }) },
-        updateMask: { fieldPaths: ['point_processed', 'updated_at'] } }
-    ];
+        updateMask: { fieldPaths: ['point_processed', 'updated_at'] } });
     var commit = await doFetch(base + ':commit', { method: 'POST', headers: headers,
       body: JSON.stringify({ transaction: tx, writes: writes }) });
     if (!commit.ok) throw new Error('Firestore commit poin HTTP ' + commit.status +
