@@ -41,7 +41,8 @@ function clearAdminAuthStorage() {
 }
 
 function readAdminSession() {
-    const raw = String(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').trim();
+    const raw = String(sessionStorage.getItem(ADMIN_SESSION_KEY) ||
+        localStorage.getItem(ADMIN_SESSION_KEY) || '').trim();
     if (!raw) return null;
     try {
         const parsed = JSON.parse(raw);
@@ -67,9 +68,18 @@ function hasAdminToken() {
 }
 
 function ensureAdminAuthOrRedirect() {
-    const session = readAdminSession();
-    const firebaseOk = session && session.auth === 'firebase' &&
-        window.FirestoreAdmin && FirestoreAdmin.enabled() && FirestoreAdmin.currentUser();
+    let session = readAdminSession();
+    const firebaseOk = window.FirestoreAdmin && FirestoreAdmin.enabled() &&
+        FirestoreAdmin.currentUser();
+    // Sesi Firebase persisten adalah login utama: marker hilang/
+    // kedaluwarsa dibuat ulang, admin tidak terkunci keluar.
+    if (firebaseOk && !session) {
+        const now = Date.now();
+        session = { role: 'superadmin', auth: 'firebase',
+            issued_at: now, expires_at: now + ADMIN_SESSION_TTL_MS };
+        sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+    }
     if (!session || (!hasAdminToken() && !firebaseOk)) {
         clearAdminAuthStorage();
         window.location.href = 'login.html';
@@ -90,6 +100,26 @@ function logout() {
 }
 
 ensureAdminAuthOrRedirect();
+
+// Peringatan jelas: login Firebase saja cukup untuk menu Firestore;
+// token legacy hanya untuk menu GAS lama. Jangan diam-diam fallback.
+function tampilkanStatusLoginAdmin() {
+    const firebaseUser = window.FirestoreAdmin && FirestoreAdmin.currentUser();
+    if (!firebaseUser) return;
+    const label = document.querySelector('header .hide-mobile .font-bold');
+    if (label) label.textContent = 'superadmin Firebase';
+    if (hasAdminToken() || document.getElementById('token-legacy-warning')) return;
+    const main = document.querySelector('main');
+    if (!main) return;
+    const banner = document.createElement('div');
+    banner.id = 'token-legacy-warning';
+    banner.className = 'mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900';
+    banner.innerHTML = '<strong>Login Firebase aktif.</strong> Katalog, pesanan, poin, kredit, blog & notifikasi berjalan tanpa token. ' +
+        'Menu lama spreadsheet (Pembelian, Supplier, Biaya, pengaturan rahasia, scheduler PayLater) butuh token legacy: ' +
+        'isi di Pengaturan &gt; Admin Token, atau keluar lalu pakai Login legacy.';
+    main.prepend(banner);
+}
+document.addEventListener('DOMContentLoaded', tampilkanStatusLoginAdmin);
 
 let API_URL = CONFIG.getAdminApiUrl();
 const CATEGORIES_SHEET = 'categories';
@@ -272,6 +302,19 @@ async function updateDashboardStats() {
         const sheets = [PRODUCTS_SHEET, ORDERS_SHEET, PURCHASES_SHEET, MONTHLY_COST_SHEET,
             'referrals', 'user_points', 'point_transactions', 'settings', CREDIT_INVOICES_SHEET];
         const settled = await Promise.allSettled(sheets.map(async (sheet) => {
+            // Sheet cutover dibaca Firestore-dulu agar dasbor benar
+            // dengan login Firebase saja; pembelian/biaya/settings GAS.
+            if (sheet === ORDERS_SHEET && window.FirestoreAdmin &&
+                FirestoreAdmin.ordersEnabled() && FirestoreAdmin.currentUser()) {
+                const fsOrders = await FirestoreAdmin.listOrders();
+                if (!hasAdminToken()) return fsOrders;
+                const gasOrders = await fetchSheetRows(ORDERS_SHEET).catch(() => []);
+                return FirestoreAdmin.mergeOrders(gasOrders, fsOrders);
+            }
+            if ([PRODUCTS_SHEET, 'referrals', 'user_points',
+                'point_transactions', CREDIT_INVOICES_SHEET].includes(sheet)) {
+                return fetchFirestoreFirstRows(sheet);
+            }
             const res = await fetch(buildAdminGetUrl(sheet));
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
@@ -665,7 +708,7 @@ async function fetchReferrals() {
         tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">Memuat data referral...</td></tr>';
     }
     try {
-        allReferrals = await fetchSheetRows(REFERRALS_SHEET);
+        allReferrals = await fetchLoyaltyRows(REFERRALS_SHEET);
         renderReferralTable();
     } catch (error) {
         console.error(error);
@@ -1000,7 +1043,7 @@ async function fetchCreditAccounts() {
         tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">Memuat credit account...</td></tr>';
     }
     try {
-        allCreditAccounts = await fetchSheetRows(CREDIT_ACCOUNTS_SHEET);
+        allCreditAccounts = await fetchLoyaltyRows(CREDIT_ACCOUNTS_SHEET);
         allCreditAccounts.sort((a, b) => {
             const tA = new Date(a.updated_at || a.created_at || 0).getTime();
             const tB = new Date(b.updated_at || b.created_at || 0).getTime();
@@ -1513,7 +1556,7 @@ async function fetchCreditInvoices() {
         tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">Memuat credit invoice...</td></tr>';
     }
     try {
-        allCreditInvoices = await fetchSheetRows(CREDIT_INVOICES_SHEET);
+        allCreditInvoices = await fetchLoyaltyRows(CREDIT_INVOICES_SHEET);
         allCreditInvoices.sort((a, b) => {
             const tA = new Date(a.created_at || 0).getTime();
             const tB = new Date(b.created_at || 0).getTime();
@@ -1612,7 +1655,7 @@ async function fetchCreditLedger() {
     }
     try {
         creditLedgerPage = 1;
-        allCreditLedger = await fetchSheetRows(CREDIT_LEDGER_SHEET);
+        allCreditLedger = await fetchLoyaltyRows(CREDIT_LEDGER_SHEET);
         allCreditLedger.sort((a, b) => {
             const tA = new Date(a.created_at || 0).getTime();
             const tB = new Date(b.created_at || 0).getTime();
@@ -2710,20 +2753,53 @@ async function fetchLoyaltyRows(sheetName) {
     return fetchSheetRows(sheetName);
 }
 
+// Baca Firestore-dulu untuk sheet yang sudah cutover. Tanpa sesi
+// Firebase = jalur GAS lama. Firestore gagal + token ada = fallback
+// GAS dengan peringatan; tanpa token = error jelas, bukan data basi.
+async function fetchFirestoreFirstRows(sheetName) {
+    const fa = window.FirestoreAdmin;
+    const loyalty = ['user_points','point_transactions','referrals',
+        'credit_accounts','credit_invoices','credit_ledger','settings_public'];
+    const saklar = !fa ? false : (loyalty.includes(sheetName)
+        ? fa.loyaltyEnabled() : fa.enabled());
+    if (!fa || !saklar || !fa.currentUser() || !fa.collections[sheetName]) {
+        return fetchSheetRows(sheetName);
+    }
+    try {
+        return await fa.listCollection(sheetName);
+    } catch (error) {
+        if (hasAdminToken()) {
+            console.warn('Firestore ' + sheetName + ' gagal, fallback spreadsheet:', error);
+            showAdminToast('Firestore gagal dimuat, menampilkan data spreadsheet lama.', 'warning');
+            return fetchSheetRows(sheetName);
+        }
+        throw new Error('Gagal membaca ' + sheetName + ' dari Firestore: ' +
+            (error.message || error));
+    }
+}
+
 async function fetchOrders() {
     const tbody = document.getElementById('order-list-body');
     tbody.innerHTML = '<tr><td colspan="8" class="px-6 py-10 text-center text-gray-500">Memuat data pesanan...</td></tr>';
     
     try {
-        allOrders = await fetchSheetRows(ORDERS_SHEET);
-        if (window.FirestoreAdmin && FirestoreAdmin.ordersEnabled()) {
-            try {
-                const fsOrders = await FirestoreAdmin.listOrders();
-                allOrders = FirestoreAdmin.mergeOrders(allOrders, fsOrders);
-            } catch (fsError) {
-                console.warn('Pesanan Firestore gagal dimuat, tampil spreadsheet saja:', fsError);
-            }
+        // Independen: tanpa token legacy, pesanan Firestore tetap tampil
+        // (sebelumnya GAS Unauthorized menggagalkan seluruh daftar).
+        const [gasRes, fsRes] = await Promise.allSettled([
+            hasAdminToken() ? fetchSheetRows(ORDERS_SHEET) : Promise.resolve([]),
+            (window.FirestoreAdmin && FirestoreAdmin.ordersEnabled() && FirestoreAdmin.currentUser())
+                ? FirestoreAdmin.listOrders() : Promise.reject(new Error('Sesi Firebase tidak aktif'))
+        ]);
+        if (gasRes.status === 'rejected' && fsRes.status === 'rejected') {
+            throw new Error('Pesanan gagal dimuat. Login Firebase atau token legacy diperlukan.');
         }
+        if (fsRes.status === 'rejected' && hasAdminToken()) {
+            console.warn('Pesanan Firestore gagal dimuat, tampil spreadsheet saja:', fsRes.reason);
+            showAdminToast('Pesanan Firestore gagal dimuat, menampilkan spreadsheet saja.', 'warning');
+        }
+        allOrders = FirestoreAdmin.mergeOrders(
+            gasRes.status === 'fulfilled' ? gasRes.value : [],
+            fsRes.status === 'fulfilled' ? fsRes.value : []);
         renderOrderTable();
         updateOrderStats();
     } catch (error) {
@@ -2932,7 +3008,7 @@ async function updateOrderStatus(id, newStatus, selectElement) {
                                 : `Status diperbarui & +${award.awarded} poin diberikan ke ${phone}`,
                                 'success');
                         } else {
-                            const allUsers = await fetchSheetRows('user_points');
+                            const allUsers = await fetchLoyaltyRows('user_points');
                             const userData = allUsers.filter(u => normalizePhone(u.phone) === phone);
                             let pointUpdateSuccess = false;
                             if (userData.length > 0) {
@@ -3266,7 +3342,7 @@ async function fetchNotifications() {
         tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-10 text-center text-gray-500">Memuat notifikasi...</td></tr>';
     }
     try {
-        const rows = await fetchSheetRows(NOTIFICATIONS_SHEET);
+        const rows = await fetchFirestoreFirstRows(NOTIFICATIONS_SHEET);
         allNotifications = sortNotifications((Array.isArray(rows) ? rows : []).filter((row) => isPublicNotificationRow(row)));
         updateNotificationStats(allNotifications);
         renderNotificationTable();
@@ -3583,7 +3659,7 @@ async function ensureOrderStatusNotification(order, newStatus) {
     if (!payload) return null;
 
     try {
-        const existing = await fetchSheetRows(NOTIFICATIONS_SHEET, { id: payload.id });
+        const existing = (await fetchFirestoreFirstRows(NOTIFICATIONS_SHEET)).filter((r) => String(r.id) === String(payload.id));
         if (Array.isArray(existing) && existing.length > 0) {
             return { exists: true, id: payload.id };
         }
@@ -3610,8 +3686,7 @@ async function ensureOrderStatusNotification(order, newStatus) {
 // ============ CATEGORY FUNCTIONS ============
 async function fetchCategories() {
     try {
-        const response = await fetch(buildAdminGetUrl(CATEGORIES_SHEET));
-        allCategories = await response.json();
+        allCategories = await fetchFirestoreFirstRows(CATEGORIES_SHEET);
         renderCategoryTable();
         updateCategoryDropdown();
         const bundleSection = document.getElementById('section-bundle');
@@ -3856,8 +3931,7 @@ function resetProductBulkEditState() {
 async function ensureCategoriesForBulkEdit() {
     if (Array.isArray(allCategories) && allCategories.length > 0) return;
     try {
-        const response = await fetch(buildAdminGetUrl(CATEGORIES_SHEET));
-        const data = await response.json();
+        const data = await fetchFirestoreFirstRows(CATEGORIES_SHEET);
         allCategories = Array.isArray(data) ? data : [];
         updateCategoryDropdown();
     } catch (error) {
@@ -4578,12 +4652,11 @@ async function fetchAdminProducts() {
     const tbody = document.getElementById('admin-product-list');
     tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-10 text-center text-gray-500">Memuat data...</td></tr>';
     try {
-        const [productsRes, purchasesRes, suppliersRes] = await Promise.all([
-            fetch(buildAdminGetUrl(PRODUCTS_SHEET)),
-            fetch(buildAdminGetUrl(PURCHASES_SHEET)),
-            fetch(buildAdminGetUrl(SUPPLIERS_SHEET))
+        const [productsData, purchasesRes, suppliersRes] = await Promise.all([
+            fetchFirestoreFirstRows(PRODUCTS_SHEET),
+            fetch(buildAdminGetUrl(PURCHASES_SHEET)).catch(() => ({ ok: false })),
+            fetch(buildAdminGetUrl(SUPPLIERS_SHEET)).catch(() => ({ ok: false }))
         ]);
-        const productsData = await productsRes.json();
         allProducts = Array.isArray(productsData) ? productsData : [];
         window.allProducts = allProducts;
         if (purchasesRes.ok) {
@@ -5015,9 +5088,7 @@ async function ensureProductsLoadedForTukarPoinSelector() {
         return allProducts;
     }
     try {
-        const response = await fetch(buildAdminGetUrl(PRODUCTS_SHEET));
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
+        const data = await fetchFirestoreFirstRows(PRODUCTS_SHEET);
         allProducts = Array.isArray(data) ? data : [];
     } catch (error) {
         console.error('Gagal memuat products untuk dropdown reward:', error);
@@ -5098,9 +5169,7 @@ async function fetchTukarPoin() {
     const tbody = document.getElementById('tukar-poin-list');
     tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-10 text-center text-gray-500">Memuat data tukar poin...</td></tr>';
     try {
-        const response = await fetch(buildAdminGetUrl(TUKAR_POIN_SHEET));
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        allTukarPoin = await response.json();
+        allTukarPoin = await fetchFirestoreFirstRows(TUKAR_POIN_SHEET);
         if (!Array.isArray(allTukarPoin)) allTukarPoin = [];
         await ensureProductsLoadedForTukarPoinSelector();
         renderTukarPoinTable();

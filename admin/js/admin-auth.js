@@ -17,6 +17,7 @@
         const keys = [
             ADMIN_SESSION_KEY,
             'admin_logged_in',
+            'paket_firestore_admin_session_v1',
             'sembako_admin_api_token',
             'sembako_admin_write_token',
             'sembako_admin_token',
@@ -36,7 +37,8 @@
     }
 
     function readSession() {
-        const raw = String(sessionStorage.getItem(ADMIN_SESSION_KEY) || '').trim();
+        const raw = String(sessionStorage.getItem(ADMIN_SESSION_KEY) ||
+            localStorage.getItem(ADMIN_SESSION_KEY) || '').trim();
         if (!raw) return null;
         try {
             const parsed = JSON.parse(raw);
@@ -63,8 +65,20 @@
     }
 
     function ensureOrRedirect() {
-        const session = readSession();
-        if (!session || !hasToken()) {
+        // Login utama Firebase persisten cukup sendirian; token legacy
+        // hanya untuk aksi GAS. Marker hilang/kedaluwarsa dibuat ulang
+        // dari sesi Firebase agar admin tidak terkunci keluar.
+        const firebaseOk = window.FirestoreAdmin && FirestoreAdmin.enabled() &&
+            FirestoreAdmin.currentUser();
+        let session = readSession();
+        if (firebaseOk && !session) {
+            const now = Date.now();
+            session = { role: 'superadmin', auth: 'firebase',
+                issued_at: now, expires_at: now + ADMIN_SESSION_TTL_MS };
+            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+            localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+        }
+        if (!session || (!hasToken() && !firebaseOk)) {
             clear();
             window.location.href = 'login.html';
             return null;
@@ -73,6 +87,7 @@
     }
 
     function logout() {
+        if (window.FirestoreAdmin) FirestoreAdmin.signOut();
         clear();
         window.location.href = 'login.html';
     }

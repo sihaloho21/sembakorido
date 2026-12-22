@@ -16,16 +16,19 @@ let bannerCache = [];
  */
 async function fetchBanners() {
     try {
-        const apiUrl = CONFIG.getAdminApiUrl();
-        console.log('🔄 [BANNER-ADMIN] Fetching banners from:', apiUrl);
-        
-        const response = await fetch(`${apiUrl}?sheet=banners`);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        // Firestore-dulu (tulis banner sudah Firestore); GAS hanya
+        // mode token legacy / rollback saklar.
+        let banners;
+        if (window.FirestoreAdmin && FirestoreAdmin.enabled() && FirestoreAdmin.currentUser()) {
+            banners = await FirestoreAdmin.listCollection('banners');
+        } else {
+            const apiUrl = CONFIG.getAdminApiUrl();
+            const response = await fetch(`${apiUrl}?sheet=banners`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            banners = await response.json();
         }
-        
-        const banners = await response.json();
         console.log('📥 [BANNER-ADMIN] Received banners:', banners);
         
         bannerCache = Array.isArray(banners) ? banners : [];
