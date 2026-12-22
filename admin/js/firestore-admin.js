@@ -36,8 +36,35 @@
     tukar_poin: 'reward_catalog',
     blog_posts: 'blog_posts',
     notifications: 'notifications',
-    orders: 'orders'
+    orders: 'orders',
+    user_points: 'user_points',
+    point_transactions: 'point_transactions',
+    referrals: 'referrals',
+    credit_accounts: 'credit_accounts',
+    credit_invoices: 'credit_invoices',
+    credit_ledger: 'credit_ledger',
+    settings_public: 'settings_public'
   };
+  var SHEET_LOYALITAS = { user_points: true, point_transactions: true,
+    referrals: true, credit_accounts: true, credit_invoices: true,
+    credit_ledger: true, settings_public: true };
+  // Gelombang terakhir cutover 2026-12-22: saklar BAWAAAN NYALA
+  // (poin/kredit/pengaturan Firestore, fallback GAS). Rollback:
+  // window.PAKET_FIRESTORE_LOYALTY=false atau localStorage
+  // 'paket_firestore_loyalty'='0'.
+  function saklarLoyalitasNyala() {
+    if (global.PAKET_FIRESTORE_LOYALTY === false) return false;
+    try { return !(typeof localStorage !== 'undefined' &&
+      localStorage.getItem('paket_firestore_loyalty') === '0'); }
+    catch (e) { return true; }
+  }
+  // Pengaturan rahasia tidak pernah ditulis dari browser ke
+  // settings_public; settings_private tertutup total oleh aturan.
+  function klasifikasiSetting(key) {
+    var k = String(key || '').toLowerCase();
+    if (/webhook|token|secret|password|api_key|pilot_allow|allow_phones|alert_email|notification_email/.test(k)) return 'private';
+    return 'public';
+  }
   var SHEET_KONTEN = { blog_posts: true, notifications: true };
   var STATUS_SEMBUNYI = ['sembunyikan', 'sembunyi', 'hidden', 'inactive',
     'nonaktif', 'tidak aktif', 'draft'];
@@ -211,7 +238,8 @@
     var asli = { create: gas.create.bind(gas), update: gas.update.bind(gas),
       delete: gas.delete.bind(gas), saveCategory: gas.saveCategory && gas.saveCategory.bind(gas),
       deleteCategory: gas.deleteCategory && gas.deleteCategory.bind(gas),
-      bulkUpdateWithFallback: gas.bulkUpdateWithFallback && gas.bulkUpdateWithFallback.bind(gas) };
+      bulkUpdateWithFallback: gas.bulkUpdateWithFallback && gas.bulkUpdateWithFallback.bind(gas),
+      upsertSetting: gas.upsertSetting && gas.upsertSetting.bind(gas) };
     function saklarKontenNyala() {
       // Cutover konten 2026-12-22: bawaan NYALA, rollback =false/'0'.
       if (global.PAKET_FIRESTORE_CONTENT === false) return false;
@@ -224,6 +252,7 @@
     function keFirestore(sheet) {
       if (sheet === 'orders') return false;
       if (!KOLEKSI[sheet]) return false;
+      if (SHEET_LOYALITAS[sheet]) return saklarLoyalitasNyala();
       // Blog/notifikasi gelombang tersendiri, cutover nyala; katalog
       // mengikuti saklar katalog yang sudah cutover.
       return SHEET_KONTEN[sheet] ? saklarKontenNyala() : saklarNyala();
@@ -264,6 +293,14 @@
         if (deps && deps.onProgress) deps.onProgress(i + 1, rows.length);
       }
       return { success: success, failed: failed, failedIds: failedIds, mode: 'firestore' };
+    };
+    if (asli.upsertSetting) gas.upsertSetting = function (key, value) {
+      if (!saklarLoyalitasNyala()) return asli.upsertSetting(key, value);
+      if (klasifikasiSetting(key) === 'private') {
+        return Promise.reject(new Error('Setting rahasia ' + key +
+          ' tidak ditulis dari browser; tetap di jalur aman GAS/konsol.'));
+      }
+      return tulis('settings_public', key, { key: String(key), value: String(value) });
     };
     gas.__firestoreRouter = true;
     return gas;
@@ -351,6 +388,138 @@
     return Object.keys(map).map(function (k) { return map[k]; });
   }
 
+
+  async function listCollection(sheet, fetchImpl) {
+    if (!KOLEKSI[sheet]) throw new Error('Sheet ' + sheet + ' belum pindah.');
+    var token = await tokenSegar(fetchImpl);
+    var doFetch = fetchImpl || global.fetch;
+    var url = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId +
+      '/databases/(default)/documents/' + KOLEKSI[sheet] + '?pageSize=300';
+    var res = await doFetch(url, { headers: { Authorization: 'Bearer ' + token } });
+    if (!res.ok) throw new Error('Firestore ' + sheet + ' HTTP ' + res.status);
+    var body = await res.json();
+    return (body.documents || []).map(function (doc) {
+      var out = {}, f = doc.fields || {};
+      Object.keys(f).forEach(function (k) { out[k] = decodeValue(f[k]); });
+      if (!out.id) out.id = doc.name.split('/').pop();
+      out._source = 'firestore';
+      return out;
+    });
+  }
+  // Saklar mati/gagal baca -> GAS. Tulis TIDAK fallback diam-diam
+  // (dua sumber kebenaran); pemanggil memutuskan.
+  async function readLoyaltyWithFallback(sheet, gasFn, fetchImpl) {
+    if (!saklarLoyalitasNyala()) return gasFn();
+    try { return await listCollection(sheet, fetchImpl); }
+    catch (e) { return gasFn(); }
+  }
+  function namaDokumen(koleksi, id) {
+    return 'projects/' + CONFIG.projectId + '/databases/(default)/documents/' +
+      koleksi + '/' + String(id);
+  }
+  function fieldsDari(dok) {
+    var f = {}; Object.keys(dok).forEach(function (k) { f[k] = nilaiFirestore(dok[k]); });
+    return f;
+  }
+  /**
+   * Poin pesanan Terima, transaksional anti-dobel:
+   * satu transaksi Firestore membaca orders/{id} + user_points/{phone},
+   * lalu menulis point_transactions/order_{id} (precondition belum ada),
+   * saldo user_points, dan orders.point_processed='Yes' sekaligus.
+   * Sudah diproses / transaksi bentrok = tidak ada poin ganda.
+   */
+  async function awardOrderPoints(order, fetchImpl) {
+    if (!saklarLoyalitasNyala()) throw new Error('Saklar loyalitas mati; poin tetap GAS.');
+    var id = String((order && (order.id || order.order_id)) || '');
+    var phone = String((order && order.phone) || '').replace(/\D/g, '');
+    var poin = Number(order && (order.poin !== undefined ? order.poin : order.poin_estimasi)) || 0;
+    if (!id || !phone || !(poin > 0)) throw new Error('Pesanan/poin tidak valid.');
+    var token = await tokenSegar(fetchImpl);
+    var doFetch = fetchImpl || global.fetch;
+    var base = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId +
+      '/databases/(default)/documents';
+    var headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+    var begin = await doFetch(base + ':beginTransaction', { method: 'POST', headers: headers,
+      body: JSON.stringify({ options: { readWrite: {} } }) });
+    if (!begin.ok) throw new Error('Firestore transaksi HTTP ' + begin.status);
+    var tx = (await begin.json()).transaction;
+    async function getDoc(koleksi, docId) {
+      var res = await doFetch(base + '/' + koleksi + '/' + encodeURIComponent(docId) +
+        '?transaction=' + encodeURIComponent(tx), { headers: headers });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('Firestore baca transaksi HTTP ' + res.status);
+      return res.json();
+    }
+    var orderDoc = await getDoc('orders', id);
+    var orderData = {};
+    if (orderDoc) Object.keys(orderDoc.fields || {}).forEach(function (k) {
+      orderData[k] = decodeValue(orderDoc.fields[k]); });
+    if (orderData.point_processed === 'Yes') {
+      await doFetch(base + ':rollback', { method: 'POST', headers: headers,
+        body: JSON.stringify({ transaction: tx }) });
+      return { success: true, awarded: 0, duplicate: true, id: id };
+    }
+    var userDoc = await getDoc('user_points', phone);
+    var saldo = 0;
+    if (userDoc && userDoc.fields) {
+      saldo = Number(decodeValue(userDoc.fields.points || userDoc.fields.poin)) || 0;
+    }
+    var now = new Date().toISOString();
+    var writes = [
+      { update: { name: namaDokumen('point_transactions', 'order_' + id),
+          fields: fieldsDari({ id: 'order_' + id, phone: phone, points_delta: poin,
+            order_id: id, type: 'order_reward', created_at: now }) },
+        currentDocument: { exists: false } },
+      { update: { name: namaDokumen('user_points', phone),
+          fields: fieldsDari({ id: phone, phone: phone, points: saldo + poin,
+            last_updated: now }) } },
+      { update: { name: namaDokumen('orders', id),
+          fields: fieldsDari({ point_processed: 'Yes', updated_at: now }) },
+        updateMask: { fieldPaths: ['point_processed', 'updated_at'] } }
+    ];
+    var commit = await doFetch(base + ':commit', { method: 'POST', headers: headers,
+      body: JSON.stringify({ transaction: tx, writes: writes }) });
+    if (!commit.ok) throw new Error('Firestore commit poin HTTP ' + commit.status +
+      ' (mungkin sudah diproses/bentrok; tidak ada poin ganda)');
+    return { success: true, awarded: poin, duplicate: false, id: id, balance: saldo + poin };
+  }
+  /**
+   * Pengganti scheduler kredit di Spark: hitung kandidat saja.
+   * Tidak menulis apa pun; admin menekan tombol per pekerjaan dan
+   * applyManualCreditJob wajib konfirmasi eksplisit.
+   */
+  function manualCreditJobs(input) {
+    var now = new Date((input && input.now) || Date.now());
+    var invoices = (input && input.invoices) || [];
+    var cfg = (input && input.settings) || {};
+    var jobs = [];
+    invoices.forEach(function (inv) {
+      var status = String(inv.status || '').toLowerCase();
+      if (['paid', 'lunas', 'cancelled', 'dibatalkan', 'defaulted'].indexOf(status) !== -1) return;
+      var due = new Date(inv.due_date || inv.jatuh_tempo || '');
+      if (isNaN(due)) return;
+      var hari = Math.floor((now - due) / 86400000);
+      var base = { invoice_id: String(inv.id || ''), phone: String(inv.phone || ''),
+        overdue_days: hari, requires_confirmation: true };
+      if (hari >= Number(cfg.default_days || 90)) jobs.push(Object.assign({}, base, { type: 'default' }));
+      else if (hari >= Number(cfg.lock_days || 30)) jobs.push(Object.assign({}, base, { type: 'lock' }));
+      else if (hari >= Number(cfg.freeze_days || 7)) jobs.push(Object.assign({}, base, { type: 'freeze' }));
+      else if (hari > 0) jobs.push(Object.assign({}, base, { type: 'penalty' }));
+      else if (hari >= -Number(cfg.notify_days_before || 3)) jobs.push(Object.assign({}, base, { type: 'due_reminder' }));
+    });
+    return jobs;
+  }
+  async function applyManualCreditJob(job, confirmed, fetchImpl) {
+    if (!confirmed) throw new Error('Pekerjaan kredit manual wajib konfirmasi admin.');
+    if (!saklarLoyalitasNyala()) throw new Error('Saklar loyalitas mati; kredit tetap GAS.');
+    var ledgerId = 'manual_' + job.type + '_' + job.invoice_id + '_' +
+      new Date().toISOString().slice(0, 10);
+    return tulis('credit_ledger', ledgerId, { id: ledgerId, type: job.type,
+      invoice_id: job.invoice_id, phone: job.phone,
+      overdue_days: job.overdue_days, source: 'manual_admin',
+      created_at: new Date().toISOString() }, fetchImpl);
+  }
+
   var FirestoreAdmin = {
     enabled: saklarNyala,
     sessionKey: SESSION_KEY,
@@ -371,7 +540,14 @@
     listOrders: listOrders,
     patchOrder: patchOrder,
     updateOrderStatus: updateOrderStatus,
-    mergeOrders: mergeOrders
+    mergeOrders: mergeOrders,
+    loyaltyEnabled: saklarLoyalitasNyala,
+    classifySetting: klasifikasiSetting,
+    listCollection: listCollection,
+    readLoyaltyWithFallback: readLoyaltyWithFallback,
+    awardOrderPoints: awardOrderPoints,
+    manualCreditJobs: manualCreditJobs,
+    applyManualCreditJob: applyManualCreditJob
   };
 
   global.FirestoreAdmin = FirestoreAdmin;

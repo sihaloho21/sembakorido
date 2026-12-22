@@ -1,0 +1,66 @@
+'use strict';
+const assert = require('assert');
+global.localStorage = { _d: {}, getItem(k){return this._d[k]||null;}, setItem(k,v){this._d[k]=v;} };
+global.sessionStorage = { _d: {}, getItem(k){return this._d[k]||null;}, setItem(k,v){this._d[k]=v;}, removeItem(k){delete this._d[k];} };
+const FA = require('../admin/js/firestore-admin.js');
+(async () => {
+  assert.strictEqual(FA.loyaltyEnabled(), true, 'bawaan nyala');
+  assert.strictEqual(FA.classifySetting('store_name'), 'public');
+  assert.strictEqual(FA.classifySetting('paylater_due_notification_webhook'), 'private');
+  assert.strictEqual(FA.classifySetting('paylater_pilot_allow_phones'), 'private');
+  globalThis.PAKET_FIRESTORE_LOYALTY = false;
+  assert.strictEqual(FA.loyaltyEnabled(), false, 'rollback mati');
+  // saklar mati: baca fallback GAS
+  let gas = 0;
+  const rows = await FA.readLoyaltyWithFallback('user_points', async () => { gas++; return [{id:'gas'}]; });
+  assert.strictEqual(gas, 1); assert.strictEqual(rows[0].id, 'gas');
+  // router mati: tulis loyalitas ke GAS
+  const calls = [];
+  const fakeGas = { create: async (s,d)=>{calls.push(['create',s]); return {created:1};},
+    update: async (s,id,d)=>{calls.push(['update',s]); return {affected:1};},
+    delete: async (s,id)=>{calls.push(['delete',s]); return {affected:1};},
+    upsertSetting: async (k,v)=>{calls.push(['setting',k]); return {success:true};} };
+  FA.installRouter(fakeGas);
+  await fakeGas.create('user_points', {id:'08', points:1});
+  await fakeGas.upsertSetting('store_name','x');
+  assert.deepStrictEqual(calls, [['create','user_points'],['setting','store_name']]);
+  // nyala: setting rahasia ditolak, tidak ke GAS
+  globalThis.PAKET_FIRESTORE_LOYALTY = true;
+  assert.strictEqual(FA.loyaltyEnabled(), true);
+  await assert.rejects(() => fakeGas.upsertSetting('referral_alert_webhook','https://x'), /rahasia/);
+  // sesi mock untuk transaksi poin
+  sessionStorage.setItem(FA.sessionKey, JSON.stringify({uid:'super',email:'a@b.c',idToken:'tok',refreshToken:'r',expiresAt:Date.now()+3600000}));
+  const seen = [];
+  const mockFetch = async (url, opt) => {
+    seen.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx1'})};
+    if (url.includes('/orders/ORD-1')) return {ok:true,status:200,json:async()=>({fields:{status:{stringValue:'Terima'}}})};
+    if (url.includes('/user_points/')) return {ok:true,status:200,json:async()=>({fields:{points:{integerValue:'10'}}})};
+    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const r = await FA.awardOrderPoints({id:'ORD-1',phone:'0899-3370-200',poin:15}, mockFetch);
+  assert.strictEqual(r.awarded, 15); assert.strictEqual(r.balance, 25);
+  const commit = seen.find(x=>x.url.includes(':commit'));
+  assert.strictEqual(commit.body.writes.length, 3);
+  assert.strictEqual(commit.body.writes[0].currentDocument.exists, false, 'anti-dobel precondition');
+  assert.ok(commit.body.writes[0].update.name.includes('point_transactions/order_ORD-1'));
+  // sudah diproses: rollback, awarded 0
+  const dupFetch = async (url) => {
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx2'})};
+    if (url.includes('/orders/')) return {ok:true,status:200,json:async()=>({fields:{point_processed:{stringValue:'Yes'}}})};
+    return {ok:true,status:200,json:async()=>({})};
+  };
+  const d = await FA.awardOrderPoints({id:'ORD-1',phone:'08993370200',poin:15}, dupFetch);
+  assert.strictEqual(d.duplicate, true); assert.strictEqual(d.awarded, 0);
+  // scheduler manual: kandidat saja, wajib konfirmasi
+  const jobs = FA.manualCreditJobs({now:'2026-12-22T00:00:00Z', settings:{freeze_days:7,lock_days:30,default_days:90,notify_days_before:3},
+    invoices:[{id:'INV1',phone:'08',status:'unpaid',due_date:'2026-12-01'},
+              {id:'INV2',phone:'08',status:'paid',due_date:'2026-01-01'},
+              {id:'INV3',phone:'08',status:'unpaid',due_date:'2026-12-24'}]});
+  assert.deepStrictEqual(jobs.map(j=>j.type), ['freeze','due_reminder']);
+  await assert.rejects(() => FA.applyManualCreditJob(jobs[0], false), /konfirmasi/);
+  delete globalThis.PAKET_FIRESTORE_LOYALTY;
+  assert.strictEqual(FA.loyaltyEnabled(), true);
+  console.log('firestore_loyalty_test: OK');
+})().catch(e => { console.error(e); process.exit(1); });
