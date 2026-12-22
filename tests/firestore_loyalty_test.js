@@ -33,21 +33,22 @@ const FA = require('../admin/js/firestore-admin.js');
   const seen = [];
   const mockFetch = async (url, opt) => {
     seen.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx1'})};
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
     if (url.includes('/orders/ORD-1')) return {ok:true,status:200,json:async()=>({fields:{status:{stringValue:'Terima'}}})};
-    if (url.includes('/user_points/')) return {ok:true,status:200,json:async()=>({fields:{points:{integerValue:'10'}}})};
-    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    if (url.includes('/user_points/')) return {ok:true,status:200,json:async()=>({fields:{points:{integerValue:'10'}},updateTime:'2026-12-22T00:00:00.000000Z'})};
     return {ok:false,status:404,json:async()=>({})};
   };
   const r = await FA.awardOrderPoints({id:'ORD-1',phone:'0899-3370-200',poin:15}, mockFetch);
   assert.strictEqual(r.awarded, 15); assert.strictEqual(r.balance, 25);
-  const commit = seen.find(x=>x.url.includes(':commit'));
-  assert.strictEqual(commit.body.writes.length, 3);
-  assert.strictEqual(commit.body.writes[0].currentDocument.exists, false, 'anti-dobel precondition');
-  assert.ok(commit.body.writes[0].update.name.includes('point_transactions/order_ORD-1'));
+  const patches = seen.filter(x=>x.body && x.body.fields);
+  assert.strictEqual(patches.length, 3, 'klaim ledger+saldo+marker');
+  assert.ok(patches[0].url.includes('point_transactions/order_ORD-1?currentDocument.exists=false'),
+    'anti-dobel klaim precondition');
+  assert.ok(!seen.some(x=>x.url.includes(':beginTransaction') || x.url.includes(':commit')),
+    'tanpa endpoint transaksi REST (403 token klien)');
   // sudah diproses: rollback, awarded 0
   const dupFetch = async (url) => {
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx2'})};
+    if (url.includes('/point_transactions/')) return {ok:true,status:200,json:async()=>({fields:{points_delta:{integerValue:'15'}}})};
     if (url.includes('/orders/')) return {ok:true,status:200,json:async()=>({fields:{point_processed:{stringValue:'Yes'}}})};
     return {ok:true,status:200,json:async()=>({})};
   };
@@ -59,16 +60,15 @@ const FA = require('../admin/js/firestore-admin.js');
   const seen2 = [];
   const mock2 = async (url, opt) => {
     seen2.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx3'})};
-    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
     return {ok:false,status:404,json:async()=>({})};
   };
   const r2 = await FA.awardOrderPoints(
     {id:'ORD-342310', phone:'6281234567890', total:10500}, mock2);
   assert.strictEqual(r2.awarded, 1, 'Rp10.500 = 1 poin');
-  const commit2 = seen2.find(x=>x.url.includes(':commit'));
-  assert.strictEqual(commit2.body.writes.length, 2, 'tanpa dokumen orders parsial');
-  assert.ok(commit2.body.writes[1].update.name.includes('user_points/081234567890'),
+  const patches2 = seen2.filter(x=>x.body && x.body.fields);
+  assert.strictEqual(patches2.length, 2, 'tanpa dokumen orders parsial');
+  assert.ok(patches2[1].url.includes('user_points/081234567890'),
     'telepon 62 -> 08');
   // Checkout: poin snapshot dari total, bukan floor per item.
   const scriptSrc = require('fs').readFileSync('assets/js/script.js','utf8');
@@ -110,16 +110,15 @@ const FA = require('../admin/js/firestore-admin.js');
   const seen3 = [];
   const mock3 = async (url, opt) => {
     seen3.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx4'})};
-    if (url.includes('/user_points/')) return {ok:true,status:200,json:async()=>({fields:{whatsapp:{stringValue:'081234567890'},poin:{integerValue:'1'}}})};
-    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
+    if (url.includes('/user_points/')) return {ok:true,status:200,json:async()=>({fields:{whatsapp:{stringValue:'081234567890'},poin:{integerValue:'1'}},updateTime:'2026-12-22T00:00:00.000000Z'})};
     return {ok:false,status:404,json:async()=>({})};
   };
   const r3 = await FA.awardOrderPoints({id:'ORD-036237',phone:'081234567890',poin:1}, mock3);
   assert.strictEqual(r3.balance, 2, 'saldo alias poin=1 + 1 = 2');
-  const commit3 = seen3.find(x=>x.url.includes(':commit'));
-  assert.strictEqual(commit3.body.writes[0].currentDocument.exists, false, 'anti-dobel ledger');
-  const saldoWrite = commit3.body.writes[1].update.fields;
+  const patches3 = seen3.filter(x=>x.body && x.body.fields);
+  assert.ok(patches3[0].url.includes('currentDocument.exists=false'), 'anti-dobel ledger');
+  const saldoWrite = patches3[1].body.fields;
   assert.strictEqual(saldoWrite.phone.stringValue, '081234567890');
   assert.strictEqual(saldoWrite.points.integerValue, '2');
   assert.ok(saldoWrite.last_updated.stringValue, 'last_updated kanonis tertulis');
@@ -128,57 +127,84 @@ const FA = require('../admin/js/firestore-admin.js');
   const seen4 = [];
   const mock4 = async (url, opt) => {
     seen4.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx5'})};
-    if (url.includes('/user_points/8993370200')) return {ok:true,status:200,json:async()=>({fields:{whatsapp:{stringValue:'8993370200'},poin:{integerValue:'1'}}})};
-    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
+    if (url.includes('/user_points/8993370200')) return {ok:true,status:200,json:async()=>({fields:{whatsapp:{stringValue:'8993370200'},poin:{integerValue:'1'}},updateTime:'2026-12-22T00:00:00.000000Z'})};
     return {ok:false,status:404,json:async()=>({})};
   };
   const r4 = await FA.awardOrderPoints({id:'ORD-ALIAS',phone:'08993370200',poin:1}, mock4);
   assert.strictEqual(r4.balance, 2);
-  const commit4 = seen4.find(x=>x.url.includes(':commit'));
-  assert.ok(commit4.body.writes[1].update.name.endsWith('user_points/8993370200'),
+  const patches4 = seen4.filter(x=>x.body && x.body.fields);
+  assert.ok(patches4[1].url.includes('user_points/8993370200?'),
     'tulis balik dokumen alias, tanpa duplikat');
-  assert.strictEqual(commit4.body.writes[1].update.fields.phone.stringValue, '08993370200');
+  assert.strictEqual(patches4[1].body.fields.phone.stringValue, '08993370200');
   // UI defensif tidak menampilkan NaN lagi
   assert.ok(adminSrc.includes('u.whatsapp'), 'render alias whatsapp');
   assert.ok(!adminSrc.includes('parseFloat(u.points).toFixed(1)'), 'tidak ada NaN Poin');
   // Reproduksi persis ORD-036237 (2026-12-22): poin snapshot 0,
-  // total Rp10.500, telepon 62, dokumen orders ada tanpa marker,
-  // ledger/user_points belum ada, commit pertama bentrok 409
-  // ABORTED -> wajib retry sekali dan saldo uji masuk 1.
-  let commitCount = 0; const seen5 = [];
+  // total Rp10.500, telepon 62, dokumen orders ada, ledger/
+  // user_points belum ada. Endpoint transaksi REST ditolak 403
+  // untuk token Firebase klien (live banner PR #88), jadi award
+  // wajib tanpa beginTransaction/commit: klaim ledger
+  // exists=false, saldo PATCH exists=false; PATCH saldo pertama
+  // bentrok precondition -> baca ulang + ulangi, saldo masuk 1.
+  let saldoPatch = 0; const seen5 = [];
   const mock5 = async (url, opt) => {
-    seen5.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx'+commitCount})};
-    if (url.includes('/orders/ORD-036237')) return {ok:true,status:200,json:async()=>({fields:{status:{stringValue:'Terima'},total:{integerValue:'10500'},poin_estimasi:{integerValue:'1'}}})};
-    if (url.includes(':commit')) {
-      commitCount++;
-      if (commitCount === 1) return {ok:false,status:409,json:async()=>({error:{status:'ABORTED',message:'transaction aborted'}})};
+    seen5.push({url, method: opt && opt.method,
+      body: opt && opt.body ? JSON.parse(opt.body) : null});
+    if (url.includes(':beginTransaction') || url.includes(':commit'))
+      return {ok:false,status:403,json:async()=>({error:{status:'PERMISSION_DENIED'}})};
+    if (opt && opt.method === 'PATCH' && url.includes('/user_points/')) {
+      saldoPatch++;
+      if (saldoPatch === 1) return {ok:false,status:400,
+        json:async()=>({error:{status:'FAILED_PRECONDITION',message:'precondition failed'}})};
       return {ok:true,status:200,json:async()=>({})};
     }
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
+    if (url.includes('/orders/ORD-036237')) return {ok:true,status:200,json:async()=>({fields:{status:{stringValue:'Terima'},total:{integerValue:'10500'},poin_estimasi:{integerValue:'1'}}})};
     return {ok:false,status:404,json:async()=>({})};
   };
   const r5 = await FA.awardOrderPoints(
     {id:'ORD-036237', phone:'6281234567890', poin:0, total:10500}, mock5);
-  assert.strictEqual(commitCount, 2, 'commit bentrok diulang sekali');
+  assert.strictEqual(saldoPatch, 2, 'saldo bentrok precondition diulang');
   assert.strictEqual(r5.awarded, 1, 'poin 0 tidak menghalangi hitung total');
   assert.strictEqual(r5.balance, 1);
-  const commit5 = seen5.filter(x=>x.url.includes(':commit'))[1];
-  assert.strictEqual(commit5.body.writes.length, 3, 'ledger+saldo+marker');
-  assert.ok(commit5.body.writes[1].update.name.endsWith('user_points/081234567890'));
-  assert.strictEqual(commit5.body.writes[1].update.fields.points.integerValue, '1');
-  // Commit ditolak rules (403) tidak diulang, pesan Firestore tampil.
-  let commit403 = 0;
-  const mock6 = async (url) => {
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx6'})};
-    if (url.includes(':commit')) { commit403++;
+  const patches5 = seen5.filter(x=>x.method==='PATCH');
+  assert.strictEqual(patches5.length, 4, 'klaim+saldo x2+marker');
+  assert.ok(patches5[0].url.includes('point_transactions/order_ORD-036237?currentDocument.exists=false'));
+  assert.ok(patches5[1].url.includes('user_points/081234567890?'));
+  assert.ok(patches5[1].url.includes('currentDocument.exists=false'));
+  assert.strictEqual(patches5[1].body.fields.points.integerValue, '1');
+  assert.ok(!seen5.some(x=>x.url.includes(':beginTransaction') || x.url.includes(':commit')),
+    'award tanpa endpoint transaksi REST');
+  // Klaim ledger ditolak rules (403) tidak diulang, pesan tampil,
+  // saldo tidak disentuh.
+  let klaim403 = 0, saldo403 = 0;
+  const mock6 = async (url, opt) => {
+    if (opt && opt.method === 'PATCH' && url.includes('/point_transactions/')) { klaim403++;
       return {ok:false,status:403,json:async()=>({error:{status:'PERMISSION_DENIED',message:'Missing or insufficient permissions.'}})}; }
+    if (opt && opt.method === 'PATCH' && url.includes('/user_points/')) saldo403++;
     return {ok:false,status:404,json:async()=>({})};
   };
   await assert.rejects(
     () => FA.awardOrderPoints({id:'ORD-036237',phone:'081234567890',poin:1}, mock6),
     /PERMISSION_DENIED|Missing or insufficient/);
-  assert.strictEqual(commit403, 1, '403 tidak diulang');
+  assert.strictEqual(klaim403, 1, '403 tidak diulang');
+  assert.strictEqual(saldo403, 0, 'klaim gagal = saldo tidak disentuh');
+  // Saldo gagal total setelah klaim: ledger klaim dihapus agar
+  // award bisa diulang, tidak terkunci yatim.
+  let ledgerDihapus = 0;
+  const mockSaldoGagal = async (url, opt) => {
+    if (opt && opt.method === 'DELETE' && url.includes('/point_transactions/')) {
+      ledgerDihapus++; return {ok:true,status:200,json:async()=>({})}; }
+    if (opt && opt.method === 'PATCH' && url.includes('/user_points/'))
+      return {ok:false,status:403,json:async()=>({error:{status:'PERMISSION_DENIED',message:'denied'}})};
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  await assert.rejects(
+    () => FA.awardOrderPoints({id:'ORD-GAGAL',phone:'081234567890',poin:1}, mockSaldoGagal),
+    /403/);
+  assert.strictEqual(ledgerDihapus, 1, 'klaim dilepas saat saldo gagal');
   // Reproduksi live pasca-PR #86: Dibatalkan->Terima wajib award,
   // marker point_processed='Yes' TANPA ledger tidak boleh skip
   // diam-diam (commit parsial/jalur lama sembuh sendiri), ledger
@@ -193,34 +219,32 @@ const FA = require('../admin/js/firestore-admin.js');
   assert.strictEqual(FA.keputusanAward(ordBatal, 'Dikirim').perlu, false);
   assert.strictEqual(FA.keputusanAward({...ordBatal, phone:''}, 'Terima').alasan, 'telepon-kosong');
   assert.strictEqual(FA.keputusanAward({...ordBatal, poin:0, poin_estimasi:0, total:3500}, 'Terima').alasan, 'poin-nol');
-  let commitHeal = 0;
+  let klaimHeal = 0;
   const mockHeal = async (url, opt) => {
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'txH'})};
+    if (opt && opt.method === 'PATCH' && url.includes('/point_transactions/')) klaimHeal++;
+    if (opt && opt.method === 'PATCH') return {ok:true,status:200,json:async()=>({})};
     if (url.includes('/orders/ORD-036237')) return {ok:true,status:200,json:async()=>({fields:{
       status:{stringValue:'Terima'}, point_processed:{stringValue:'Yes'},
       total:{integerValue:'10500'}}})};
-    if (url.includes(':commit')) { commitHeal++;
-      return {ok:true,status:200,json:async()=>({})}; }
     return {ok:false,status:404,json:async()=>({})};
   };
   const rHeal = await FA.awardOrderPoints(
     {id:'ORD-036237', phone:kep.phone, poin:kep.poin}, mockHeal);
-  assert.strictEqual(commitHeal, 1, 'marker tanpa ledger tetap commit');
+  assert.strictEqual(klaimHeal, 1, 'marker tanpa ledger tetap klaim+award');
   assert.strictEqual(rHeal.awarded, 1, 'poin sembuh masuk');
   assert.strictEqual(rHeal.healedMarker, true);
   assert.strictEqual(rHeal.balance, 1);
   // Ledger ada (marker apa pun) = duplikat, tanpa commit.
-  let commitDup = 0;
-  const mockLedger = async (url) => {
-    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'txL'})};
+  let patchDup = 0;
+  const mockLedger = async (url, opt) => {
+    if (opt && opt.method === 'PATCH') { patchDup++; return {ok:true,status:200,json:async()=>({})}; }
     if (url.includes('/point_transactions/')) return {ok:true,status:200,json:async()=>({fields:{points_delta:{integerValue:'1'}}})};
-    if (url.includes(':commit')) { commitDup++; return {ok:true,status:200,json:async()=>({})}; }
     return {ok:false,status:404,json:async()=>({})};
   };
   const rDup = await FA.awardOrderPoints(
     {id:'ORD-036237', phone:'081234567890', poin:1}, mockLedger);
   assert.strictEqual(rDup.duplicate, true, 'ledger = anti-dobel otoritatif');
-  assert.strictEqual(commitDup, 0);
+  assert.strictEqual(patchDup, 0, 'ledger ada = tanpa tulis');
   // Jejak award terakhir tersimpan untuk diagnosis.
   FA.catatAwardTerakhir({order_id:'ORD-036237', hasil:'masuk', awarded:1});
   assert.strictEqual(FA.awardTerakhir().hasil, 'masuk');

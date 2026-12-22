@@ -536,6 +536,25 @@
     if (j.waktu) teks += ' [' + j.waktu + ']';
     return teks;
   }
+  // Award TANPA endpoint transaksi REST: beginTransaction/commit/
+  // rollback Firestore REST menuntut OAuth IAM (scope datastore/
+  // cloud-platform); token Firebase Auth klien ditolak HTTP 403
+  // PERMISSION_DENIED sebelum rules dievaluasi (bukti live
+  // 2026-12-22 banner "Firestore transaksi HTTP 403", padahal
+  // baca daftar + update status pesanan dengan token sama lolos
+  // rules superadmin). CRUD dokumen biasa (GET/PATCH/DELETE)
+  // menerima token Firebase + Security Rules, jadi anti-dobel
+  // dijaga precondition dokumen:
+  // 1) klaim ledger point_transactions/order_{id} hanya bila
+  //    belum ada (currentDocument.exists=false) — atomik, yang
+  //    kalah balapan = duplikat;
+  // 2) saldo user_points di-PATCH dengan precondition
+  //    updateTime/exists=false, bentrok = baca ulang + ulangi,
+  //    jadi increment tidak hilang oleh award bersamaan;
+  // 3) saldo gagal total = klaim ledger dihapus agar Terima
+  //    berikutnya bisa mencoba lagi (poin tidak terkunci);
+  // 4) marker orders.point_processed best-effort, ledger tetap
+  //    penanda anti-dobel otoritatif.
   async function awardSekali(order, fetchImpl) {
     if (!saklarLoyalitasNyala()) throw new Error('Saklar loyalitas mati; poin tetap GAS.');
     var id = String((order && (order.id || order.order_id)) || '');
@@ -543,7 +562,6 @@
     if (phone.indexOf('62') === 0) phone = '0' + phone.slice(2);
     else if (phone.indexOf('8') === 0) phone = '0' + phone;
     var poin = Number(order && (order.poin !== undefined ? order.poin : order.poin_estimasi)) || 0;
-    // Pesanan lama tanpa field poin: hitung dari total (Rp10.000 = 1).
     if (!(poin > 0)) poin = Math.floor((Number(order && order.total) || 0) / 10000);
     if (!id || !phone || !(poin > 0)) throw new Error('Pesanan/poin tidak valid.');
     var token = await tokenSegar(fetchImpl);
@@ -551,87 +569,105 @@
     var base = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId +
       '/databases/(default)/documents';
     var headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
-    var begin = await doFetch(base + ':beginTransaction', { method: 'POST', headers: headers,
-      body: JSON.stringify({ options: { readWrite: {} } }) });
-    if (!begin.ok) throw new Error('Firestore transaksi HTTP ' + begin.status);
-    var tx = (await begin.json()).transaction;
+    async function pesanError(res, konteks) {
+      var errBody = await res.json().catch(function () { return {}; });
+      var errMsg = (errBody.error && (errBody.error.message || errBody.error.status)) || '';
+      var err = new Error('Firestore ' + konteks + ' HTTP ' + res.status +
+        (errMsg ? ': ' + errMsg : '') + ' (tidak ada poin ganda)');
+      err.httpStatus = res.status;
+      err.firestoreStatus = errBody.error && errBody.error.status;
+      return err;
+    }
     async function getDoc(koleksi, docId) {
-      var res = await doFetch(base + '/' + koleksi + '/' + encodeURIComponent(docId) +
-        '?transaction=' + encodeURIComponent(tx), { headers: headers });
+      var res = await doFetch(base + '/' + koleksi + '/' + encodeURIComponent(docId),
+        { headers: headers });
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error('Firestore baca transaksi HTTP ' + res.status);
+      if (!res.ok) throw await pesanError(res, 'baca ' + koleksi);
       return res.json();
+    }
+    async function patchDoc(koleksi, docId, data, query) {
+      return doFetch(base + '/' + koleksi + '/' + encodeURIComponent(docId) +
+        (query ? '?' + query : ''),
+        { method: 'PATCH', headers: headers,
+          body: JSON.stringify({ fields: fieldsDari(data) }) });
     }
     var orderDoc = await getDoc('orders', id);
     var orderData = {};
     if (orderDoc) Object.keys(orderDoc.fields || {}).forEach(function (k) {
       orderData[k] = decodeValue(orderDoc.fields[k]); });
-    var ledgerDoc = await getDoc('point_transactions', 'order_' + id);
-    // Anti-dobel HANYA ledger. Marker point_processed='Yes' tanpa
-    // ledger = commit parsial/jalur lama: lanjutkan award agar
-    // saldo benar-benar masuk (precondition ledger tetap menjaga
-    // tidak ada poin ganda).
-    var markerTanpaLedger = orderData.point_processed === 'Yes' && !ledgerDoc;
-    if (ledgerDoc) {
-      await doFetch(base + ':rollback', { method: 'POST', headers: headers,
-        body: JSON.stringify({ transaction: tx }) });
+    var ledgerId = 'order_' + id;
+    if (await getDoc('point_transactions', ledgerId)) {
       return { success: true, awarded: 0, duplicate: true, id: id };
     }
-    // Dokumen sinkronisasi awal bisa ber-ID tanpa 0 (8993370200)
-    // atau format 62; temukan dan tulis balik ke ID yang sama agar
-    // tidak lahir dokumen duplikat untuk nomor yang sama.
-    var userDocId = phone;
-    var userDoc = await getDoc('user_points', phone);
-    if (!userDoc && phone.indexOf('0') === 0) {
-      var aliasIds = [phone.slice(1), '62' + phone.slice(1)];
-      for (var ai = 0; ai < aliasIds.length && !userDoc; ai++) {
-        userDoc = await getDoc('user_points', aliasIds[ai]);
-        if (userDoc) userDocId = aliasIds[ai];
-      }
-    }
-    var saldo = 0;
-    if (userDoc && userDoc.fields) {
-      saldo = Number(decodeValue(userDoc.fields.points || userDoc.fields.poin ||
-        userDoc.fields.balance || userDoc.fields.saldo ||
-        userDoc.fields.total_points)) || 0;
-    }
+    var markerTanpaLedger = orderData.point_processed === 'Yes';
     var now = new Date().toISOString();
-    var writes = [
-      { update: { name: namaDokumen('point_transactions', 'order_' + id),
-          fields: fieldsDari({ id: 'order_' + id, phone: phone, points_delta: poin,
-            order_id: id, type: 'order_reward', created_at: now }) },
-        currentDocument: { exists: false } },
-      { update: { name: namaDokumen('user_points', userDocId),
-          fields: fieldsDari({ id: phone, phone: phone, points: saldo + poin,
-            last_updated: now }) } }
-    ];
-    // Tandai pesanan hanya bila dokumennya memang ada di Firestore;
-    // pesanan lama spreadsheet tidak boleh jadi dokumen parsial.
-    // Anti-dobel tetap dijaga ledger point_transactions/order_{id}.
-    if (orderDoc) writes.push(
-      { update: { name: namaDokumen('orders', id),
-          fields: fieldsDari({ point_processed: 'Yes', updated_at: now }) },
-        updateMask: { fieldPaths: ['point_processed', 'updated_at'] } });
-    var commit = await doFetch(base + ':commit', { method: 'POST', headers: headers,
-      body: JSON.stringify({ transaction: tx, writes: writes }) });
-    if (!commit.ok) {
-      // Sertakan pesan Firestore agar toast admin bisa didiagnosis;
-      // sebelumnya hanya HTTP status dan kegagalan uji live
-      // 2026-12-22 tidak meninggalkan jejak penyebab.
-      var errBody = await commit.json().catch(function () { return {}; });
-      var errMsg = (errBody.error && (errBody.error.message || errBody.error.status)) || '';
-      var err = new Error('Firestore commit poin HTTP ' + commit.status +
-        (errMsg ? ': ' + errMsg : '') +
-        ' (tidak ada poin ganda)');
-      err.httpStatus = commit.status;
-      err.firestoreStatus = errBody.error && errBody.error.status;
-      throw err;
+    var klaim = await patchDoc('point_transactions', ledgerId,
+      { id: ledgerId, phone: phone, points_delta: poin, order_id: id,
+        type: 'order_reward', created_at: now },
+      'currentDocument.exists=false');
+    if (!klaim.ok) {
+      // Kalah balapan klaim = ledger kini ada = duplikat sah.
+      if (await getDoc('point_transactions', ledgerId).catch(function () { return null; })) {
+        return { success: true, awarded: 0, duplicate: true, id: id };
+      }
+      throw await pesanError(klaim, 'klaim ledger poin');
+    }
+    var saldoAkhir = null;
+    try {
+      for (var percobaan = 0; percobaan < 3 && saldoAkhir === null; percobaan++) {
+        var userDocId = phone;
+        var userDoc = await getDoc('user_points', phone);
+        if (!userDoc && phone.indexOf('0') === 0) {
+          var aliasIds = [phone.slice(1), '62' + phone.slice(1)];
+          for (var ai = 0; ai < aliasIds.length && !userDoc; ai++) {
+            userDoc = await getDoc('user_points', aliasIds[ai]);
+            if (userDoc) userDocId = aliasIds[ai];
+          }
+        }
+        var saldo = 0;
+        if (userDoc && userDoc.fields) {
+          saldo = Number(decodeValue(userDoc.fields.points || userDoc.fields.poin ||
+            userDoc.fields.balance || userDoc.fields.saldo ||
+            userDoc.fields.total_points)) || 0;
+        }
+        var syarat = userDoc && userDoc.updateTime
+          ? 'currentDocument.updateTime=' + encodeURIComponent(userDoc.updateTime)
+          : 'currentDocument.exists=false';
+        var mask = ['id', 'phone', 'points', 'last_updated'].map(function (f) {
+          return 'updateMask.fieldPaths=' + f; }).join('&');
+        var tulisSaldo = await patchDoc('user_points', userDocId,
+          { id: phone, phone: phone, points: saldo + poin,
+            last_updated: new Date().toISOString() },
+          mask + '&' + syarat);
+        if (tulisSaldo.ok) { saldoAkhir = saldo + poin; break; }
+        var errSaldo = await pesanError(tulisSaldo, 'tulis saldo poin');
+        var bentrok = errSaldo.httpStatus === 409 || errSaldo.httpStatus === 412 ||
+          errSaldo.firestoreStatus === 'FAILED_PRECONDITION' ||
+          errSaldo.firestoreStatus === 'ABORTED';
+        if (!bentrok || percobaan === 2) throw errSaldo;
+      }
+    } catch (e) {
+      // Lepas klaim agar award bisa diulang; tanpa ini ledger
+      // yatim mengunci poin selamanya.
+      await doFetch(base + '/point_transactions/' + encodeURIComponent(ledgerId),
+        { method: 'DELETE', headers: headers }).catch(function () {});
+      throw e;
+    }
+    var markerError = '';
+    if (orderDoc) {
+      var marker = await patchDoc('orders', id,
+        { point_processed: 'Yes', updated_at: new Date().toISOString() },
+        'updateMask.fieldPaths=point_processed&updateMask.fieldPaths=updated_at')
+        .catch(function (e) { return { ok: false, _err: e }; });
+      if (!marker.ok) markerError = marker._err ? marker._err.message
+        : 'HTTP ' + marker.status;
     }
     return { success: true, awarded: poin, duplicate: false, id: id,
-      balance: saldo + poin, healedMarker: markerTanpaLedger };
+      balance: saldoAkhir, healedMarker: markerTanpaLedger,
+      markerError: markerError || undefined };
   }
-  // Transaksi bentrok/aborted (409/ABORTED) aman diulang sekali:
-  // ledger precondition + point_processed menjaga anti-dobel.
+  // Bentrok precondition di luar saldo (klaim/marker) aman diulang
+  // sekali: klaim ledger exists=false menjaga anti-dobel.
   async function awardOrderPoints(order, fetchImpl) {
     try { return await awardSekali(order, fetchImpl); }
     catch (e) {
