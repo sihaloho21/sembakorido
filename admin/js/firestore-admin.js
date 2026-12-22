@@ -389,6 +389,32 @@
   }
 
 
+  // Dokumen user_points hasil sinkronisasi awal memakai nama field
+  // whatsapp/poin/updated_at, sedangkan UI admin (dan awardOrderPoints)
+  // memakai phone/points/last_updated. Tanpa pemetaan ini tabel Poin
+  // Pengguna tampil kosong + "NaN Poin" (bug uji live 2026-12-22).
+  // Normalisasi di adapter agar semua pembaca (tabel, Edit Poin,
+  // rekonsiliasi) menerima bentuk kanonis yang sama.
+  function normalisasiBarisPoin(row) {
+    var out = Object.assign({}, row || {});
+    var phone = out.phone || out.whatsapp || out.no_whatsapp ||
+      out.nomor_whatsapp || out.wa || '';
+    if (!phone && out.id && /^\+?[0-9][0-9\- ]{7,}$/.test(String(out.id))) {
+      phone = out.id;
+    }
+    out.phone = String(phone || '');
+    var saldo = [out.points, out.poin, out.balance, out.saldo,
+      out.total_points, out.point].find(function (v) {
+        return v !== undefined && v !== null && v !== '';
+      });
+    var angka = Number(String(saldo).replace(',', '.'));
+    out.points = isFinite(angka) ? angka : 0;
+    out.last_updated = out.last_updated || out.updated_at ||
+      out.last_update || out.tanggal_update || '-';
+    if (!out.id && out.phone) out.id = out.phone;
+    return out;
+  }
+
   async function listCollection(sheet, fetchImpl) {
     if (!KOLEKSI[sheet]) throw new Error('Sheet ' + sheet + ' belum pindah.');
     var token = await tokenSegar(fetchImpl);
@@ -403,7 +429,7 @@
       Object.keys(f).forEach(function (k) { out[k] = decodeValue(f[k]); });
       if (!out.id) out.id = doc.name.split('/').pop();
       out._source = 'firestore';
-      return out;
+      return sheet === 'user_points' ? normalisasiBarisPoin(out) : out;
     });
   }
   // Saklar mati/gagal baca -> GAS. Tulis TIDAK fallback diam-diam
@@ -464,10 +490,23 @@
         body: JSON.stringify({ transaction: tx }) });
       return { success: true, awarded: 0, duplicate: true, id: id };
     }
+    // Dokumen sinkronisasi awal bisa ber-ID tanpa 0 (8993370200)
+    // atau format 62; temukan dan tulis balik ke ID yang sama agar
+    // tidak lahir dokumen duplikat untuk nomor yang sama.
+    var userDocId = phone;
     var userDoc = await getDoc('user_points', phone);
+    if (!userDoc && phone.indexOf('0') === 0) {
+      var aliasIds = [phone.slice(1), '62' + phone.slice(1)];
+      for (var ai = 0; ai < aliasIds.length && !userDoc; ai++) {
+        userDoc = await getDoc('user_points', aliasIds[ai]);
+        if (userDoc) userDocId = aliasIds[ai];
+      }
+    }
     var saldo = 0;
     if (userDoc && userDoc.fields) {
-      saldo = Number(decodeValue(userDoc.fields.points || userDoc.fields.poin)) || 0;
+      saldo = Number(decodeValue(userDoc.fields.points || userDoc.fields.poin ||
+        userDoc.fields.balance || userDoc.fields.saldo ||
+        userDoc.fields.total_points)) || 0;
     }
     var now = new Date().toISOString();
     var writes = [
@@ -475,7 +514,7 @@
           fields: fieldsDari({ id: 'order_' + id, phone: phone, points_delta: poin,
             order_id: id, type: 'order_reward', created_at: now }) },
         currentDocument: { exists: false } },
-      { update: { name: namaDokumen('user_points', phone),
+      { update: { name: namaDokumen('user_points', userDocId),
           fields: fieldsDari({ id: phone, phone: phone, points: saldo + poin,
             last_updated: now }) } }
     ];
@@ -555,6 +594,7 @@
     listCollection: listCollection,
     readLoyaltyWithFallback: readLoyaltyWithFallback,
     awardOrderPoints: awardOrderPoints,
+    normalizeUserPointsRow: normalisasiBarisPoin,
     manualCreditJobs: manualCreditJobs,
     applyManualCreditJob: applyManualCreditJob
   };

@@ -5306,15 +5306,19 @@ async function fetchUserPoints() {
             return;
         }
         tbody.innerHTML = data.map(u => {
-            const safePhone = escapeHtml(u.phone);
-            const safeUpdated = escapeHtml(u.last_updated || '-');
+            // Defensif: dokumen sinkronisasi lama bisa memakai
+            // whatsapp/poin/updated_at; jangan tampil kosong/NaN.
+            const phone = u.phone || u.whatsapp || u.id || '-';
+            const points = parseFloat(u.points ?? u.poin ?? u.balance ?? u.saldo) || 0;
+            const safePhone = escapeHtml(phone);
+            const safeUpdated = escapeHtml(u.last_updated || u.updated_at || '-');
             return `
             <tr class="hover:bg-gray-50 transition">
                 <td class="px-6 py-4 font-bold text-gray-800 text-sm" data-label="Telepon">${safePhone}</td>
-                <td class="px-6 py-4 font-bold text-green-600 text-sm" data-label="Poin">${parseFloat(u.points).toFixed(1)} Poin</td>
+                <td class="px-6 py-4 font-bold text-green-600 text-sm" data-label="Poin">${points.toFixed(1)} Poin</td>
                 <td class="px-6 py-4 text-xs text-gray-500" data-label="Terakhir Update">${safeUpdated}</td>
                 <td class="px-6 py-4 text-right" data-label="Aksi">
-                    <button data-action="edit-user-points" data-phone="${escapeAttr(u.phone)}" data-points="${escapeAttr(u.points)}" class="text-blue-600 hover:underline text-sm font-bold">Edit Poin</button>
+                    <button data-action="edit-user-points" data-phone="${escapeAttr(phone)}" data-points="${escapeAttr(points)}" class="text-blue-600 hover:underline text-sm font-bold">Edit Poin</button>
                 </td>
             </tr>
         `;
@@ -5330,7 +5334,7 @@ async function editUserPoints(phone, currentPoints) {
         // First, get the user data to find the ID
         const allUsers = await fetchLoyaltyRows('user_points');
         const user = (Array.isArray(allUsers) ? allUsers : [])
-            .find(u => normalizePhone(u.phone) === normalizePhone(phone));
+            .find(u => normalizePhone(u.phone || u.whatsapp || u.id) === normalizePhone(phone));
         
         if (!user || !user.id) {
             showAdminToast('User tidak ditemukan!', 'error');

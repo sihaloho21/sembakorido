@@ -79,6 +79,69 @@ const FA = require('../admin/js/firestore-admin.js');
     'admin Terima memanggil awardOrderPoints');
   assert.ok(adminSrc.includes("fetchLoyaltyRows('user_points')"),
     'Poin Pengguna baca Firestore');
+  // Bug tampilan 2026-12-22: dokumen sinkronisasi awal memakai
+  // whatsapp/poin/updated_at -> tabel kosong + NaN. Adapter wajib
+  // memetakan ke phone/points/last_updated; dokumen award kanonis
+  // tetap utuh; saldo rusak jadi 0, bukan NaN.
+  const listFetch = async (url) => {
+    if (url.includes('/user_points?')) return {ok:true,status:200,json:async()=>({documents:[
+      {name:'projects/p/databases/(default)/documents/user_points/8993370200',
+       fields:{whatsapp:{stringValue:'8993370200'},poin:{integerValue:'1'},
+               updated_at:{stringValue:'2026-08-18T00:00:00.000Z'}}},
+      {name:'projects/p/databases/(default)/documents/user_points/081234567890',
+       fields:{id:{stringValue:'081234567890'},phone:{stringValue:'081234567890'},
+               points:{integerValue:'1'},last_updated:{stringValue:'2026-12-22T05:20:00.000Z'}}},
+      {name:'projects/p/databases/(default)/documents/user_points/081200000000',
+       fields:{balance:{stringValue:'bukan-angka'}}}
+    ]})};
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const poinRows = await FA.listCollection('user_points', listFetch);
+  assert.strictEqual(poinRows[0].phone, '8993370200');
+  assert.strictEqual(poinRows[0].points, 1);
+  assert.strictEqual(poinRows[0].last_updated, '2026-08-18T00:00:00.000Z');
+  assert.strictEqual(poinRows[1].phone, '081234567890');
+  assert.strictEqual(poinRows[1].points, 1);
+  assert.strictEqual(poinRows[2].phone, '081200000000', 'phone fallback id dokumen');
+  assert.strictEqual(poinRows[2].points, 0, 'saldo rusak -> 0 bukan NaN');
+  assert.strictEqual(poinRows[2].last_updated, '-');
+  // award di atas saldo alias lama: poin (bukan points) terbaca,
+  // hasil tulis kanonis, anti-dobel ledger tetap.
+  const seen3 = [];
+  const mock3 = async (url, opt) => {
+    seen3.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx4'})};
+    if (url.includes('/user_points/')) return {ok:true,status:200,json:async()=>({fields:{whatsapp:{stringValue:'081234567890'},poin:{integerValue:'1'}}})};
+    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const r3 = await FA.awardOrderPoints({id:'ORD-036237',phone:'081234567890',poin:1}, mock3);
+  assert.strictEqual(r3.balance, 2, 'saldo alias poin=1 + 1 = 2');
+  const commit3 = seen3.find(x=>x.url.includes(':commit'));
+  assert.strictEqual(commit3.body.writes[0].currentDocument.exists, false, 'anti-dobel ledger');
+  const saldoWrite = commit3.body.writes[1].update.fields;
+  assert.strictEqual(saldoWrite.phone.stringValue, '081234567890');
+  assert.strictEqual(saldoWrite.points.integerValue, '2');
+  assert.ok(saldoWrite.last_updated.stringValue, 'last_updated kanonis tertulis');
+  // Dokumen alias ber-ID 8993370200: award nomor 08993370200
+  // menulis balik ke dokumen yang sama, bukan duplikat baru.
+  const seen4 = [];
+  const mock4 = async (url, opt) => {
+    seen4.push({url, body: opt && opt.body ? JSON.parse(opt.body) : null});
+    if (url.includes(':beginTransaction')) return {ok:true,status:200,json:async()=>({transaction:'tx5'})};
+    if (url.includes('/user_points/8993370200')) return {ok:true,status:200,json:async()=>({fields:{whatsapp:{stringValue:'8993370200'},poin:{integerValue:'1'}}})};
+    if (url.includes(':commit')) return {ok:true,status:200,json:async()=>({})};
+    return {ok:false,status:404,json:async()=>({})};
+  };
+  const r4 = await FA.awardOrderPoints({id:'ORD-ALIAS',phone:'08993370200',poin:1}, mock4);
+  assert.strictEqual(r4.balance, 2);
+  const commit4 = seen4.find(x=>x.url.includes(':commit'));
+  assert.ok(commit4.body.writes[1].update.name.endsWith('user_points/8993370200'),
+    'tulis balik dokumen alias, tanpa duplikat');
+  assert.strictEqual(commit4.body.writes[1].update.fields.phone.stringValue, '08993370200');
+  // UI defensif tidak menampilkan NaN lagi
+  assert.ok(adminSrc.includes('u.whatsapp'), 'render alias whatsapp');
+  assert.ok(!adminSrc.includes('parseFloat(u.points).toFixed(1)'), 'tidak ada NaN Poin');
   // scheduler manual: kandidat saja, wajib konfirmasi
   const jobs = FA.manualCreditJobs({now:'2026-12-22T00:00:00Z', settings:{freeze_days:7,lock_days:30,default_days:90,notify_days_before:3},
     invoices:[{id:'INV1',phone:'08',status:'unpaid',due_date:'2026-12-01'},
