@@ -5608,7 +5608,13 @@ function getOrderSnapshot(payMethod, shipMethod) {
     const shippingFee = Number(shipMeta.fee || 0);
     const total = subtotal + shippingFee;
     const totalQty = items.reduce((sum, entry) => sum + (parseInt(entry.qty, 10) || 0), 0);
-    const totalPoints = items.reduce((sum, entry) => sum + entry.itemPoints, 0);
+    // Poin dari TOTAL pesanan (Rp10.000 = 1), sama dengan pesan WA dan
+    // order.poin. Per-item floor membuat 3x Rp3.500 tampil +0 padahal
+    // total Rp10.500 berhak +1 (bug uji live 2026-12-22).
+    const rewardConfig = (typeof CONFIG !== 'undefined' && CONFIG.getRewardConfig)
+        ? CONFIG.getRewardConfig() : {};
+    const pointValue = Number(rewardConfig.pointValue) || 10000;
+    const totalPoints = Math.floor(total / pointValue);
 
     return {
         items: items,
