@@ -474,7 +474,7 @@
    * saldo user_points, dan orders.point_processed='Yes' sekaligus.
    * Sudah diproses / transaksi bentrok = tidak ada poin ganda.
    */
-  async function awardOrderPoints(order, fetchImpl) {
+  async function awardSekali(order, fetchImpl) {
     if (!saklarLoyalitasNyala()) throw new Error('Saklar loyalitas mati; poin tetap GAS.');
     var id = String((order && (order.id || order.order_id)) || '');
     var phone = String((order && order.phone) || '').replace(/\D/g, '');
@@ -547,9 +547,31 @@
         updateMask: { fieldPaths: ['point_processed', 'updated_at'] } });
     var commit = await doFetch(base + ':commit', { method: 'POST', headers: headers,
       body: JSON.stringify({ transaction: tx, writes: writes }) });
-    if (!commit.ok) throw new Error('Firestore commit poin HTTP ' + commit.status +
-      ' (mungkin sudah diproses/bentrok; tidak ada poin ganda)');
+    if (!commit.ok) {
+      // Sertakan pesan Firestore agar toast admin bisa didiagnosis;
+      // sebelumnya hanya HTTP status dan kegagalan uji live
+      // 2026-12-22 tidak meninggalkan jejak penyebab.
+      var errBody = await commit.json().catch(function () { return {}; });
+      var errMsg = (errBody.error && (errBody.error.message || errBody.error.status)) || '';
+      var err = new Error('Firestore commit poin HTTP ' + commit.status +
+        (errMsg ? ': ' + errMsg : '') +
+        ' (tidak ada poin ganda)');
+      err.httpStatus = commit.status;
+      err.firestoreStatus = errBody.error && errBody.error.status;
+      throw err;
+    }
     return { success: true, awarded: poin, duplicate: false, id: id, balance: saldo + poin };
+  }
+  // Transaksi bentrok/aborted (409/ABORTED) aman diulang sekali:
+  // ledger precondition + point_processed menjaga anti-dobel.
+  async function awardOrderPoints(order, fetchImpl) {
+    try { return await awardSekali(order, fetchImpl); }
+    catch (e) {
+      if (e && (e.httpStatus === 409 || e.firestoreStatus === 'ABORTED')) {
+        return awardSekali(order, fetchImpl);
+      }
+      throw e;
+    }
   }
   /**
    * Pengganti scheduler kredit di Spark: hitung kandidat saja.

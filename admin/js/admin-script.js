@@ -5392,7 +5392,11 @@ async function fetchUserPoints() {
             </tr>
         `;
         }).join('');
-    } catch (error) { console.error(error); }
+    } catch (error) {
+        console.error(error);
+        tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center text-red-500">Gagal memuat poin: ' +
+            escapeHtml(error.message || error) + '</td></tr>';
+    }
 }
 
 async function editUserPoints(phone, currentPoints) {
