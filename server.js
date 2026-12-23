@@ -17,11 +17,11 @@ const SECURITY_HEADERS = {
         "base-uri 'self'",
         "object-src 'none'",
         "frame-ancestors 'self'",
-        "script-src 'self' 'unsafe-inline' https://script.google.com https://script.googleusercontent.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+        "script-src 'self' 'unsafe-inline' https://script.google.com https://script.googleusercontent.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
         "img-src 'self' data: https://ik.imagekit.io https://i.ibb.co.com https://placehold.co https://via.placeholder.com",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org",
+        "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org https://cloudflareinsights.com",
         "frame-src 'self'",
         "form-action 'self' https://wa.me"
     ].join('; '),
