@@ -35,7 +35,7 @@ assert.match(
 
 // Cache-busting halaman admin harus menunjuk versi baru kedua script.
 const adminIndex = fs.readFileSync('admin/index.html', 'utf8');
-assert.match(adminIndex, /gas-actions\.js\?v=20261215/, 'admin/index.html harus memuat gas-actions versi baru');
-assert.match(adminIndex, /admin-script\.js\?v=20261222l/, 'admin/index.html harus memuat admin-script versi baru');
+assert.match(adminIndex, /gas-actions\.js\?v=20261222m/, 'admin/index.html harus memuat gas-actions versi baru');
+assert.match(adminIndex, /admin-script\.js\?v=20261222m/, 'admin/index.html harus memuat admin-script versi baru');
 
 console.log('category_crud_test: OK');

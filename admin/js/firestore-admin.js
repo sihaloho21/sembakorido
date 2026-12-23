@@ -193,6 +193,16 @@
     if (sheet === 'banners' && dok.sort_order === undefined && dok.urutan !== undefined) {
       dok.sort_order = Number(dok.urutan) || 0;
     }
+    if (sheet === 'user_points') {
+      // Samakan alias lama agar saldo basi tidak menutupi nilai baru
+      // (terutama reset ke 0: points=0, poin lama=1).
+      if (dok.points !== undefined && dok.points !== null) {
+        dok.poin = Number(dok.points) || 0;
+        dok.points = dok.poin;
+      }
+      if (dok.phone && !dok.whatsapp) dok.whatsapp = dok.phone;
+      if (dok.whatsapp && !dok.phone) dok.phone = dok.whatsapp;
+    }
     dok.updated_at = new Date().toISOString();
     return dok;
   }
